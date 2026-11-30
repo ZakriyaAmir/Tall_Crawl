@@ -4,12 +4,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// polish3 palette theme. Five brand colours (Crimson, Cream, Brown, Tan, Coral) plus tints/shades of them:
-///   Crimson  - primary CTAs (PLAY, x2, REVIVE, CLAIM ...), ribbon headers, ON states, accents
-///   Coral    - secondary buttons (SKINS, SHOP, DAILY, HOME, BUY ...)
-///   Tan      - tertiary buttons (BACK, LATER, RESTORE), chips, OFF toggles, inner card borders
-///   Cream    - panel cards, HUD chips, text on dark faces
-///   Brown    - text (deep shade "Ink"), outlines, borders, drop shadows
+/// Palette theme (polish4 "Autumn Glow"; role names kept from polish3):
+///   Crimson  - soft orange primary CTAs (PLAY, x2, REVIVE, CLAIM ...), accents; CrimsonDark = burnt-orange lip
+///   Coral    - olive secondary buttons (DAILY, BUY, RESTORE, BACK, ON toggles ...); CoralDark = olive lip
+///   Tan      - warm beige utility buttons (SKINS, SHOP, packs, HOME), chips, OFF toggles
+///   Cream    - parchment panel cards, HUD chips, text on saturated faces; Wood = ribbon headers
+///   Ink      - chocolate text, outlines; Border = panel rim
 /// Every styled button gets: rim outline in a darker shade of its face, a deep-brown drop shadow, a bevel/gloss
 /// child (vertical gradient highlight + bottom shade), readable text (auto-contrast), squash press (TCPress).
 /// Primary buttons also get the shine sweep. Cards get a gradient, an inner tan border and a crimson ribbon.
@@ -38,7 +38,38 @@ public static class TCTheme
     public static Color TextOn(Color face)
     {
         if (face.a < 0.25f) return TCUI.Ink; // transparent button sits on a cream card
-        return Contrast(face, TCUI.Cream) >= Contrast(face, TCUI.Ink) ? TCUI.Cream : TCUI.Ink;
+        // polish4: game-style labels - cream text with a chocolate outline on saturated faces (orange, olive, wood),
+        // chocolate ink on light faces (parchment, beige). Outline + drop keep cream-on-orange crisp.
+        return Lum(face) < 0.5f ? TCUI.Cream : TCUI.Ink;
+    }
+    /// 3D bottom lip under a button face (darker shade of the face).
+    public static Color Lip(Color face)
+    {
+        if (face.a < 0.05f) return Color.clear;
+        if (Near(face, TCUI.Crimson, 0.02f) || Near(face, TCUI.Amber, 0.02f)) return TCUI.CrimsonDark;
+        if (Near(face, TCUI.Coral, 0.02f)) return TCUI.CoralDark;
+        if (Near(face, TCUI.Tan, 0.02f)) return TCUI.Hex("#B8874F");
+        if (Near(face, TCUI.Cream, 0.02f) || Near(face, TCUI.CreamLight, 0.02f)) return TCUI.Border;
+        return Shade(face, 0.42f);
+    }
+    /// Recolour the lip/drop of a button for its face (follow-rect "Shadow" sibling, solid base, or Shadow effect).
+    public static void SetLip(Button b, Color face)
+    {
+        if (!b) return;
+        var img = b.GetComponent<Image>(); if (!img) return;
+        bool clear = face.a < 0.05f; var lip = Lip(face);
+        foreach (var o in b.GetComponents<Outline>()) o.effectColor = clear ? Color.clear : lip;
+        var p = b.transform.parent; Image sib = null; bool solidBase = false;
+        if (p) foreach (var f in p.GetComponentsInChildren<TCFollowRect>(true)) if (f && f.target == b.transform) { sib = f.GetComponent<Image>(); break; }
+        int si = b.transform.GetSiblingIndex();
+        if ((!sib || !sib.gameObject.activeSelf) && p && si > 0)
+        {
+            var prev = p.GetChild(si - 1).GetComponent<Image>();
+            if (prev && prev.gameObject.activeSelf && (prev.name.StartsWith("BG") || prev.name == "Shadow")) { sib = prev; solidBase = prev.name.StartsWith("BG"); }
+        }
+        bool sibOn = sib && sib.gameObject.activeSelf;
+        if (sibOn) sib.color = clear ? Color.clear : solidBase ? TCUI.Wood : lip;
+        foreach (var s in b.GetComponents<Shadow>()) if (!(s is Outline)) { s.effectColor = clear ? Color.clear : lip; if (!sibOn && !clear) { s.enabled = true; s.effectDistance = new Vector2(0, -10); } }
     }
     public static bool LightText(Color face) => TextOn(face) == TCUI.Cream;
 
@@ -152,8 +183,8 @@ public static class TCTheme
             if (prev && prev.gameObject.activeSelf && (prev.name.StartsWith("BG") || prev.name == "Shadow")) { sib = prev; solidBase = prev.name.StartsWith("BG"); }
         }
         bool sibOn = sib && sib.gameObject.activeSelf;
-        if (sibOn) { sib.color = clear ? Color.clear : solidBase ? Shade(face, 0.5f) : A(TCUI.Ink, 0.55f); Mark(sib, solidBase ? "base" : "shadow"); }
-        Effects(img, Shade(face, 0.5f), clear ? 0 : 4.5f, A(TCUI.Ink, 0.5f), clear || sibOn ? 0 : 11f);
+        if (sibOn) { sib.color = clear ? Color.clear : solidBase ? TCUI.Wood : Lip(face); Mark(sib, solidBase ? "base" : "shadow"); }
+        Effects(img, Lip(face), clear ? 0 : 4f, Lip(face), clear || sibOn ? 0 : 10f);
         if (!clear)
         {
             var bev = Deco(b.transform, "Bevel", Spr("ui_bevel"), Color.white, 0);
@@ -162,7 +193,15 @@ public static class TCTheme
         }
         var cb = b.colors; cb.normalColor = Color.white; cb.highlightedColor = Color.white; cb.pressedColor = new Color(0.86f, 0.84f, 0.82f); cb.selectedColor = Color.white; cb.disabledColor = new Color(0.78f, 0.74f, 0.7f, 0.75f); b.colors = cb;
         if (!b.GetComponent<TCPress>()) b.gameObject.AddComponent<TCPress>();
-        // icon glyphs: cream on dark faces, ink on light faces (colourful icons keep their art)
+        Glyphs(b, face);
+        TextOnFace(b.transform, face);
+        if (primary && !clear) Shine(b);
+        Mark(b, primary ? "primary" : "button");
+    }
+    /// Icon glyphs: cream on saturated faces, ink on light faces (colourful icons keep their art).
+    public static void Glyphs(Button b, Color face)
+    {
+        if (!b) return; var img = b.GetComponent<Image>();
         foreach (var ic in b.GetComponentsInChildren<Image>(true))
         {
             if (ic == img || ic.transform.parent != b.transform || ic.name != "Icon" || !ic.sprite) continue;
@@ -170,15 +209,12 @@ public static class TCTheme
             bool glyph = sn.Contains("play") || sn.Contains("home") || sn.Contains("restart") || sn.Contains("check") || sn.Contains("help") || sn.Contains("pause") || sn.Contains("gear");
             ic.color = glyph ? (LightText(face) ? TCUI.Cream : (sn.Contains("pause") || sn.Contains("gear") ? Color.white : TCUI.Ink)) : Color.white;
         }
-        TextOnFace(b.transform, face);
-        if (primary && !clear) Shine(b);
-        Mark(b, primary ? "primary" : "button");
     }
     /// Recolour a live button face (toggles, daily cells) keeping rim and text readable.
     public static void SetFace(Button b, Color face)
     {
         if (!b) return; var img = b.GetComponent<Image>(); if (img) img.color = face;
-        foreach (var o in b.GetComponents<Outline>()) o.effectColor = Shade(face, 0.5f);
+        SetLip(b, face);
         TextOnFace(b.transform, face);
     }
     public static void Shine(Button b)
@@ -228,7 +264,7 @@ public static class TCTheme
         if (ci && !Marked(card))
         {
             ci.color = TCUI.Cream;
-            Effects(ci, TCUI.Brown, 6f, A(TCUI.Ink, 0.42f), 22f);
+            Effects(ci, TCUI.Border, 6f, A(TCUI.Ink, 0.35f), 22f);
             Deco(card, "DecoGrad", Spr("ui_cardgrad"), Color.white, 0);
             Deco(card, "DecoRing", Spr("ui_ring"), A(TCUI.Tan, 0.95f), 1, 16f);
             Mark(card, "card");
@@ -239,7 +275,7 @@ public static class TCTheme
         foreach (var t in card.GetComponentsInChildren<TextMeshProUGUI>(true))
         {
             if (Marked(t) || t.GetComponentInParent<Button>(true) || (head && t.transform.IsChildOf(head))) continue;
-            if (Near(t.color, Legacy.Peach) || Near(t.color, Legacy.Mint) || Near(t.color, Legacy.Total)) StyleText(t, TCUI.Crimson, 0.1f, false);
+            if (Near(t.color, Legacy.Peach) || Near(t.color, Legacy.Mint) || Near(t.color, Legacy.Total)) StyleText(t, TCUI.Wood, 0.1f, false);
             else if (Near(t.color, Legacy.Cocoa) || t.color.a < 0.8f && t.color.r < 0.5f) StyleText(t, t.color.a < 0.8f ? TCUI.Brown : TCUI.Ink, 0.08f, false);
             else continue;
             Mark(t, "text");
@@ -255,8 +291,8 @@ public static class TCTheme
             hi.sprite = rib; hi.type = Image.Type.Sliced; hi.preserveAspect = false;
             head.sizeDelta += new Vector2(80, 30); head.anchoredPosition += new Vector2(0, -15);
         }
-        hi.color = TCUI.Crimson;
-        Effects(hi, A(TCUI.CrimsonDark, 1f), 3f, A(TCUI.Ink, 0.45f), 9f);
+        hi.color = TCUI.Wood;
+        Effects(hi, Shade(TCUI.Wood, 0.45f), 3f, A(TCUI.Ink, 0.45f), 9f);
         var bev = Deco(head, "Bevel", Spr("ui_bevel"), A(Color.white, 0.9f), 0);
         bev.rectTransform.offsetMin = new Vector2(44, 32); bev.rectTransform.offsetMax = new Vector2(-44, -2);
         var title = head.Find("Title") as RectTransform;
@@ -282,7 +318,7 @@ public static class TCTheme
     {
         if (!img || Marked(img)) return;
         img.color = face;
-        Effects(img, rim, rimW, A(TCUI.Ink, 0.38f), drop);
+        Effects(img, rim, rimW, A(TCUI.Ink, 0.3f), drop);
         if (bevel) { var b = Deco(img.transform, "Bevel", Spr("ui_bevel"), A(Color.white, 0.75f), 0); }
         if (text) TextOnFace(img.transform, face);
         Mark(img, "chip");
@@ -295,12 +331,21 @@ public static class TCTheme
             Butter = TCUI.Hex("#FFD54F"), Lilac = TCUI.Hex("#CFC6F5"), Grey = TCUI.Hex("#D9D2CC"), Cocoa = TCUI.Hex("#4A3B3F"), Cream = TCUI.Hex("#FFF7EE"),
             Total = TCUI.Hex("#E07A5F"), Badge = TCUI.Hex("#FF6F8E");
     }
+    /// polish3 palette (Crimson/Cream/Brown/Tan/Coral) - used to migrate baked scenes to Autumn Glow.
+    public static class P3
+    {
+        public static readonly Color Crimson = TCUI.Hex("#A60321"), Cream = TCUI.Hex("#F2E9D8"), Brown = TCUI.Hex("#8C5C32"), Tan = TCUI.Hex("#D9A577"), Coral = TCUI.Hex("#D97B66"),
+            Ink = TCUI.Hex("#4A311B"), CrimsonDark = TCUI.Hex("#710216"), CreamLight = TCUI.Hex("#F8F3EA"), TanLight = TCUI.Hex("#E8CAA9"), CoralDark = TCUI.Hex("#A95D4D");
+    }
     public static bool Near(Color a, Color b, float tol = 0.06f) => Mathf.Abs(a.r - b.r) < tol && Mathf.Abs(a.g - b.g) < tol && Mathf.Abs(a.b - b.b) < tol;
     /// Palette role for an old pastel face colour.
     public static Color MapFace(Color old)
     {
         if (old.a < 0.05f) return Color.clear;
-        if (Near(old, Legacy.Mint)) return TCUI.Crimson;
+        if (Near(old, Legacy.Mint) || Near(old, P3.Crimson)) return TCUI.Crimson;
+        if (Near(old, P3.Coral)) return TCUI.Coral;
+        if (Near(old, P3.Tan)) return TCUI.Tan;
+        if (Near(old, P3.Cream) || Near(old, P3.CreamLight)) return TCUI.Cream;
         if (Near(old, Legacy.Sky) || Near(old, Legacy.Peach) || Near(old, Legacy.Blush)) return TCUI.Coral;
         if (Near(old, Legacy.Butter) || Near(old, Legacy.Lilac) || Near(old, Legacy.Grey)) return TCUI.Tan;
         if (old.r > 0.9f && old.g > 0.9f && old.b > 0.9f) return TCUI.Cream;
@@ -336,24 +381,24 @@ public static class TCTheme
             switch (n)
             {
                 case "Coins": case "Gems": if (par == "Safe" || par == "Top") StyleChip(img, A(TCUI.Cream, 0.96f), TCUI.Brown); break;
-                case "ScorePill": StyleChip(img, TCUI.Crimson, TCUI.CrimsonDark, 4.5f, 7f); break;
-                case "Best": if (par == "Safe") StyleChip(img, A(TCUI.Tan, 0.97f), TCUI.Brown); break;
+                case "ScorePill": StyleChip(img, TCUI.Amber, TCUI.CrimsonDark, 4.5f, 7f); break;
+                case "Best": if (par == "Safe") StyleChip(img, A(TCUI.Cream, 0.97f), TCUI.Border); break;
                 case "LivesBg": StyleChip(img, A(TCUI.Cream, 0.95f), TCUI.Brown); break;
                 case "SpeedChilliPanel":
                     StyleChip(img, A(TCUI.Cream, 0.95f), TCUI.Brown, 4f, 6f, false, false);
                     // power-up timers: speed = ink, chilli & magnet = crimson, slow-mo = brown (set live by TCGameUI)
                     foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true))
-                        StyleText(t, t.name == "SpeedVal" ? TCUI.Ink : t.name == "SlowmoTime" || t.name == "StockText" ? TCUI.Brown : TCUI.Crimson, 0.1f, false);
+                        StyleText(t, t.name == "SpeedVal" ? TCUI.Ink : t.name == "SlowmoTime" || t.name == "StockText" ? TCUI.Brown : TCUI.Accent, 0.1f, false);
                     break;
                 case "BestBadge": StyleChip(img, TCUI.Tan, TCUI.Brown, 3f, 4f); break;
-                case "TimerBg": StyleChip(img, TCUI.Cream, TCUI.Crimson, 6f, 8f, false); foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) StyleText(t, TCUI.Crimson, 0.14f, false); break;
+                case "TimerBg": StyleChip(img, TCUI.Cream, TCUI.Crimson, 6f, 8f, false); foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) StyleText(t, TCUI.Accent, 0.14f, false); break;
                 case "Coins Gathered": case "Distance Bonus": StyleChip(img, TCUI.CreamLight, A(TCUI.Tan, 1f), 3f, 3f, false); break;
                 case "Total Coins Earned":
                     StyleChip(img, TCUI.TanLight, TCUI.Brown, 3.5f, 4f, false);
-                    var v = img.transform.Find("V")?.GetComponent<TextMeshProUGUI>(); if (v) StyleText(v, TCUI.Crimson, 0.14f, false); break;
-                case "Badge": img.color = TCUI.Crimson; Effects(img, TCUI.Cream, 4f, A(TCUI.Ink, 0.4f), 4f); Mark(img, "badge"); break;
+                    var v = img.transform.Find("V")?.GetComponent<TextMeshProUGUI>(); if (v) StyleText(v, TCUI.Accent, 0.14f, false); break;
+                case "Badge": img.color = TCUI.Amber; Effects(img, TCUI.CreamLight, 4f, A(TCUI.Ink, 0.35f), 4f); Mark(img, "badge"); break;
                 case "PriceBanner":
-                    img.color = TCUI.Crimson;
+                    img.color = TCUI.Amber;
                     img.sprite = TCUI.Round;
                     img.type = Image.Type.Sliced;
                     img.raycastTarget = false;
@@ -364,9 +409,9 @@ public static class TCTheme
                     break;
                 case "Shadow": if (img.GetComponent<TCFollowRect>()) { if (img.color.a > 0.05f) img.color = A(TCUI.Ink, 0.55f); Mark(img, "shadow"); } break;
                 case "Toast": img.color = A(TCUI.Ink, 0.95f); Effects(img, TCUI.Tan, 4f, A(TCUI.Ink, 0.4f), 8f); Deco(img.transform, "Bevel", Spr("ui_bevel"), A(Color.white, 0.5f), 0); TextOnFace(img.transform, TCUI.Ink); Mark(img, "toast"); break;
-                case "Flash": img.color = A(TCUI.Crimson, 0.35f); Mark(img, "flash"); break;
+                case "Flash": img.color = A(TCUI.Crimson, 0.3f); Mark(img, "flash"); break;
                 case "Handle":
-                    if (par == "HandleArea") { img.color = TCUI.Cream; Effects(img, TCUI.Crimson, 5f, A(TCUI.Ink, 0.45f), 5f); }
+                    if (par == "HandleArea") { img.color = TCUI.CreamLight; Effects(img, TCUI.Crimson, 5f, A(TCUI.Ink, 0.4f), 5f); }
                     else img.color = TCUI.Coral; Mark(img, "handle"); break;
                 case "Fill": if (par == "FillArea") { img.color = TCUI.Crimson; Effects(img, TCUI.CrimsonDark, 2f, Color.clear, 0); Mark(img, "fill"); } break;
                 case "BG":
@@ -376,7 +421,7 @@ public static class TCTheme
                 case "BG (1)": if (par == "Safe") { img.color = Shade(TCUI.Tan, 0.45f); Mark(img, "base"); } break;
                 case "Scrollbar Vertical": img.color = A(TCUI.Ink, 0.15f); Mark(img, "scroll"); break;
                 default:
-                    if (n.StartsWith("Upg") && par == "Card") { StyleChip(img, TCUI.CreamLight, TCUI.Tan, 3f, 4f, false); foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) if (!t.GetComponentInParent<Button>(true)) StyleText(t, t.name == "P" ? TCUI.Crimson : TCUI.Ink, 0.08f, false); }
+                    if (n.StartsWith("Upg") && par == "Card") { StyleChip(img, TCUI.CreamLight, TCUI.Tan, 3f, 4f, false); foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) if (!t.GetComponentInParent<Button>(true)) StyleText(t, t.name == "P" ? TCUI.Brown : TCUI.Ink, 0.08f, false); }
                     else if (n.StartsWith("Day") && par == "Card") StyleChip(img, TCUI.CreamLight, TCUI.Tan, 3.5f, 5f);
                     break;
             }
@@ -401,14 +446,14 @@ public static class TCTheme
         }
         return false;
     }
-    static bool SkipButton(Button b)
+    public static bool SkipButton(Button b, bool includeShop = false)
     {
         string n = b.name;
         if (n == "Start" || n == "HTPLabel") return true;
         if (n.StartsWith("Skin") && n.Length > 4 && char.IsDigit(n[4])) return true; // skin colour swatches
         if (b.GetComponentInParent<ScrollRect>(true)) return true;                  // skin list items (their own prefab art)
         if (b.GetComponentInParent<SpiderSkinListObj>(true)) return true;
-        if (IsInPanel(b.transform, "Shop")) return true;
+        if (!includeShop && IsInPanel(b.transform, "Shop")) return true;
         return false;
     }
     static Color FaceFor(Button b, Color old)
@@ -416,13 +461,23 @@ public static class TCTheme
         string n = b.name; string par = b.transform.parent ? b.transform.parent.name : "";
         var card = b.transform.parent; string panel = card && card.parent ? card.parent.name : "";
         if (old.a < 0.05f) return Color.clear;
+        return RoleFace(n, par, panel, old);
+    }
+    /// polish4 Autumn Glow face per button role: orange primary CTAs, olive secondary/confirm/back, warm beige utility.
+    public static Color RoleFace(string n, string par, string panel, Color old)
+    {
         if (PrimaryNames.Contains(n)) return TCUI.Crimson;
         if (n == "Pause" && par == "Top") return TCUI.Cream;
+        if (par == "Safe" && (n == "Skins" || n == "Shop" || n == "Leaderboard")) return TCUI.Tan;
+        if (par == "Safe" && n == "Daily") return TCUI.Coral;
         if (panel == "Pause" && n == "Restart") return TCUI.Coral;
-        if (panel == "Pause" && n == "Home") return TCUI.Tan;
+        if (n == "Home") return TCUI.Tan;
         if (n == "Buy") return TCUI.Coral;
         if (n.StartsWith("Gems") && panel == "Shop" || n.StartsWith("Pack")) return TCUI.Tan;
+        if (panel == "Shop" && (n == "Restore" || n == "Close")) return TCUI.Coral;
+        if (n == "Close" || n == "Restore" || n == "Refresh") return TCUI.Coral;
         if (n == "Settings" || n == "HowToPlay") return TCUI.Tan;
+        if (n == "Skip") return old.a < 0.05f ? Color.clear : TCUI.Tan;
         return MapFace(old);
     }
 

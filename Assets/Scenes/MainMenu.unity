@@ -475,7 +475,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.42}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.35}
   m_EffectDistance: {x: 0, y: -22}
   m_UseGraphicAlpha: 1
 --- !u!114 &24665069
@@ -490,7 +490,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 6, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &24665070
@@ -506,7 +506,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -796,14 +796,14 @@ MonoBehaviour:
   m_text: COIN PACKS & MORE
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 2e51bdfac0ef52662acd6e5a35b06a88, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280353702
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -911,7 +911,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &54214272
@@ -972,7 +972,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1035,7 +1035,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &54214279
@@ -1050,7 +1050,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!1 &59154231
@@ -1263,8 +1263,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: -342, y: -896.3999}
   m_SizeDelta: {x: 212, y: 145}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1315,7 +1315,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1436,7 +1436,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1544,7 +1544,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &64927176
@@ -1863,10 +1863,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 100}
+  m_SizeDelta: {x: 300, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &91462103
 MonoBehaviour:
@@ -1915,7 +1915,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2028,15 +2028,14 @@ MonoBehaviour:
   m_text: 10 GEMS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2130,7 +2129,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &118893131
@@ -2195,15 +2194,14 @@ MonoBehaviour:
   m_text: "5000 Coins + \n50 Gems"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279389307
-  m_fontColor: {r: 0.4811321, g: 0.2971083, b: 0.070354216, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2297,7 +2295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &119593632
@@ -2363,14 +2361,14 @@ MonoBehaviour:
   m_text: UPGRADES
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 2e51bdfac0ef52662acd6e5a35b06a88, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280353702
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2478,7 +2476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!21 &124423976
@@ -2819,7 +2817,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &140682627
@@ -2835,7 +2833,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3095,7 +3093,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3203,7 +3201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &170022942
@@ -3276,7 +3274,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3384,7 +3382,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &180271456
@@ -3452,7 +3450,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3542,7 +3540,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3728,7 +3726,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.6}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3810,7 +3808,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.4219608, g: 0.25843138, b: 0.1427451, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &202342523
@@ -3826,7 +3824,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3889,7 +3887,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
 --- !u!1 &203332388
@@ -3943,7 +3941,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.62}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4051,7 +4049,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.95}
+  m_Color: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 0.9}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4127,7 +4125,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.62}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4226,15 +4224,14 @@ MonoBehaviour:
   m_text: 1,000 Coins
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279389307
-  m_fontColor: {r: 0.4811321, g: 0.2971083, b: 0.070354216, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4328,7 +4325,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &221384522
@@ -4475,7 +4472,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4569,7 +4566,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &223774158
@@ -4641,7 +4638,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4735,7 +4732,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &231552629
@@ -5103,7 +5100,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5211,7 +5208,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &245192799
@@ -5372,14 +5369,14 @@ MonoBehaviour:
   m_text: PRIVACY POLICY
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 2112953459}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5473,8 +5470,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &254328656
 GameObject:
@@ -5527,7 +5524,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5678,10 +5675,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 266426898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 230, y: 250}
+  m_SizeDelta: {x: 340, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &256892986
 MonoBehaviour:
@@ -5730,7 +5727,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5850,7 +5847,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5944,7 +5941,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &266426897
@@ -6016,7 +6013,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.42}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.35}
   m_EffectDistance: {x: 0, y: -22}
   m_UseGraphicAlpha: 1
 --- !u!114 &266426900
@@ -6031,7 +6028,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 6, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &266426901
@@ -6047,7 +6044,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6168,7 +6165,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6276,7 +6273,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &287302052
@@ -6329,7 +6326,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.6}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6501,10 +6498,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 300}
+  m_SizeDelta: {x: 640, y: 190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &291429200
 MonoBehaviour:
@@ -6553,7 +6550,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6640,10 +6637,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 24665067}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 90}
+  m_SizeDelta: {x: 560, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &291840487
 MonoBehaviour:
@@ -6692,7 +6689,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6821,7 +6818,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6929,7 +6926,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &313433107
@@ -7020,6 +7017,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d07330d0759b0ff80b29c7df3d1e7118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TCBaked
+--- !u!114 &314763375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &323091630
 GameObject:
   m_ObjectHideFlags: 0
@@ -7070,7 +7082,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7166,7 +7178,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.95}
+  m_Color: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 0.9}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7292,7 +7304,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.6}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7388,7 +7400,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7496,7 +7508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &339186027
@@ -7569,7 +7581,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7677,7 +7689,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &340845976
@@ -7798,7 +7810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &340845981
@@ -7814,7 +7826,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8014,7 +8026,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8122,7 +8134,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &357103750
@@ -8466,7 +8478,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.4219608, g: 0.25843138, b: 0.1427451, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &371366025
@@ -8482,7 +8494,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8545,7 +8557,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
 --- !u!1 &378189442
@@ -8693,7 +8705,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 0.96}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 0.96}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8756,7 +8768,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &401167967
@@ -8771,7 +8783,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &406388335
@@ -9012,14 +9024,14 @@ MonoBehaviour:
   m_text: LATER
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 289633028}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9113,8 +9125,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &439469218
 GameObject:
@@ -9174,7 +9186,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -9237,7 +9249,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &439469225
@@ -9252,7 +9264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &442085921
@@ -9582,7 +9594,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9676,7 +9688,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1001 &470889836
@@ -9764,6 +9776,7 @@ GameObject:
   - component: {fileID: 471736351}
   - component: {fileID: 471736350}
   - component: {fileID: 471736349}
+  - component: {fileID: 471736352}
   m_Layer: 0
   m_Name: Text
   m_TagString: Untagged
@@ -9813,14 +9826,14 @@ MonoBehaviour:
   m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 21511334}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9902,6 +9915,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d07330d0759b0ff80b29c7df3d1e7118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TCBaked
+--- !u!114 &471736352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 471736347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!21 &481580634
 Material:
   serializedVersion: 8
@@ -10554,8 +10582,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: -228, y: -1345}
   m_SizeDelta: {x: 430, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -10606,7 +10634,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -10815,7 +10843,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10923,7 +10951,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &542644618
@@ -10995,7 +11023,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11089,7 +11117,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &549836555
@@ -11157,7 +11185,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -11394,7 +11422,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &561236279
@@ -11410,7 +11438,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -11618,7 +11646,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11712,7 +11740,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!21 &577495252
@@ -11877,7 +11905,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.62}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12360,7 +12388,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.95}
+  m_Color: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 0.9}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12698,7 +12726,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &592811774
@@ -12714,7 +12742,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12801,8 +12829,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 228, y: -1345}
   m_SizeDelta: {x: 430, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -12853,7 +12881,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13114,10 +13142,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 266426898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 90}
+  m_SizeDelta: {x: 300, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &608015434
 MonoBehaviour:
@@ -13166,7 +13194,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13482,7 +13510,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &618285000
@@ -13498,7 +13526,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13632,7 +13660,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13969,7 +13997,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14063,7 +14091,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &650413805
@@ -14231,7 +14259,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.95}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14294,7 +14322,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.4}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.4}
   m_EffectDistance: {x: 0, y: -8}
   m_UseGraphicAlpha: 1
 --- !u!114 &650721616
@@ -14309,7 +14337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &651672942
@@ -14477,7 +14505,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14571,7 +14599,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &658681629
@@ -14624,7 +14652,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.6}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14763,10 +14791,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: -330, y: 100}
+  m_SizeDelta: {x: 300, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &659677302
 MonoBehaviour:
@@ -14815,7 +14843,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14866,6 +14894,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TCThemed
   version: 3
   role: shadow
+--- !u!114 &669197352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &670802050
 GameObject:
   m_ObjectHideFlags: 0
@@ -14929,7 +14972,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.42}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.35}
   m_EffectDistance: {x: 0, y: -22}
   m_UseGraphicAlpha: 1
 --- !u!114 &670802053
@@ -14944,7 +14987,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 6, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &670802054
@@ -14960,7 +15003,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15081,7 +15124,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -15189,7 +15232,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &679712873
@@ -15405,7 +15448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &685048753
@@ -15421,7 +15464,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15508,8 +15551,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: -228, y: -1195}
   m_SizeDelta: {x: 430, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -15560,7 +15603,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15735,8 +15778,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 185, y: 95}
   m_SizeDelta: {x: 340, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -15787,7 +15830,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15891,7 +15934,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -15954,7 +15997,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 2, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &730817354
@@ -15993,10 +16036,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 24665067}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 240}
+  m_SizeDelta: {x: 560, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &730817356
 MonoBehaviour:
@@ -16045,7 +16088,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -16165,7 +16208,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -16259,7 +16302,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
+--- !u!114 &742280100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &744888508
@@ -16409,7 +16467,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -16700,14 +16758,14 @@ MonoBehaviour:
   m_text: BACK
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 1231953815}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -16801,8 +16859,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &771196566
 GameObject:
@@ -16874,7 +16932,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -16982,7 +17040,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &783120607
@@ -17070,7 +17128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &783120612
@@ -17130,7 +17188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -17212,7 +17270,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.4219608, g: 0.25843138, b: 0.1427451, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &802438820
@@ -17228,7 +17286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -17291,7 +17349,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
 --- !u!21 &802963609
@@ -17467,14 +17525,14 @@ MonoBehaviour:
   m_text: RESTORE
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 188201703}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -17568,8 +17626,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &808391859
 GameObject:
@@ -17721,14 +17779,14 @@ MonoBehaviour:
   m_text: REWARD
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 802963609}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -17822,8 +17880,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!222 &823336756
 CanvasRenderer:
@@ -18045,8 +18103,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 114, y: -896.3999}
   m_SizeDelta: {x: 212, y: 145}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -18097,7 +18155,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -18160,6 +18218,7 @@ GameObject:
   - component: {fileID: 845923745}
   - component: {fileID: 845923744}
   - component: {fileID: 845923743}
+  - component: {fileID: 845923746}
   m_Layer: 0
   m_Name: Text
   m_TagString: Untagged
@@ -18209,14 +18268,14 @@ MonoBehaviour:
   m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 1839182495}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -18298,6 +18357,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d07330d0759b0ff80b29c7df3d1e7118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TCBaked
+--- !u!114 &845923746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845923741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &850640882
 GameObject:
   m_ObjectHideFlags: 0
@@ -18356,7 +18430,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -18419,7 +18493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &850640889
@@ -18434,7 +18508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &851642685
@@ -18945,7 +19019,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9098039, g: 0.7921569, b: 0.6627451, a: 1}
+  m_Color: {r: 0.94509804, g: 0.8666667, b: 0.72156864, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19008,7 +19082,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!1 &894531181
@@ -19080,7 +19154,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19174,7 +19248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &896843510
@@ -19235,7 +19309,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19298,7 +19372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &896843517
@@ -19313,7 +19387,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &899124085
@@ -19386,7 +19460,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19494,7 +19568,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &899981856
@@ -19567,7 +19641,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19675,7 +19749,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &907516682
@@ -19748,7 +19822,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -19856,7 +19930,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &908294702
@@ -20196,7 +20270,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.42}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.35}
   m_EffectDistance: {x: 0, y: -22}
   m_UseGraphicAlpha: 1
 --- !u!114 &927535186
@@ -20211,7 +20285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 6, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &927535187
@@ -20227,7 +20301,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -20394,7 +20468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &930853019
@@ -20410,7 +20484,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -20532,7 +20606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &942435200
@@ -20547,7 +20621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &942435201
@@ -20563,7 +20637,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -20924,7 +20998,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21018,7 +21092,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &958713438
@@ -21141,7 +21215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &958713443
@@ -21157,7 +21231,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -21238,8 +21312,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.5}
-  m_EffectDistance: {x: 0, y: -11}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
+  m_EffectDistance: {x: 0, y: -10}
   m_UseGraphicAlpha: 1
 --- !u!1 &975550195
 GameObject:
@@ -21357,7 +21431,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &975550200
@@ -21373,7 +21447,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -21494,7 +21568,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21602,7 +21676,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &987035825
@@ -21655,8 +21729,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &987035828
 MonoBehaviour:
@@ -21681,15 +21755,14 @@ MonoBehaviour:
   m_text: SIGN OUT
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21924,7 +21997,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -22018,7 +22091,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1006049266
@@ -22083,15 +22156,14 @@ MonoBehaviour:
   m_text: 200 GEMS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -22185,7 +22257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1006779989
@@ -22335,10 +22407,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 330, y: 100}
+  m_SizeDelta: {x: 300, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1009425779
 MonoBehaviour:
@@ -22387,7 +22459,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -22584,7 +22656,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -22647,7 +22719,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1020628355
@@ -22662,8 +22734,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
+  m_UseGraphicAlpha: 1
+--- !u!114 &1028492745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000045}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1045429694
 GameObject:
@@ -22730,7 +22817,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -22873,7 +22960,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1047882595
@@ -22889,7 +22976,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -22952,8 +23039,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.5}
-  m_EffectDistance: {x: 0, y: -11}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
+  m_EffectDistance: {x: 0, y: -10}
   m_UseGraphicAlpha: 1
 --- !u!1 &1049676937
 GameObject:
@@ -23327,7 +23414,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -23421,7 +23508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1067441983
@@ -23608,7 +23695,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -23716,7 +23803,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1089113229
@@ -23815,6 +23902,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1089113229}
   m_CullTransparentMesh: 1
+--- !u!114 &1090795007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1091645437
 GameObject:
   m_ObjectHideFlags: 0
@@ -23931,7 +24033,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1091645442
@@ -23947,7 +24049,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -24207,6 +24309,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d07330d0759b0ff80b29c7df3d1e7118, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TCBaked
+--- !u!114 &1135610939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1135985991
 GameObject:
   m_ObjectHideFlags: 0
@@ -24436,7 +24553,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1143674589
@@ -24452,7 +24569,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -24589,7 +24706,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1161541677
@@ -24649,7 +24766,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -24838,7 +24955,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4281490572
-  m_fontColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_fontColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -25025,7 +25142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1196458566
@@ -25041,7 +25158,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -25211,7 +25328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1201189724
@@ -25227,7 +25344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -25332,8 +25449,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 228, y: -1195}
   m_SizeDelta: {x: 430, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -25384,7 +25501,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -25485,7 +25602,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.6}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.6}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -25546,10 +25663,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 614722036}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -90, y: -10}
+  m_SizeDelta: {x: 180, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1223660846
 MonoBehaviour:
@@ -25598,7 +25715,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -25932,7 +26049,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -26071,7 +26188,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -26165,7 +26282,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1238727674
@@ -26230,15 +26347,14 @@ MonoBehaviour:
   m_text: 50 GEMS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -26332,7 +26448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1242949449
@@ -26393,7 +26509,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -26456,7 +26572,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1242949456
@@ -26471,7 +26587,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &1253050024
@@ -26528,7 +26644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -26591,7 +26707,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.4}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.4}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &1253050031
@@ -26606,7 +26722,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1254984853
@@ -26666,7 +26782,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.4219608, g: 0.25843138, b: 0.1427451, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1254984856
@@ -26682,7 +26798,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -26745,7 +26861,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
 --- !u!1 &1256458460
@@ -26810,15 +26926,14 @@ MonoBehaviour:
   m_text: No Ads
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279389307
-  m_fontColor: {r: 0.4811321, g: 0.2971083, b: 0.070354216, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -26912,7 +27027,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!222 &1263532614
@@ -27178,14 +27293,14 @@ MonoBehaviour:
   m_text: GEMS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 2e51bdfac0ef52662acd6e5a35b06a88, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4280353702
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -27293,7 +27408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1291649155
@@ -27453,7 +27568,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -27547,7 +27662,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1292814278
@@ -27667,7 +27782,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1292814283
@@ -27683,7 +27798,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -27899,7 +28014,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -27993,7 +28108,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1323694085
@@ -28194,7 +28309,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.15}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.15}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -28296,14 +28411,14 @@ MonoBehaviour:
   m_text: SETTINGS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 936351a4ededffffc9b277734e5f0a84, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 138455266}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4293717228
-  m_fontColor: {r: 0.9254902, g: 0.9254902, b: 0.9254902, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -28441,8 +28556,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1363015604
 GameObject:
@@ -28501,7 +28616,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.4219608, g: 0.25843138, b: 0.1427451, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1363015607
@@ -28517,7 +28632,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -28580,7 +28695,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -9}
   m_UseGraphicAlpha: 1
 --- !u!1 &1364079650
@@ -28634,7 +28749,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -28834,7 +28949,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -28975,7 +29090,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1392281381
@@ -28991,7 +29106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -29078,10 +29193,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 670802051}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 260, y: 90}
+  m_SizeDelta: {x: 260, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1394417267
 MonoBehaviour:
@@ -29130,7 +29245,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -29239,7 +29354,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -29302,7 +29417,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1412382324
@@ -29317,7 +29432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &1425383551
@@ -29519,7 +29634,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -29613,7 +29728,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1437303181
@@ -29667,7 +29782,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_Color: {r: 0.47843137, g: 0.2901961, b: 0.15686275, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -29742,10 +29857,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 670802051}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: -160, y: 90}
+  m_SizeDelta: {x: 460, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1444186884
 MonoBehaviour:
@@ -29794,7 +29909,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -29961,7 +30076,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1444387333
@@ -29977,7 +30092,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -30247,10 +30362,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 942435197}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -95, y: -10}
+  m_SizeDelta: {x: 160, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1477862570
 MonoBehaviour:
@@ -30313,7 +30428,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -30651,7 +30766,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -30759,7 +30874,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1520320457
@@ -30878,7 +30993,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1520320462
@@ -30894,7 +31009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -31253,7 +31368,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1552255250
@@ -31269,7 +31384,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -31372,7 +31487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -31846,15 +31961,14 @@ MonoBehaviour:
   m_text: FREE 200 (AD)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -31948,7 +32062,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1595035809
@@ -32069,7 +32183,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1595035814
@@ -32085,7 +32199,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -32201,7 +32315,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -32262,10 +32376,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 442085922}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -90, y: -10}
+  m_SizeDelta: {x: 180, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1608910488
 MonoBehaviour:
@@ -32314,7 +32428,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -32525,7 +32639,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -32633,7 +32747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1627931975
@@ -32959,7 +33073,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1645066989
@@ -32975,7 +33089,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -33193,7 +33307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.95}
+  m_Color: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 0.9}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -33289,7 +33403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.95}
+  m_Color: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 0.9}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -33384,7 +33498,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -33492,7 +33606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1711367511
@@ -33565,7 +33679,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -33673,7 +33787,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1722116368
@@ -34120,7 +34234,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -34337,8 +34451,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: -114, y: -896.3999}
   m_SizeDelta: {x: 212, y: 145}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -34389,7 +34503,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -34557,7 +34671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1742655021
@@ -34573,7 +34687,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -34759,7 +34873,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -34833,7 +34947,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!114 &1750000008
@@ -34940,7 +35054,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -35014,7 +35128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!114 &1750000015
@@ -35067,8 +35181,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1750000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -150, y: -10}
   m_SizeDelta: {x: 260, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -35105,7 +35219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -35411,6 +35525,7 @@ GameObject:
   - component: {fileID: 1750000038}
   - component: {fileID: 1750000039}
   - component: {fileID: 1750000040}
+  - component: {fileID: 1750000041}
   m_Layer: 0
   m_Name: Text
   m_TagString: Untagged
@@ -35480,14 +35595,14 @@ MonoBehaviour:
   m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 1777314567}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -35549,6 +35664,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1750000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1750000036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!114 &1750000042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35582,7 +35712,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -35611,7 +35741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1750000046
@@ -35721,7 +35851,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -35750,7 +35880,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1750000053
@@ -35765,7 +35895,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &1750000054
@@ -35929,8 +36059,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 342, y: -896.3999}
   m_SizeDelta: {x: 212, y: 145}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -35981,7 +36111,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -36167,7 +36297,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -36241,7 +36371,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!114 &1760000008
@@ -36348,7 +36478,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_fontColor: {r: 0.60784316, g: 0.41960785, b: 0.24705882, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -36422,7 +36552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!114 &1760000015
@@ -36475,8 +36605,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1760000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -150, y: -10}
   m_SizeDelta: {x: 260, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -36513,7 +36643,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -36819,6 +36949,7 @@ GameObject:
   - component: {fileID: 1760000038}
   - component: {fileID: 1760000039}
   - component: {fileID: 1760000040}
+  - component: {fileID: 1760000041}
   m_Layer: 0
   m_Name: Text
   m_TagString: Untagged
@@ -36888,14 +37019,14 @@ MonoBehaviour:
   m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 1777314567}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -36957,6 +37088,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1760000041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1760000036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!114 &1760000042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36990,7 +37136,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -37019,7 +37165,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1760000046
@@ -37129,7 +37275,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -37158,7 +37304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1760000053
@@ -37173,7 +37319,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &1760000054
@@ -37247,7 +37393,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 0.96}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 0.96}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -37310,7 +37456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &1771672289
@@ -37325,7 +37471,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1775318063
@@ -37563,8 +37709,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1842646249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: -185, y: 95}
   m_SizeDelta: {x: 340, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -37615,7 +37761,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -37935,15 +38081,14 @@ MonoBehaviour:
   m_text: 100 GEMS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -38037,7 +38182,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1804830032
@@ -38094,7 +38239,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -38157,7 +38302,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.45}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.45}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1804830039
@@ -38172,7 +38317,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_EffectColor: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_EffectDistance: {x: 5, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!1 &1814081064
@@ -38226,7 +38371,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.62}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -38459,7 +38604,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1817091723
@@ -38475,7 +38620,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -38577,7 +38722,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -38732,7 +38877,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1834635295
@@ -38748,7 +38893,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -38811,8 +38956,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.5}
-  m_EffectDistance: {x: 0, y: -11}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
+  m_EffectDistance: {x: 0, y: -10}
   m_UseGraphicAlpha: 1
 --- !u!1 &1835187434
 GameObject:
@@ -38883,7 +39028,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -38977,7 +39122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1835512078
@@ -39045,7 +39190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -39264,7 +39409,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.42}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.35}
   m_EffectDistance: {x: 0, y: -22}
   m_UseGraphicAlpha: 1
 --- !u!114 &1842646251
@@ -39279,7 +39424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 6, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &1842646252
@@ -39295,7 +39440,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -39404,7 +39549,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &1856748192
@@ -39430,15 +39575,14 @@ MonoBehaviour:
   m_text: SIGN IN WITH GOOGLE PLAY
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 1223368412073104426, guid: 1f9eeb0296548ff49811028f1be676d4,
-    type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -39780,7 +39924,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -39922,7 +40066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1888000005
@@ -39938,7 +40082,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -40025,10 +40169,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -253.3, y: -100}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1888000012
 MonoBehaviour:
@@ -40077,7 +40221,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -40179,7 +40323,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -40279,14 +40423,14 @@ MonoBehaviour:
   m_text: Tutorial
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 936351a4ededffffc9b277734e5f0a84, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 1756858008}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4293717228
-  m_fontColor: {r: 0.9254902, g: 0.9254902, b: 0.9254902, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -40424,8 +40568,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1897150490
 GameObject:
@@ -40662,7 +40806,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 0.97}
+  m_Color: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 0.97}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -40725,7 +40869,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -6}
   m_UseGraphicAlpha: 1
 --- !u!114 &1915476269
@@ -40740,7 +40884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.54901963, g: 0.36078432, b: 0.19607843, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 4, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1924595578
@@ -40909,7 +41053,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -41017,7 +41161,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &1931457838
@@ -41056,10 +41200,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 328855497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -90, y: -10}
+  m_SizeDelta: {x: 180, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1931457840
 MonoBehaviour:
@@ -41108,7 +41252,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -41317,14 +41461,14 @@ MonoBehaviour:
   m_text: BACK
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 359335963}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -41418,8 +41562,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &1937488037
 GameObject:
@@ -41486,7 +41630,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.95}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.95}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -41562,7 +41706,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -41755,7 +41899,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -41818,7 +41962,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1956907084
@@ -41833,7 +41977,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3.5, y: -3.5}
   m_UseGraphicAlpha: 1
 --- !u!1 &1972754138
@@ -42051,7 +42195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.3372549, b: 0.2529412, a: 1}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1986351192
@@ -42067,7 +42211,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.48235294, b: 0.4, a: 1}
+  m_Color: {r: 0.49411765, g: 0.6039216, b: 0.22745098, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -42130,8 +42274,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.5}
-  m_EffectDistance: {x: 0, y: -11}
+  m_EffectColor: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
+  m_EffectDistance: {x: 0, y: -10}
   m_UseGraphicAlpha: 1
 --- !u!1 &1999924967
 GameObject:
@@ -42249,7 +42393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1999924972
@@ -42265,7 +42409,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -42536,8 +42680,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 54214273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -150, y: -10}
   m_SizeDelta: {x: 260, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -42588,7 +42732,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -42708,7 +42852,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292405746
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -42802,7 +42946,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &2034262829
@@ -42841,8 +42985,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2105775927}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -150, y: -10}
   m_SizeDelta: {x: 260, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -42893,7 +43037,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.36862746, g: 0.45490196, b: 0.15686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -43014,7 +43158,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -43122,7 +43266,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &2054198719
@@ -43176,7 +43320,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.62}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -43249,10 +43393,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 851642686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -100, y: -100}
+  m_SizeDelta: {x: 120, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2055947002
 MonoBehaviour:
@@ -43301,7 +43445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -43743,7 +43887,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -43851,7 +43995,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
+  m_EffectColor: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 0.35}
   m_EffectDistance: {x: 0, y: -2}
   m_UseGraphicAlpha: 1
 --- !u!1 &2069509976
@@ -43916,14 +44060,14 @@ MonoBehaviour:
   m_text: PRIVACY POLICY
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: c67ab8e8c0c865b76b38a9bc0406272d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 19f4c100e50a80ddca075924e3cc2c58, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 2071639358}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4279972170
-  m_fontColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -44017,8 +44161,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 0.35}
-  m_EffectDistance: {x: 0, y: -2}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!21 &2071639358
 Material:
@@ -44336,7 +44480,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.57058823, g: 0.41960785, b: 0.28627452, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.5294118, b: 0.30980393, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2081830846
@@ -44352,7 +44496,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_Color: {r: 0.92941177, g: 0.79607844, b: 0.5803922, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -44521,7 +44665,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2084551995
@@ -44537,7 +44681,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -44882,7 +45026,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.972549, g: 0.9529412, b: 0.91764706, a: 1}
+  m_Color: {r: 0.9843137, g: 0.9490196, b: 0.88235295, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -44945,7 +45089,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.38}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.38}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!114 &2105775933
@@ -44960,7 +45104,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.8509804, g: 0.64705884, b: 0.46666667, a: 1}
+  m_EffectColor: {r: 0.7882353, g: 0.6313726, b: 0.4392157, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!21 &2112953459
@@ -45143,7 +45287,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9137255, b: 0.84705883, a: 1}
+  m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -45237,7 +45381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
   m_EffectDistance: {x: 0, y: -4}
   m_UseGraphicAlpha: 1
 --- !u!1 &2118106093
@@ -45276,10 +45420,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 266426898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: -160, y: 250}
+  m_SizeDelta: {x: 380, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2118106095
 MonoBehaviour:
@@ -45328,7 +45472,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.2901961, g: 0.19215687, b: 0.105882354, a: 0.55}
+  m_Color: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -45599,7 +45743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.47058827, g: 0.101960786, b: 0.11764707, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 4.5, y: -4.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2132116062
@@ -45615,7 +45759,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.9607843, g: 0.6039216, b: 0.18039216, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -45737,7 +45881,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -45766,7 +45910,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000004
@@ -45793,6 +45937,7 @@ GameObject:
   - component: {fileID: 2135000008}
   - component: {fileID: 2135000007}
   - component: {fileID: 2135000009}
+  - component: {fileID: 1135610939}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -45842,7 +45987,7 @@ MonoBehaviour:
   m_text: $0.50
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -45984,7 +46129,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -46013,7 +46158,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000014
@@ -46040,6 +46185,7 @@ GameObject:
   - component: {fileID: 2135000018}
   - component: {fileID: 2135000017}
   - component: {fileID: 2135000019}
+  - component: {fileID: 314763375}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -46089,7 +46235,7 @@ MonoBehaviour:
   m_text: $2.49
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -46231,7 +46377,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -46260,7 +46406,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000024
@@ -46287,6 +46433,7 @@ GameObject:
   - component: {fileID: 2135000028}
   - component: {fileID: 2135000027}
   - component: {fileID: 2135000029}
+  - component: {fileID: 742280100}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -46336,7 +46483,7 @@ MonoBehaviour:
   m_text: $4.99
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -46478,7 +46625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -46507,7 +46654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000034
@@ -46534,6 +46681,7 @@ GameObject:
   - component: {fileID: 2135000038}
   - component: {fileID: 2135000037}
   - component: {fileID: 2135000039}
+  - component: {fileID: 1090795007}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -46583,7 +46731,7 @@ MonoBehaviour:
   m_text: $8.99
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -46725,7 +46873,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -46754,7 +46902,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000044
@@ -46781,6 +46929,7 @@ GameObject:
   - component: {fileID: 2135000048}
   - component: {fileID: 2135000047}
   - component: {fileID: 2135000049}
+  - component: {fileID: 1028492745}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -46830,7 +46979,7 @@ MonoBehaviour:
   m_text: $0.29
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -46972,7 +47121,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -47001,7 +47150,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000054
@@ -47028,6 +47177,7 @@ GameObject:
   - component: {fileID: 2135000058}
   - component: {fileID: 2135000057}
   - component: {fileID: 2135000059}
+  - component: {fileID: 669197352}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -47077,7 +47227,7 @@ MonoBehaviour:
   m_text: $2.99
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -47219,7 +47369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6509804, g: 0.011764706, b: 0.12941177, a: 1}
+  m_Color: {r: 0.8784314, g: 0.48235294, b: 0.101960786, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -47248,7 +47398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.44313726, g: 0.007843138, b: 0.08627451, a: 1}
+  m_EffectColor: {r: 0.72156864, g: 0.3529412, b: 0.078431375, a: 1}
   m_EffectDistance: {x: 1.5, y: -1.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &2135000064
@@ -47275,6 +47425,7 @@ GameObject:
   - component: {fileID: 2135000068}
   - component: {fileID: 2135000067}
   - component: {fileID: 2135000069}
+  - component: {fileID: 2135000070}
   m_Layer: 0
   m_Name: PriceText
   m_TagString: Untagged
@@ -47324,7 +47475,7 @@ MonoBehaviour:
   m_text: $4.99
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1f9eeb0296548ff49811028f1be676d4, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: df197cb318e431a2fa86867fa866196a, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 489be66c75a0ed19d9c5043ccdd39f5a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -47413,6 +47564,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2135000065}
   m_CullTransparentMesh: 1
+--- !u!114 &2135000070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135000065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 0.55}
+  m_EffectDistance: {x: 0, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

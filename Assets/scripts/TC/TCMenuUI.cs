@@ -812,10 +812,10 @@ public partial class TCMenuUI : MonoBehaviour
         { var glow = TCUI.Img("Glow", safe, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.55f), TCUI.Circle); glow.raycastTarget = false;
           TCUI.Place(glow.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 310), new Vector2(820, 290)); if (TCUI.Fresh(glow)) glow.transform.SetSiblingIndex(play.transform.GetSiblingIndex() - 1); }
 
-        SmallBtn("Skins", "SKINS", TCUI.Blush, "shirt", new Vector2(-330, 110), () => { RefreshSkinGrid(); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
-        SmallBtn("Shop", "SHOP", TCUI.Peach, "bag", new Vector2(0, 110), () => { RefreshShopPrices(); TCUI.Show(this, shopPanel, pop: true, animateContents: false); });
+        SmallBtn("Skins", "SKINS", TCUI.Tan, "shirt", new Vector2(-330, 110), () => { RefreshSkinGrid(); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
+        SmallBtn("Shop", "SHOP", TCUI.Tan, "bag", new Vector2(0, 110), () => { RefreshShopPrices(); TCUI.Show(this, shopPanel, pop: true, animateContents: false); });
         var daily = SmallBtn("Daily", "DAILY", TCUI.Sky, "gift", new Vector2(330, 110), OpenDaily);
-        dailyBadge = TCUI.Img("Badge", daily.transform, TCUI.Crimson, TCUI.Circle); TCUI.Place(dailyBadge.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(46, 46));
+        dailyBadge = TCUI.Img("Badge", daily.transform, TCUI.Amber, TCUI.Circle); TCUI.Place(dailyBadge.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(46, 46));
     }
     Button SmallBtn(string n, string text, Color c, string icon, Vector2 pos, System.Action a)
     {
@@ -968,7 +968,7 @@ public partial class TCMenuUI : MonoBehaviour
             if (c.idx >= skins.Length) continue;
             bool owned = TCSave.SkinOwned(c.idx); var def = skins[c.idx];
             if (c.lockIc) c.lockIc.gameObject.SetActive(!owned);
-            if (c.check) { c.check.gameObject.SetActive(TCSave.SelectedSkin == c.idx); c.check.color = TCUI.Crimson; }
+            if (c.check) { c.check.gameObject.SetActive(TCSave.SelectedSkin == c.idx); c.check.color = TCUI.Coral; }
             if (c.label)
             {
                 c.label.color = Color.black;
@@ -1385,7 +1385,7 @@ public partial class TCMenuUI : MonoBehaviour
         if (overtakenPanel == null)
         {
             overtakenPanel = TCUI.Panel("Overtaken", safe, out var card, new Vector2(900, 760), "TOP 20 ALERT");
-            overtakenTitle = TCUI.Label("Headline", card, "", 52, TCUI.Crimson);
+            overtakenTitle = TCUI.Label("Headline", card, "", 52, TCUI.Accent);
             TCUI.Place(overtakenTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(800, 150));
             overtakenTitle.enableAutoSizing = true; overtakenTitle.fontSizeMin = 30; overtakenTitle.fontSizeMax = 52;
             overtakenBody = TCUI.Label("Body", card, "", 40, TCUI.Cocoa);

@@ -181,7 +181,7 @@ public partial class TCMenuUI
         lbMyRank = TCUI.Label("MyRank", my.transform, "Worldwide Rank: --", 32, TCUI.Brown, TextAlignmentOptions.MidlineLeft);
         TCUI.Place(lbMyRank.rectTransform, new Vector2(0, 1), new Vector2(150 + 230, -100), new Vector2(460, 50));
         lbMyRank.enableAutoSizing = true; lbMyRank.fontSizeMin = 22; lbMyRank.fontSizeMax = 34;
-        lbMyScore = TCUI.Label("MyScore", my.transform, "0 m", 46, TCUI.Crimson, TextAlignmentOptions.MidlineRight);
+        lbMyScore = TCUI.Label("MyScore", my.transform, "0 m", 46, TCUI.Accent, TextAlignmentOptions.MidlineRight);
         TCUI.Place(lbMyScore.rectTransform, new Vector2(1, 1), new Vector2(-150, -72), new Vector2(260, 90));
         lbMyScore.enableAutoSizing = true; lbMyScore.fontSizeMin = 26; lbMyScore.fontSizeMax = 46;
         lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () => SignInWithGooglePlay(RefreshLeaderboard), 30, TCUI.Icon("play"));
@@ -218,8 +218,8 @@ public partial class TCMenuUI
         lbStatus = TCUI.Label("StatusText", srt, "Loading Top 20...", 36, TCUI.Brown); TCUI.Stretch(lbStatus.rectTransform, 40, 40, 40, 40);
 
         // Bottom buttons
-        TCUI.Place((RectTransform)TCUI.Btn("Refresh", card, "REFRESH", TCUI.Sky, RefreshLeaderboard, 44).transform, new Vector2(0.5f, 0), new Vector2(-200, 100), new Vector2(340, 120));
-        TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Grey, () => TCUI.Hide(this, leaderboardPanel), 44).transform, new Vector2(0.5f, 0), new Vector2(200, 100), new Vector2(340, 120));
+        TCUI.Place((RectTransform)TCUI.Btn("Refresh", card, "REFRESH", TCUI.Tan, RefreshLeaderboard, 44).transform, new Vector2(0.5f, 0), new Vector2(-200, 100), new Vector2(340, 120));
+        TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Coral, () => TCUI.Hide(this, leaderboardPanel), 44).transform, new Vector2(0.5f, 0), new Vector2(200, 100), new Vector2(340, 120));
     }
 
     void AddLbTab(RectTransform card, string label, TCLeaderboard.Range range, float x)
@@ -244,8 +244,10 @@ public partial class TCMenuUI
         {
             if (!t.cg) continue;
             bool on = t.range == lbRange;
-            t.cg.alpha = on ? 1f : 0.5f;
-            t.cg.transform.localScale = on ? Vector3.one : Vector3.one * 0.92f;
+            // polish4: active tab = orange, others = warm beige (full opacity so labels stay readable)
+            t.cg.alpha = 1f;
+            TCTheme.SetFace(t.cg.GetComponent<Button>(), on ? TCUI.Crimson : TCUI.Tan);
+            t.cg.transform.localScale = on ? Vector3.one : Vector3.one * 0.94f;
         }
     }
 
@@ -318,7 +320,7 @@ public partial class TCMenuUI
         ((RectTransform)go.transform).sizeDelta = new Vector2(0, 96);
         var ol = go.AddComponent<UnityEngine.UI.Outline>(); ol.effectColor = new Color(TCUI.Tan.r, TCUI.Tan.g, TCUI.Tan.b, 0.9f); ol.effectDistance = new Vector2(3, -3);
 
-        var rank = RowLabel("Rank", go.transform, "#" + e.rank, 36, e.rank <= 3 ? TCUI.Crimson : TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
+        var rank = RowLabel("Rank", go.transform, "#" + e.rank, 36, e.rank <= 3 ? TCUI.Accent : TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
         Anchor(rank.rectTransform, 0, 0, 20, 115);
 
         // Player avatar

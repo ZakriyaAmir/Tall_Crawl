@@ -12,7 +12,7 @@ public class TCLeafDrift : MonoBehaviour
     {
         if (!Application.isPlaying) return;
         var spr = TCTheme.Spr("ui_leaf"); if (!spr) return;
-        Color[] cols = { TCUI.Tan, TCUI.Coral, TCUI.Crimson, TCUI.Cream, TCUI.Brown, TCUI.Tan, TCUI.Coral };
+        Color[] cols = { TCUI.Crimson, TCUI.Amber, TCUI.Coral, TCUI.Tan, TCUI.CrimsonDark, TCUI.Crimson, TCUI.Brown }; // autumn leaves
         for (int i = 0; i < count; i++)
         {
             var go = new GameObject("Leaf" + i, typeof(RectTransform)); go.transform.SetParent(transform, false);

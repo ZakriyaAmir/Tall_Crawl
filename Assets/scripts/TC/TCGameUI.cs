@@ -291,7 +291,7 @@ public class TCGameUI : MonoBehaviour
                 if (magnetTimerText != null)
                 {
                     magnetTimerText.name = "MagnetTime";
-                    magnetTimerText.color = TCUI.Crimson;
+                    magnetTimerText.color = TCUI.Accent;
                 }
                 var magIcon = magRow.Find("ChilliIcon")?.GetComponent<Image>() ?? magRow.Find("MagnetIcon")?.GetComponent<Image>();
                 if (magIcon != null)
@@ -451,7 +451,7 @@ public class TCGameUI : MonoBehaviour
                     lastSpeedTenths = speedTenths;
                     speedText.text = (speedTenths / 10f).ToString("0.0") + "x";
                 }
-                Color targetCol = slowActive ? TCUI.Brown : (pl.boost ? TCUI.Crimson : TCUI.Ink);
+                Color targetCol = slowActive ? TCUI.Brown : (pl.boost ? TCUI.Accent : TCUI.Ink);
                 if (speedText.color != targetCol) speedText.color = targetCol;
             }
 
@@ -1888,14 +1888,14 @@ public class TCGameUI : MonoBehaviour
         var row = TCUI.Rect(label, card); TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(width, 90));
         var l = TCUI.Label("L", row, label, 48, TCUI.Cocoa, TextAlignmentOptions.Left); TCUI.Stretch(l.rectTransform, 0, 200, 0, 0);
         Button b = null; TextMeshProUGUI bt = null;
-        b = TCUI.Btn("T", row, "", get() ? TCUI.Crimson : TCUI.Tan, () =>
+        b = TCUI.Btn("T", row, "", get() ? TCUI.Coral : TCUI.Tan, () =>
         {
             set(!get());
-            TCTheme.SetFace(b, get() ? TCUI.Crimson : TCUI.Tan); bt.text = get() ? "ON" : "OFF";
+            TCTheme.SetFace(b, get() ? TCUI.Coral : TCUI.Tan); bt.text = get() ? "ON" : "OFF";
         }, 44);
         TCUI.Place((RectTransform)b.transform, new Vector2(1, 0.5f), new Vector2(-90, 0), new Vector2(180, 84));
         bt = TCUI.Label("V", b.transform, get() ? "ON" : "OFF", 44, TCUI.Cocoa); TCUI.Stretch(bt.rectTransform);
-        TCTheme.SetFace(b, get() ? TCUI.Crimson : TCUI.Tan); bt.text = get() ? "ON" : "OFF"; // live state (also for baked UI)
+        TCTheme.SetFace(b, get() ? TCUI.Coral : TCUI.Tan); bt.text = get() ? "ON" : "OFF"; // live state (also for baked UI)
     }
 
     public void ShowPause()
@@ -1948,7 +1948,7 @@ public class TCGameUI : MonoBehaviour
         revivePanel = TCUI.Panel("Revive", safe.parent, out var card, new Vector2(840, 940), "KEEP CLIMBING?");
         var timerBg = TCUI.Img("TimerBg", card, TCUI.Cream, TCUI.Circle);
         TCUI.Place(timerBg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 220), new Vector2(160, 160));
-        reviveTimer = TCUI.Label("Timer", timerBg.transform, "5", 100, TCUI.Crimson);
+        reviveTimer = TCUI.Label("Timer", timerBg.transform, "5", 100, TCUI.Accent);
         TCUI.Stretch(reviveTimer.rectTransform);
         TCUI.Outline(reviveTimer, 0.2f);
 
@@ -2101,7 +2101,7 @@ public class TCGameUI : MonoBehaviour
         var ic = TCUI.Img("I", row.transform, Color.white, TCUI.Icon("coin"));
         TCUI.Place(ic.rectTransform, new Vector2(1, 0.5f), new Vector2(-42, 0), new Vector2(isTotal ? 54 : 46, isTotal ? 54 : 46));
 
-        var v = TCUI.Label("V", row.transform, "0", isTotal ? 46 : 40, isTotal ? TCUI.Crimson : TCUI.Ink, TextAlignmentOptions.Right);
+        var v = TCUI.Label("V", row.transform, "0", isTotal ? 46 : 40, isTotal ? TCUI.Accent : TCUI.Ink, TextAlignmentOptions.Right);
         if (TCUI.Fresh(v)) { v.enableWordWrapping = false; v.enableAutoSizing = true; v.fontSizeMin = 22; v.fontSizeMax = isTotal ? 46 : 40; }
         TCUI.Stretch(v.rectTransform, 300, 84, 0, 0);
         return v;

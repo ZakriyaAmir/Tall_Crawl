@@ -9,13 +9,18 @@ using UnityEngine.UI;
 /// feedback, and fade/slide/pop panel transitions (unscaled time, so they work while paused).
 public static class TCUI
 {
-    // polish3 palette (Zakriya's five colours) + tints/shades derived from them
-    public static readonly Color Crimson = Hex("#A60321"), Cream = Hex("#F2E9D8"), Brown = Hex("#8C5C32"), Tan = Hex("#D9A577"), Coral = Hex("#D97B66"),
-        Ink = Hex("#4A311B"), CrimsonDark = Hex("#710216"), CreamLight = Hex("#F8F3EA"), TanLight = Hex("#E8CAA9"), CoralDark = Hex("#A95D4D");
+    // polish4 "Autumn Glow" palette. Role names are kept from polish3 so every caller stays in the family:
+    //   Crimson = primary CTA (soft orange), CrimsonDark = its burnt-orange bottom lip,
+    //   Coral = secondary (olive green), CoralDark = olive lip, Tan = warm beige buttons/chips,
+    //   Cream = parchment panels & light text, CreamLight = inner rows, Ink = chocolate text,
+    //   Wood = ribbon headers, Border = panel rim, Accent = readable orange text on parchment.
+    public static readonly Color Crimson = Hex("#F59A2E"), Cream = Hex("#F6E7CC"), Brown = Hex("#9B6B3F"), Tan = Hex("#EDCB94"), Coral = Hex("#7E9A3A"),
+        Ink = Hex("#5A3820"), CrimsonDark = Hex("#B85A14"), CreamLight = Hex("#FBF2E1"), TanLight = Hex("#F1DDB8"), CoralDark = Hex("#5E7428"),
+        Amber = Hex("#E07B1A"), Wood = Hex("#7A4A28"), Border = Hex("#C9A170"), Accent = Hex("#B85A14");
     // Legacy role names (pre-polish3 pastels) now resolve to palette roles so every caller stays in the palette family:
     // Mint = primary, Peach/Blush/Sky = secondary, Butter/Lilac/Grey = tertiary, Cocoa = ink.
     public static readonly Color Cocoa = Ink, Mint = Crimson, Peach = Coral, Blush = Coral, Sky = Coral, Butter = Tan, Lilac = Tan, White = Color.white,
-        Dim = new Color(0.29f, 0.19f, 0.11f, 0.6f), Grey = Tan;
+        Dim = new Color(0.35f, 0.22f, 0.13f, 0.6f), Grey = Tan;
     public static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
     public static float Luma(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
     /// Auto-contrast (polish3): cream text on dark faces (crimson, brown), deep-brown ink on light faces (cream, tan, coral).
@@ -208,22 +213,22 @@ public static class TCUI
             case "gift":
             {
                 var b = new Vector2(Mathf.Abs(p.x) - 0.7f, Mathf.Abs(p.y + 0.15f) - 0.55f);
-                var c = Fill(Mathf.Max(b.x, b.y), Hex("#F2E9D8"));
-                c = Over(c, Fill(Mathf.Max(Mathf.Abs(p.x) - 0.12f, b.y), Hex("#A60321")));
-                c = Over(c, Fill(Mathf.Max(Mathf.Abs(p.y - 0.12f) - 0.1f, b.x), Hex("#A60321")));
-                return Over(c, Fill(Mathf.Min(Vector2.Distance(p, new Vector2(-0.22f, 0.55f)), Vector2.Distance(p, new Vector2(0.22f, 0.55f))) - 0.2f, Hex("#A60321")));
+                var c = Fill(Mathf.Max(b.x, b.y), Hex("#F6E7CC"));
+                c = Over(c, Fill(Mathf.Max(Mathf.Abs(p.x) - 0.12f, b.y), Hex("#E07B1A")));
+                c = Over(c, Fill(Mathf.Max(Mathf.Abs(p.y - 0.12f) - 0.1f, b.x), Hex("#E07B1A")));
+                return Over(c, Fill(Mathf.Min(Vector2.Distance(p, new Vector2(-0.22f, 0.55f)), Vector2.Distance(p, new Vector2(0.22f, 0.55f))) - 0.2f, Hex("#E07B1A")));
             }
             case "bag":
             {
                 var b = new Vector2(Mathf.Abs(p.x) - 0.62f, Mathf.Abs(p.y + 0.2f) - 0.55f);
                 float handle = Mathf.Abs(Vector2.Distance(p, new Vector2(0, 0.38f)) - 0.3f) - 0.08f; if (p.y < 0.38f) handle = 9;
-                return Over(Fill(handle, Cocoa), Over(Fill(Mathf.Max(b.x, b.y) - 0.06f, Cocoa), Fill(Mathf.Max(b.x, b.y) + 0.0f, Hex("#F2E9D8"))));
+                return Over(Fill(handle, Cocoa), Over(Fill(Mathf.Max(b.x, b.y) - 0.06f, Cocoa), Fill(Mathf.Max(b.x, b.y) + 0.0f, Hex("#F6E7CC"))));
             }
             case "shirt":
             {
                 var b = new Vector2(Mathf.Abs(p.x) - 0.45f, Mathf.Abs(p.y + 0.1f) - 0.6f);
                 var s = new Vector2(Mathf.Abs(Mathf.Abs(p.x) - 0.6f) - 0.2f, Mathf.Abs(p.y - 0.25f) - 0.25f);
-                return Fill(Mathf.Min(Mathf.Max(b.x, b.y), Mathf.Max(s.x, s.y)), Hex("#F2E9D8"));
+                return Fill(Mathf.Min(Mathf.Max(b.x, b.y), Mathf.Max(s.x, s.y)), Hex("#F6E7CC"));
             }
             case "home":
             {
@@ -459,6 +464,7 @@ public static class TCUI
         if (!c) c = root.gameObject.AddComponent<Canvas>();
         c.overrideSorting = true;
         c.sortingOrder = order;
+        if (root.Find("Card")) Add<TCPanelFit>(root.gameObject); // polish4: shrink-to-fit on short / notched / banner screens
         if (!root.GetComponent<UnityEngine.UI.GraphicRaycaster>())
             root.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
     }

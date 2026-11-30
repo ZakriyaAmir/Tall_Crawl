@@ -66,7 +66,7 @@ public static class TCPolish3Bake
     }
 
     /// Shared TMP material per outline width (deep-brown outline), so baked labels never hold instance materials.
-    static Material TextMat(TMP_FontAsset font, float w)
+    public static Material TextMat(TMP_FontAsset font, float w)
     {
         if (!font || !font.material) return null;
         Directory.CreateDirectory(MatDir);
