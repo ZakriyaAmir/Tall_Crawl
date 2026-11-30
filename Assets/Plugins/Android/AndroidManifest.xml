@@ -1,5 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sillycon.tallcrawl" android:versionCode="1" android:versionName="1.0">
+  <!-- Daily local notifications (com.unity.mobile.notifications) are re-armed after a reboot. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <application android:label="@string/app_name" android:icon="@drawable/app_icon">
     <!-- The MessagingUnityPlayerActivity is a class that extends
          UnityPlayerActivity to work around a known issue when receiving
@@ -18,5 +20,13 @@
       </intent-filter>
     </service>
     <service android:name="com.google.firebase.messaging.cpp.RegistrationIntentService" android:exported="false" />
+    <!-- Mobile Notifications: tapping a daily notification opens the Firebase launcher activity (the package
+         cannot pick it on its own because MessagingUnityPlayerActivity is not named *.UnityPlayerActivity). -->
+    <meta-data android:name="custom_notification_android_activity" android:value="com.google.firebase.MessagingUnityPlayerActivity" />
+    <receiver android:name="com.unity.androidnotifications.UnityNotificationRestartReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

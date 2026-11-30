@@ -127,5 +127,6 @@ public static class TCSave
         PlayerPrefs.SetString("tc_daily_last", DateTime.Now.Date.ToString("yyyy-MM-dd"));
         PlayerPrefs.SetInt("tc_daily_streak", day + 1);
         Fire();
+        TCDailyNotifications.RescheduleNow("daily_claimed"); // drop today's 12:00 "reward ready" notification
     }
 }

@@ -22,6 +22,13 @@ public sealed class PushNotificationService : MonoBehaviour
 
     static bool _booted;
 
+    /// <summary>Latest FCM registration token, or null before Firebase hands one out (read by TCLeaderboardMirror).</summary>
+#if UNITY_ANDROID && !UNITY_EDITOR
+    public static string CurrentToken => _lastTokenStatic;
+#else
+    public static string CurrentToken => null;
+#endif
+
 #if UNITY_ANDROID && !UNITY_EDITOR
     const string PermissionAskedKey = "tc_fcm_post_notifications_asked";
     const string PermissionAskCountKey = "tc_fcm_post_notifications_ask_count";

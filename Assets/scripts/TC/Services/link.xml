@@ -8,8 +8,13 @@
   <assembly fullname="Firebase.Platform" preserve="all"/>
   <assembly fullname="Firebase.TaskExtension" preserve="all"/>
   <assembly fullname="Google.Play.Games" preserve="all"/>
+  <!-- Daily local notifications: the package talks to Java through AndroidJavaProxy callbacks. -->
+  <assembly fullname="Unity.Notifications.Android" preserve="all"/>
   <assembly fullname="Assembly-CSharp">
     <type fullname="PushNotificationService" preserve="all"/>
+    <type fullname="TCDailyNotifications" preserve="all"/>
+    <type fullname="TCLeaderboardMirror" preserve="all"/>
+    <type fullname="TCLeaderboardMirror/Payload" preserve="all"/>
     <type fullname="FirebaseBootstrap" preserve="all"/>
     <type fullname="TCPlayGames" preserve="all"/>
     <type fullname="TCCloudSave" preserve="all"/>
