@@ -41,24 +41,14 @@ public class TCSplashScreen : MonoBehaviour
         splashObj.transform.SetAsLastSibling();
 
         var splash = splashObj.AddComponent<TCSplashScreen>();
-        // Failsafe: if anything ever stalls the splash coroutine, force-close after 5s
-        splash.StartCoroutine(splash.FailsafeTimeout(5f));
         yield return splash.RunRoutine();
         onComplete?.Invoke();
     }
 
-    IEnumerator FailsafeTimeout(float maxSeconds)
-    {
-        yield return new WaitForSecondsRealtime(maxSeconds);
-        if (this && gameObject)
-        {
-            if (splashMat) Destroy(splashMat);
-            Destroy(gameObject);
-        }
-    }
-
     IEnumerator RunRoutine()
     {
+        float splashStartRealtime = Time.realtimeSinceStartup;
+        Debug.Log("[TCSplashScreen] RunRoutine started.");
         HasPlayedThisSession = true;
 
         canvasGroup = GetComponent<CanvasGroup>();
@@ -103,28 +93,35 @@ public class TCSplashScreen : MonoBehaviour
         logoObj.SetActive(false); // Strictly hidden at first
 
         // 3. Brushed in / brushed out material (guaranteed 0 artifacts at start)
-        var baseMat = Resources.Load<Material>("Materials/M_SplashInkSpread");
-        var shader = baseMat ? baseMat.shader : Shader.Find("TallCrawl/SplashInkSpread");
-        if (shader)
+        try
         {
-            splashMat = new Material(shader);
-            if (logoTex) splashMat.mainTexture = logoTex;
-            splashMat.SetFloat("_BrushIn", 0f);
-            splashMat.SetFloat("_BrushOut", 0f);
-            splashMat.SetFloat("_EdgeSoftness", 0.14f);
-            logoImage.material = splashMat;
-            logoImage.SetMaterialDirty();
+            var baseMat = Resources.Load<Material>("Materials/M_SplashInkSpread");
+            var shader = baseMat ? baseMat.shader : Shader.Find("TallCrawl/SplashInkSpread");
+            if (shader)
+            {
+                splashMat = new Material(shader);
+                if (logoTex) splashMat.mainTexture = logoTex;
+                splashMat.SetFloat("_BrushIn", 0f);
+                splashMat.SetFloat("_BrushOut", 0f);
+                splashMat.SetFloat("_EdgeSoftness", 0.14f);
+                logoImage.material = splashMat;
+                logoImage.SetMaterialDirty();
+            }
         }
+        catch (Exception e) { Debug.LogWarning("[TCSplashScreen] Material setup failed: " + e.Message); }
 
         Vector2 baseLogoPos = logoRect.anchoredPosition;
 
         // --- Phase 0: Pure Clean White Screen (logo strictly hidden at first) ---
         float initWait = 0.20f;
-        while (initWait > 0f && !skipped)
+        while (initWait > 0f && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
-            initWait -= Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.033f);
+            initWait -= Mathf.Clamp(Mathf.Max(Time.unscaledDeltaTime, 0.008f), 0.008f, 0.033f);
             yield return null;
         }
+        Debug.Log("[TCSplashScreen] Phase 0 done.");
+
+        if (!this || !gameObject || !logoObj || !logoImage || !logoRect || !canvasGroup) yield break;
 
         // Reveal logo object ready for brush-in sweep
         logoObj.SetActive(true);
@@ -139,10 +136,10 @@ public class TCSplashScreen : MonoBehaviour
 
         // --- Phase 1: Brushed In Effect ---
         float elapsed = 0f;
-        while (elapsed < brushInDuration && !skipped)
+        while (elapsed < brushInDuration && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
             // Clamp dt to prevent frame hitch from skipping the sweep
-            float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.033f);
+            float dt = Mathf.Clamp(Mathf.Max(Time.unscaledDeltaTime, 0.008f), 0.008f, 0.033f);
             elapsed += dt;
             float t = Mathf.Clamp01(elapsed / brushInDuration);
             // Smooth painterly curve
@@ -154,7 +151,7 @@ public class TCSplashScreen : MonoBehaviour
                 splashMat.SetFloat("_BrushOut", 0f);
             }
             if (logoImage) logoImage.SetMaterialDirty();
-            logoRect.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.0f, curve);
+            if (logoRect) logoRect.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.0f, curve);
 
             yield return null;
         }
@@ -165,30 +162,33 @@ public class TCSplashScreen : MonoBehaviour
             splashMat.SetFloat("_BrushOut", 0f);
         }
         if (logoImage) logoImage.SetMaterialDirty();
-        logoRect.localScale = Vector3.one;
+        if (logoRect) logoRect.localScale = Vector3.one;
 
         // --- Phase 2: Settle 0.3s after brushing in ---
         elapsed = 0f;
-        while (elapsed < waitAfterBrushIn && !skipped)
+        while (elapsed < waitAfterBrushIn && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.008f);
             yield return null;
         }
-        logoRect.anchoredPosition = baseLogoPos;
-        logoRect.localRotation = Quaternion.identity;
-        logoRect.localScale = Vector3.one;
+        if (logoRect)
+        {
+            logoRect.anchoredPosition = baseLogoPos;
+            logoRect.localRotation = Quaternion.identity;
+            logoRect.localScale = Vector3.one;
+        }
 
         // --- Phase 3: Quick 2-Oscillation Logo Rattle ---
-        if (!skipped)
+        if (!skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
             try { TCServices.LightHaptic(); } catch (Exception) { }
             try { TCSfx.Play("salsa", 0.85f); } catch (Exception) { }
         }
         elapsed = 0f;
         const float rattleCycles = 2f;
-        while (elapsed < rattleDuration && !skipped)
+        while (elapsed < rattleDuration && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.008f);
             float t = Mathf.Clamp01(elapsed / rattleDuration);
             float angle = t * rattleCycles * Mathf.PI * 2f;
 
@@ -196,33 +196,39 @@ public class TCSplashScreen : MonoBehaviour
             float shakeRot = Mathf.Sin(angle) * 4.5f;
             float squash = Mathf.Sin(angle * 2f) * 0.035f;
 
-            logoRect.anchoredPosition = baseLogoPos + new Vector2(shakeX, 0);
-            logoRect.localRotation = Quaternion.Euler(0, 0, shakeRot);
-            logoRect.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            if (logoRect)
+            {
+                logoRect.anchoredPosition = baseLogoPos + new Vector2(shakeX, 0);
+                logoRect.localRotation = Quaternion.Euler(0, 0, shakeRot);
+                logoRect.localScale = new Vector3(1f + squash, 1f - squash, 1f);
+            }
 
             yield return null;
         }
-        logoRect.anchoredPosition = baseLogoPos;
-        logoRect.localRotation = Quaternion.identity;
-        logoRect.localScale = Vector3.one;
+        if (logoRect)
+        {
+            logoRect.anchoredPosition = baseLogoPos;
+            logoRect.localRotation = Quaternion.identity;
+            logoRect.localScale = Vector3.one;
+        }
 
         // --- Phase 4: Wait for 0.5s after rattling ---
         elapsed = 0f;
-        while (elapsed < waitAfterRattle && !skipped)
+        while (elapsed < waitAfterRattle && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.008f);
             float t = Mathf.Clamp01(elapsed / waitAfterRattle);
             float pulse = Mathf.Sin(t * Mathf.PI) * 0.018f;
-            logoRect.localScale = Vector3.one * (1.0f + pulse);
+            if (logoRect) logoRect.localScale = Vector3.one * (1.0f + pulse);
             yield return null;
         }
-        logoRect.localScale = Vector3.one;
+        if (logoRect) logoRect.localScale = Vector3.one;
 
         // --- Phase 5: Brushed Off the PNG ---
         elapsed = 0f;
-        while (elapsed < brushOutDuration && !skipped)
+        while (elapsed < brushOutDuration && !skipped && Time.realtimeSinceStartup - splashStartRealtime < 4.5f)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.008f);
             float t = Mathf.Clamp01(elapsed / brushOutDuration);
             float curve = t * t * (3f - 2f * t);
 
@@ -232,7 +238,7 @@ public class TCSplashScreen : MonoBehaviour
                 splashMat.SetFloat("_BrushOut", curve);
             }
             if (logoImage) logoImage.SetMaterialDirty();
-            logoRect.anchoredPosition = baseLogoPos + new Vector2(curve * 18f, 0f);
+            if (logoRect) logoRect.anchoredPosition = baseLogoPos + new Vector2(curve * 18f, 0f);
 
             yield return null;
         }
@@ -241,20 +247,21 @@ public class TCSplashScreen : MonoBehaviour
         if (logoImage) { logoImage.SetMaterialDirty(); logoImage.enabled = false; }
 
         // --- Phase 6: Fade Out White BG into Main Menu ---
-        canvasGroup.blocksRaycasts = false;
+        if (canvasGroup) canvasGroup.blocksRaycasts = false;
         elapsed = 0f;
-        while (elapsed < fadeOutDuration)
+        while (elapsed < fadeOutDuration && canvasGroup)
         {
-            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.001f);
+            elapsed += Mathf.Max(Time.unscaledDeltaTime, 0.008f);
             float t = Mathf.Clamp01(elapsed / fadeOutDuration);
             canvasGroup.alpha = 1f - (t * t * (3f - 2f * t));
             yield return null;
         }
 
-        canvasGroup.alpha = 0f;
+        if (canvasGroup) canvasGroup.alpha = 0f;
 
         // Cleanup
+        Debug.Log("[TCSplashScreen] RunRoutine completed cleanly.");
         if (splashMat) Destroy(splashMat);
-        Destroy(gameObject);
+        if (gameObject) Destroy(gameObject);
     }
 }

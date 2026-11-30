@@ -20,7 +20,7 @@ public partial class TCMenuUI
     TextMeshProUGUI lbMyName, lbMyRank, lbMyScore, lbStatus, lbAvatarLetter, gpgsSettingsText, gpgsProfileName, gpgsAvatarLetter;
     Button lbSignInBtn, gpgsSettingsBtn;
     GameObject gpgsProfileRow;
-    RawImage gpgsAvatarImg;
+    RawImage gpgsAvatarImg, lbMyAvatarImg;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
 
@@ -150,10 +150,11 @@ public partial class TCMenuUI
         using (var req = UnityWebRequestTexture.GetTexture(url))
         {
             yield return req.SendWebRequest();
-            if (req.result == UnityWebRequest.Result.Success && gpgsAvatarImg)
+            if (req.result == UnityWebRequest.Result.Success)
             {
-                gpgsAvatarImg.texture = DownloadHandlerTexture.GetContent(req);
-                gpgsAvatarImg.enabled = true;
+                var tex = DownloadHandlerTexture.GetContent(req);
+                if (gpgsAvatarImg) { gpgsAvatarImg.texture = tex; gpgsAvatarImg.enabled = true; }
+                if (lbMyAvatarImg) { lbMyAvatarImg.texture = tex; lbMyAvatarImg.enabled = true; }
             }
         }
     }
@@ -168,6 +169,8 @@ public partial class TCMenuUI
         var av = TCUI.Img("Avatar", my.transform, TCUI.Tan, TCUI.Circle);
         TCUI.Place(av.rectTransform, new Vector2(0, 1), new Vector2(80, -70), new Vector2(104, 104));
         lbAvatarLetter = TCUI.Label("Letter", av.transform, "?", 56, TCUI.Cream); TCUI.Stretch(lbAvatarLetter.rectTransform);
+        var lbAvRt = TCUI.Rect("AvatarImg", av.transform); TCUI.Stretch(lbAvRt);
+        lbMyAvatarImg = lbAvRt.gameObject.AddComponent<RawImage>(); lbMyAvatarImg.enabled = false;
         lbMyName = TCUI.Label("MyName", my.transform, "You", 42, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
         TCUI.Place(lbMyName.rectTransform, new Vector2(0, 1), new Vector2(150 + 230, -45), new Vector2(460, 60));
         lbMyName.enableWordWrapping = false; lbMyName.overflowMode = TextOverflowModes.Ellipsis;
@@ -182,9 +185,10 @@ public partial class TCMenuUI
 
         // Column header
         var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -372), new Vector2(880, 52));
-        var hr = TCUI.Label("HRank", hdr, "RANK", 28, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(90, 0), new Vector2(160, 46));
-        var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 28, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(380, 0), new Vector2(380, 46));
-        var hs = TCUI.Label("HScore", hdr, "DISTANCE", 28, TCUI.Brown, TextAlignmentOptions.MidlineRight); TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-130, 0), new Vector2(240, 46));
+        var hr = TCUI.Label("HRank", hdr, "RANK", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(65, 0), new Vector2(110, 46));
+        var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(300, 0), new Vector2(260, 46));
+        var hf = TCUI.Label("HFlag", hdr, "FLAG", 26, TCUI.Brown, TextAlignmentOptions.Center); TCUI.Place(hf.rectTransform, new Vector2(0, 0.5f), new Vector2(565, 0), new Vector2(90, 46));
+        var hs = TCUI.Label("HScore", hdr, "DISTANCE", 26, TCUI.Brown, TextAlignmentOptions.MidlineRight); TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-115, 0), new Vector2(210, 46));
 
         // Scrolling Top 20 list
         var scroll = TCUI.Img("Scroll", card, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.92f));
@@ -268,15 +272,43 @@ public partial class TCMenuUI
         ((RectTransform)go.transform).sizeDelta = new Vector2(0, 96);
         var ol = go.AddComponent<UnityEngine.UI.Outline>(); ol.effectColor = new Color(TCUI.Tan.r, TCUI.Tan.g, TCUI.Tan.b, 0.9f); ol.effectDistance = new Vector2(3, -3);
 
-        var rank = RowLabel("Rank", go.transform, "#" + e.rank, 40, e.rank <= 3 ? TCUI.Crimson : TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
-        Anchor(rank.rectTransform, 0, 0, 24, 150);
-        var name = RowLabel("Name", go.transform, e.playerName, 36, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
-        Anchor(name.rectTransform, 0, 1, 170, -260);
+        var rank = RowLabel("Rank", go.transform, "#" + e.rank, 36, e.rank <= 3 ? TCUI.Crimson : TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
+        Anchor(rank.rectTransform, 0, 0, 20, 115);
+
+        // Player avatar
+        var avBg = TCUI.Img("Avatar", go.transform, TCUI.Tan, TCUI.Circle);
+        TCUI.Place(avBg.rectTransform, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(64, 64));
+        if (e.avatar != null)
+        {
+            var rawRt = TCUI.Rect("AvatarImg", avBg.transform); TCUI.Stretch(rawRt);
+            var raw = rawRt.gameObject.AddComponent<RawImage>(); raw.texture = e.avatar; raw.raycastTarget = false;
+        }
+        else
+        {
+            string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
+            var lt = RowLabel("Letter", avBg.transform, init, 30, TCUI.Cream, TextAlignmentOptions.Center);
+            TCUI.Stretch(lt.rectTransform);
+        }
+
+        var name = RowLabel("Name", go.transform, e.playerName, 34, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
+        Anchor(name.rectTransform, 0, 1, 200, -340);
         name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
         name.overflowMode = TextOverflowModes.Ellipsis; name.enableWordWrapping = false;
-        var score = RowLabel("Score", go.transform, TCLeaderboard.FormatMetres(e.metres), 38, TCUI.Ink, TextAlignmentOptions.MidlineRight);
-        Anchor(score.rectTransform, 1, 1, -250, -24);
+
+        var flag = RowLabel("Flag", go.transform, CountryToFlag(e.countryCode), 32, TCUI.Cocoa, TextAlignmentOptions.Center);
+        Anchor(flag.rectTransform, 1, 1, -330, -230);
+
+        var score = RowLabel("Score", go.transform, TCLeaderboard.FormatMetres(e.metres), 36, TCUI.Ink, TextAlignmentOptions.MidlineRight);
+        Anchor(score.rectTransform, 1, 1, -220, -20);
         lbRows.Add(go);
+    }
+
+    static string CountryToFlag(string code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length != 2) return "--";
+        code = code.ToUpperInvariant();
+        if (code[0] < 'A' || code[0] > 'Z' || code[1] < 'A' || code[1] > 'Z') return "--";
+        return char.ConvertFromUtf32(0x1F1E6 + (code[0] - 'A')) + char.ConvertFromUtf32(0x1F1E6 + (code[1] - 'A'));
     }
 
     static TextMeshProUGUI RowLabel(string n, Transform parent, string text, float size, Color c, TextAlignmentOptions align)

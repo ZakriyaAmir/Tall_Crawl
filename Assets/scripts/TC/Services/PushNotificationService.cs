@@ -57,7 +57,9 @@ public sealed class PushNotificationService : MonoBehaviour
         EnsureChannel();
         LogNotificationState("start");
         StartCoroutine(AskPermissionAfterMenu());
+        Log("Calling WaitForFirebase...");
         WaitForFirebase();
+        Log("WaitForFirebase scheduled.");
     }
 
     IEnumerator AskPermissionAfterMenu()

@@ -395,9 +395,13 @@ public static class TCServices
     /// Detects the highest refresh rate supported by the current display / device
     /// (e.g. 90Hz, 120Hz ProMotion, 144Hz, 165Hz, 240Hz) and sets Application.targetFrameRate accordingly.
     /// </summary>
+    static bool _refreshRateApplied;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     public static void ApplyMaxDeviceRefreshRate()
     {
+        if (_refreshRateApplied) return;
+        _refreshRateApplied = true;
         int maxHz = 60;
 
         try
@@ -458,11 +462,14 @@ public static class TCServices
                 // the higher refresh mode via WindowManager.LayoutParams.preferredDisplayModeId or Window.setFrameRate.
                 if (bestModeId > 0)
                 {
+                    int targetModeId = bestModeId;
                     activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
                     {
                         try
                         {
-                            using (var window = activity.Call<AndroidJavaObject>("getWindow"))
+                            using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                            using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
+                            using (var window = act != null ? act.Call<AndroidJavaObject>("getWindow") : null)
                             {
                                 if (window != null)
                                 {
@@ -470,7 +477,7 @@ public static class TCServices
                                     {
                                         if (layoutParams != null)
                                         {
-                                            layoutParams.Set("preferredDisplayModeId", bestModeId);
+                                            layoutParams.Set("preferredDisplayModeId", targetModeId);
                                             window.Call("setAttributes", layoutParams);
                                         }
                                     }

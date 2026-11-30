@@ -30,13 +30,15 @@ public partial class TCMenuUI : MonoBehaviour
     void Start()
     {
         TCServices.ApplyMaxDeviceRefreshRate(); Time.timeScale = 1; TCSave.Apply();
-        BuildPreview();
-        BuildUI();
+        try { BuildPreview(); } catch (System.Exception e) { Debug.LogException(e); }
+        try { BuildUI(); } catch (System.Exception e) { Debug.LogException(e); }
         UnityIAP.OnIAPInitialized += RefreshShopPrices;
-        TCSave.Changed += Refresh; Refresh();
-        TCPlayGames.Changed += RefreshGpgsUI; RefreshGpgsUI();
+        TCSave.Changed += Refresh;
+        try { Refresh(); } catch (System.Exception e) { Debug.LogException(e); }
+        TCPlayGames.Changed += RefreshGpgsUI;
+        try { RefreshGpgsUI(); } catch (System.Exception e) { Debug.LogException(e); }
         StartCoroutine(PlaySplashAndEntrance());
-        TCSkins.CheckAchievements();
+        try { TCSkins.CheckAchievements(); } catch (System.Exception e) { Debug.LogException(e); }
         if (PlayerPrefs.GetInt("consent", 0) == 0) PlayerPrefs.SetInt("consent", 1);
         bool isFirstBootEver = PlayerPrefs.GetInt("tc_booted_before", 0) == 0;
         if (isFirstBootEver)
@@ -64,12 +66,14 @@ public partial class TCMenuUI : MonoBehaviour
             if (previewImg) previewImg.gameObject.SetActive(false);
             StopMenuMusic();
 
+            Debug.Log("[TCMenuUI] PlaySplashAndEntrance: starting TCSplashScreen (canvas=" + (canvas != null) + ")");
             // 2. Play the SillyCon splash screen (brushed in -> settle -> brushed off -> fade out white BG)
             if (canvas)
             {
                 yield return TCSplashScreen.Play(canvas.transform);
             }
 
+            Debug.Log("[TCMenuUI] PlaySplashAndEntrance: TCSplashScreen finished");
             // 3. Wait exactly 0.1s after the splash screen is completely gone
             yield return new WaitForSecondsRealtime(0.1f);
         }
@@ -125,9 +129,15 @@ public partial class TCMenuUI : MonoBehaviour
         }
     }
 
+    bool _loggedFirstUpdate;
     // Android back button: close the top-most open panel (it did nothing before).
     void Update()
     {
+        if (!_loggedFirstUpdate)
+        {
+            _loggedFirstUpdate = true;
+            Debug.Log("[TCMenuUI] First Update() tick reached.");
+        }
         // Continuously shift Rainbow card color in skins panel
         if (skinsPanel && skinsPanel.gameObject.activeSelf && skinsPanel.alpha > 0.1f)
         {

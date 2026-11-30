@@ -23,6 +23,8 @@ public static class TCLeaderboard
         public string userId;
         public long metres;
         public bool isLocalPlayer;
+        public Texture2D avatar;
+        public string countryCode;
     }
 
     public struct Result
@@ -124,21 +126,31 @@ public static class TCLeaderboard
         PlayGamesPlatform.Instance.LoadUsers(ids.ToArray(), profiles =>
         {
             var names = new Dictionary<string, string>();
+            var avatars = new Dictionary<string, Texture2D>();
             if (profiles != null)
                 foreach (var p in profiles)
-                    if (p != null && !string.IsNullOrEmpty(p.id) && !string.IsNullOrWhiteSpace(p.userName)) names[p.id] = p.userName;
+                    if (p != null && !string.IsNullOrEmpty(p.id))
+                    {
+                        if (!string.IsNullOrWhiteSpace(p.userName)) names[p.id] = p.userName;
+                        if (p.image != null) avatars[p.id] = p.image;
+                    }
+            string localCountry = "";
+            try { localCountry = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName; } catch { }
             var list = new List<Entry>(raw.Length);
             foreach (var s in raw)
             {
                 if (s == null || list.Count >= TopCount) continue;
                 bool isMe = !string.IsNullOrEmpty(me) && s.userID == me;
+                avatars.TryGetValue(s.userID, out var av);
                 list.Add(new Entry
                 {
                     rank = s.rank,
                     playerName = names.TryGetValue(s.userID, out var n) ? n : (isMe ? TCPlayGames.DisplayName : "Player"),
                     userId = s.userID,
                     metres = s.value,
-                    isLocalPlayer = isMe
+                    isLocalPlayer = isMe,
+                    avatar = av,
+                    countryCode = isMe ? localCountry : ""
                 });
             }
             TCServices.Log("leaderboard_loaded", ("entries", list.Count), ("my_rank", myRank));
