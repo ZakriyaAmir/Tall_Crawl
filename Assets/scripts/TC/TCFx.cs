@@ -35,8 +35,8 @@ public class TCFx : MonoBehaviour
     static int nextWoodBurst = 0;
     static Transform woodBurstHost;
 
-    /// Spawns high-visibility wood splinters, sawdust puffs, and impact sparks at the exact contact point.
-    /// Offset slightly along the camera view line so particles are never buried or clipped inside the trunk/branch geometry.
+    /// Satisfying branch-break burst at the contact point: wood splinters, a few leaf/bud bits, and a soft sawdust puff.
+    /// Offset slightly along the camera view line so particles are never buried inside the trunk/branch geometry.
     public static void SpawnWoodImpact(Vector3 hitPoint, GameObject prefab = null)
     {
         if (prefab != null)
@@ -50,22 +50,22 @@ public class TCFx : MonoBehaviour
         {
             woodBurstPool.Clear();
             nextWoodBurst = 0;
-            var pl = Object.FindObjectOfType<player>();
+            // World-space host so debris stays at the break point as the spider climbs past.
             var hostGo = new GameObject("TC_WoodImpactBursts");
+            Object.DontDestroyOnLoad(hostGo);
             woodBurstHost = hostGo.transform;
-            if (pl) woodBurstHost.SetParent(pl.p1 ? pl.p1 : pl.transform, false);
         }
 
         Vector3 spawnPos = hitPoint;
         var cam = Camera.main;
         if (cam)
         {
-            // Pull slightly towards camera (0.18m) so it renders prominently in front of trunk bark / branch wood
+            // Pull slightly towards camera so particles render in front of trunk bark / branch wood
             Vector3 camDir = (cam.transform.position - hitPoint).normalized;
-            spawnPos = hitPoint + camDir * 0.18f;
+            spawnPos = hitPoint + camDir * 0.22f;
         }
 
-        const int cap = 4;
+        const int cap = 8;
         ParticleSystem ps;
         if (woodBurstPool.Count < cap)
         {
@@ -85,41 +85,97 @@ public class TCFx : MonoBehaviour
         ps.Play(true);
     }
 
+    static void ConfigureBreakBurst(ParticleSystem ps)
+    {
+        var m = ps.main;
+        m.simulationSpace = ParticleSystemSimulationSpace.World;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        // Negative fudge draws the burst in front of branch / trunk geometry.
+        r.sortingFudge = -30f;
+        r.sortingOrder = 8;
+    }
+
+    static void HemisphereTowardCamera(ParticleSystem ps, float radius)
+    {
+        var sh = ps.shape;
+        sh.enabled = true;
+        sh.shapeType = ParticleSystemShapeType.Hemisphere;
+        sh.radius = radius;
+        sh.radiusThickness = 1f;
+    }
+
     static ParticleSystem BuildWoodImpactBurst(Transform host)
     {
-        // Root container: sawdust cloud burst (natural wood dust, no sharp glow or spark)
-        var root = TCFxLib.PS(host, "WoodImpactBurst", "Smoke", Vector3.zero, 24);
-        TCFxLib.OneShot(root, 0.45f, 0.75f);
+        // Root: soft sawdust puff. Children (splinters + leaves) play with the root one-shot.
+        var root = TCFxLib.PS(host, "WoodImpactBurst", "Smoke", Vector3.zero, 16);
+        TCFxLib.OneShot(root, 0.40f, 0.70f);
+        ConfigureBreakBurst(root);
         var rMain = root.main;
-        rMain.startSpeed = new ParticleSystem.MinMaxCurve(1.0f, 2.5f);
-        rMain.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.65f);
+        rMain.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.0f);
+        rMain.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.42f);
         rMain.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(0.85f, 0.70f, 0.52f, 0.85f), // natural wood sawdust
-            new Color(0.62f, 0.45f, 0.30f, 0.75f)  // soft bark brown
+            new Color(0.85f, 0.70f, 0.52f, 0.80f),
+            new Color(0.62f, 0.45f, 0.30f, 0.70f)
         );
-        rMain.gravityModifier = -0.05f; // drifts softly upward
-        TCFxLib.Burst(root, 14);
-        TCFxLib.Sphere(root, 0.18f);
-        TCFxLib.SpinRandom(root, 100f);
-        TCFxLib.SizeLife(root, 0, 0.4f, 0.25f, 1f, 1f, 1.4f);
-        TCFxLib.ColorLife(root, TCFxLib.Fade(new Color(0.88f, 0.74f, 0.56f, 0.85f), new Color(0.60f, 0.42f, 0.26f, 0.6f), 0.05f, 0.45f));
+        rMain.gravityModifier = 0.15f;
+        TCFxLib.Burst(root, 8);
+        HemisphereTowardCamera(root, 0.12f);
+        TCFxLib.SpinRandom(root, 90f);
+        TCFxLib.SizeLife(root, 0f, 0.55f, 0.18f, 1.15f, 1f, 1.4f);
+        TCFxLib.ColorLife(root, TCFxLib.Fade(new Color(0.88f, 0.74f, 0.56f, 0.80f), new Color(0.60f, 0.42f, 0.26f, 0.55f), 0.05f, 0.40f));
 
-        // Soft wood dust debris / powder puff
-        var powder = TCFxLib.PS(root.transform, "SawdustPowder", "Smoke", Vector3.zero, 16);
-        TCFxLib.OneShot(powder, 0.35f, 0.55f);
-        var pMain = powder.main;
-        pMain.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.6f);
-        pMain.startSize = new ParticleSystem.MinMaxCurve(0.20f, 0.40f);
-        pMain.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(0.92f, 0.80f, 0.64f, 0.7f),
-            new Color(0.72f, 0.55f, 0.38f, 0.6f)
+        // Wood splinters / chips: elongated brown shards with gravity, spin, pop scale and fade.
+        var splinters = TCFxLib.PS(root.transform, "Splinters", "Splinter", Vector3.zero, 16);
+        TCFxLib.OneShot(splinters, 0.45f, 0.80f);
+        ConfigureBreakBurst(splinters);
+        var sMain = splinters.main;
+        sMain.startSize3D = true;
+        sMain.startSizeX = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
+        sMain.startSizeY = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+        sMain.startSizeZ = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
+        sMain.startSpeed = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
+        sMain.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(0.62f, 0.40f, 0.22f, 1f),
+            new Color(0.38f, 0.22f, 0.12f, 1f)
         );
-        pMain.gravityModifier = 0.05f;
-        TCFxLib.Burst(powder, 10);
-        TCFxLib.Sphere(powder, 0.12f);
-        TCFxLib.SpinRandom(powder, 80f);
-        TCFxLib.SizeLife(powder, 0, 0.5f, 0.2f, 1f, 1f, 1.3f);
-        TCFxLib.ColorLife(powder, TCFxLib.Fade(new Color(0.90f, 0.78f, 0.62f, 0.75f), new Color(0.68f, 0.50f, 0.34f, 0.5f), 0.04f, 0.4f));
+        sMain.gravityModifier = 1.15f;
+        TCFxLib.Burst(splinters, 12);
+        HemisphereTowardCamera(splinters, 0.06f);
+        TCFxLib.SpinRandom(splinters, 320f);
+        TCFxLib.SizeLife(splinters, 0f, 0.65f, 0.08f, 1.2f, 0.55f, 1f, 1f, 0.2f);
+        TCFxLib.ColorLife(splinters, TCFxLib.Fade(new Color(0.70f, 0.48f, 0.28f, 1f), new Color(0.32f, 0.18f, 0.10f, 0.85f), 0.04f, 0.55f));
+        var sLim = splinters.limitVelocityOverLifetime;
+        sLim.enabled = true;
+        sLim.dampen = 0.12f;
+        sLim.limit = 3.2f;
+
+        // A few small leaf / bud bits that flutter down after the snap.
+        var leaves = TCFxLib.PS(root.transform, "LeafBits", "Leaf", Vector3.zero, 8);
+        TCFxLib.OneShot(leaves, 0.55f, 0.95f);
+        ConfigureBreakBurst(leaves);
+        var lMain = leaves.main;
+        lMain.startSize = new ParticleSystem.MinMaxCurve(0.09f, 0.16f);
+        lMain.startSpeed = new ParticleSystem.MinMaxCurve(1.1f, 2.6f);
+        lMain.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(0.42f, 0.68f, 0.28f, 1f),
+            new Color(0.22f, 0.46f, 0.18f, 1f)
+        );
+        lMain.gravityModifier = 0.55f;
+        TCFxLib.Burst(leaves, 5);
+        HemisphereTowardCamera(leaves, 0.08f);
+        TCFxLib.SpinRandom(leaves, 180f);
+        TCFxLib.SizeLife(leaves, 0f, 0.7f, 0.10f, 1.18f, 1f, 0.85f);
+        TCFxLib.ColorLife(leaves, TCFxLib.Fade(new Color(0.55f, 0.78f, 0.32f, 1f), new Color(0.20f, 0.38f, 0.14f, 0.8f), 0.05f, 0.55f));
+        var lNoise = leaves.noise;
+        lNoise.enabled = true;
+        lNoise.strength = 0.35f;
+        lNoise.frequency = 1.6f;
+        lNoise.quality = ParticleSystemNoiseQuality.Low;
+        lNoise.scrollSpeed = 0.4f;
+        var lLim = leaves.limitVelocityOverLifetime;
+        lLim.enabled = true;
+        lLim.dampen = 0.18f;
+        lLim.limit = 2.0f;
 
         return root;
     }

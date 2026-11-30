@@ -22,6 +22,8 @@ public static class TCFxLib
         { "Flame", ("FX/fx_flame", 0.55f, 1.25f) },
         { "Smoke", ("FX/fx_smoke", 0f, 1f) },
         { "Coin",  ("TCUI/icon_coin", 0f, 1f) },
+        { "Leaf",  ("FX/fx_leaf", 0f, 1f) },
+        { "Splinter", ("FX/fx_spark", 0f, 1f) },
     };
     public static IEnumerable<string> Names => defs.Keys;
     static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
@@ -47,7 +49,14 @@ public static class TCFxLib
         if (m.HasProperty("_Additive")) m.SetFloat("_Additive", d.add);
         if (m.HasProperty("_Boost")) m.SetFloat("_Boost", d.boost);
         // pickup halo/rays/rings/themed sprites sit on the curved trunk: test depth a bit closer so the bark doesn't slice them
-        if (m.HasProperty("_DepthPull")) m.SetFloat("_DepthPull", name == "Halo" || name == "Rays" ? 0.4f : name == "Ring" || name == "Snow" || name == "Bolt" || name == "Star" ? 0.3f : 0f);
+        if (m.HasProperty("_DepthPull"))
+        {
+            float pull = 0f;
+            if (name == "Halo" || name == "Rays") pull = 0.4f;
+            else if (name == "Ring" || name == "Snow" || name == "Bolt" || name == "Star") pull = 0.3f;
+            else if (name == "Leaf" || name == "Splinter") pull = 0.35f;
+            m.SetFloat("_DepthPull", pull);
+        }
         return m;
     }
 
