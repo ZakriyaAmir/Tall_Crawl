@@ -1,17 +1,133 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+#if !UNITY_EDITOR
+using Firebase;
+using Firebase.Analytics;
+using Firebase.Extensions;
+#endif
 
 /// Safe wrappers around the existing Ads / IAP / Firebase managers, so gameplay never throws
 /// when a manager is missing (e.g. starting the gameplay scene directly in the editor).
 public static class TCServices
 {
+#if !UNITY_EDITOR
+    // Events logged before CheckAndFixDependenciesAsync finishes are queued. Calling LogEvent during
+    // that check throws "Don't call other Firebase functions while CheckDependencies is running."
+    static bool _analyticsStarted, _analyticsReady, _analyticsFailed;
+    static readonly List<(string name, Parameter[] args)> _analyticsQueue = new List<(string, Parameter[])>();
+    static readonly object _analyticsGate = new object();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void BootAnalytics()
+    {
+        EnsureAnalytics();
+    }
+
+    static void EnsureAnalytics()
+    {
+        lock (_analyticsGate)
+        {
+            if (_analyticsStarted) return;
+            _analyticsStarted = true;
+        }
+        try
+        {
+            FirebaseBootstrap.ReadyTask.ContinueWithOnMainThread(task =>
+            {
+                try
+                {
+                    if (task.IsFaulted || task.IsCanceled || task.Result != DependencyStatus.Available)
+                    {
+                        _analyticsFailed = true;
+                        lock (_analyticsGate) _analyticsQueue.Clear();
+                        var why = task.IsFaulted && task.Exception != null
+                            ? task.Exception.GetBaseException().Message
+                            : (task.IsCanceled ? "canceled" : task.Result.ToString());
+                        Debug.LogWarning("[TCAnalytics] Firebase unavailable (" + why + "); events will be dropped.");
+                        return;
+                    }
+                    if (FirebaseApp.DefaultInstance == null)
+                    {
+                        _analyticsFailed = true;
+                        lock (_analyticsGate) _analyticsQueue.Clear();
+                        Debug.LogWarning("[TCAnalytics] no default FirebaseApp.");
+                        return;
+                    }
+                    FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+                    List<(string name, Parameter[] args)> pending;
+                    lock (_analyticsGate)
+                    {
+                        _analyticsReady = true;
+                        pending = new List<(string, Parameter[])>(_analyticsQueue);
+                        _analyticsQueue.Clear();
+                    }
+                    foreach (var e in pending) SendAnalytics(e.name, e.args);
+                    Debug.Log("[TCAnalytics] collection enabled; flushed " + pending.Count + " queued event(s).");
+                }
+                catch (Exception e)
+                {
+                    _analyticsFailed = true;
+                    Debug.LogWarning("[TCAnalytics] init failed: " + e.Message);
+                }
+            });
+        }
+        catch (Exception e)
+        {
+            _analyticsFailed = true;
+            Debug.LogWarning("[TCAnalytics] init failed: " + e.Message);
+        }
+    }
+
+    static void SendAnalytics(string evt, Parameter[] list)
+    {
+        try
+        {
+            if (list == null || list.Length == 0) FirebaseAnalytics.LogEvent(evt);
+            else FirebaseAnalytics.LogEvent(evt, list);
+        }
+        catch (Exception) { }
+    }
+
+    static void EnqueueAnalytics(string evt, Parameter[] list)
+    {
+        EnsureAnalytics();
+        bool sendNow = false;
+        lock (_analyticsGate)
+        {
+            if (_analyticsFailed) return;
+            if (_analyticsReady) sendNow = true;
+            else _analyticsQueue.Add((evt, list));
+        }
+        if (sendNow) SendAnalytics(evt, list);
+    }
+
+    static Parameter[] ToAnalyticsParams((string key, object value)[] parameters)
+    {
+        if (parameters == null || parameters.Length == 0) return null;
+        var list = new Parameter[parameters.Length];
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            string k = parameters[i].key;
+            object v = parameters[i].value;
+            if (v is long l) list[i] = new Parameter(k, l);
+            else if (v is int iv) list[i] = new Parameter(k, (long)iv);
+            else if (v is double d) list[i] = new Parameter(k, d);
+            else if (v is float f) list[i] = new Parameter(k, (double)f);
+            else if (v is bool b) list[i] = new Parameter(k, b ? 1L : 0L);
+            else list[i] = new Parameter(k, v != null ? v.ToString() : "");
+        }
+        return list;
+    }
+#endif
+
     public static void Log(string evt, string param = null, long value = 0)
     {
 #if !UNITY_EDITOR
         try
         {
-            if (param == null) Firebase.Analytics.FirebaseAnalytics.LogEvent(evt);
-            else Firebase.Analytics.FirebaseAnalytics.LogEvent(evt, param, value);
+            if (param == null) EnqueueAnalytics(evt, null);
+            else EnqueueAnalytics(evt, new[] { new Parameter(param, value) });
         }
         catch (Exception) { }
 #endif
@@ -22,8 +138,8 @@ public static class TCServices
 #if !UNITY_EDITOR
         try
         {
-            if (string.IsNullOrEmpty(param)) Firebase.Analytics.FirebaseAnalytics.LogEvent(evt);
-            else Firebase.Analytics.FirebaseAnalytics.LogEvent(evt, param, value ?? "");
+            if (string.IsNullOrEmpty(param)) EnqueueAnalytics(evt, null);
+            else EnqueueAnalytics(evt, new[] { new Parameter(param, value ?? "") });
         }
         catch (Exception) { }
 #endif
@@ -34,24 +150,7 @@ public static class TCServices
 #if !UNITY_EDITOR
         try
         {
-            if (parameters == null || parameters.Length == 0)
-            {
-                Firebase.Analytics.FirebaseAnalytics.LogEvent(evt);
-                return;
-            }
-            var list = new Firebase.Analytics.Parameter[parameters.Length];
-            for (int i = 0; i < parameters.Length; i++)
-            {
-                string k = parameters[i].key;
-                object v = parameters[i].value;
-                if (v is long l) list[i] = new Firebase.Analytics.Parameter(k, l);
-                else if (v is int iv) list[i] = new Firebase.Analytics.Parameter(k, (long)iv);
-                else if (v is double d) list[i] = new Firebase.Analytics.Parameter(k, d);
-                else if (v is float f) list[i] = new Firebase.Analytics.Parameter(k, (double)f);
-                else if (v is bool b) list[i] = new Firebase.Analytics.Parameter(k, b ? 1L : 0L);
-                else list[i] = new Firebase.Analytics.Parameter(k, v != null ? v.ToString() : "");
-            }
-            Firebase.Analytics.FirebaseAnalytics.LogEvent(evt, list);
+            EnqueueAnalytics(evt, ToAnalyticsParams(parameters));
         }
         catch (Exception) { }
 #endif

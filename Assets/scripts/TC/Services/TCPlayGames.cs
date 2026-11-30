@@ -116,7 +116,12 @@ public static class TCPlayGames
             {
                 PgsDiagnostics.Log("startup Authenticate callback SignInStatus=" + status + "; IsAuthenticated=" + PgsDiagnostics.IsAuthenticatedText());
                 if (status == SignInStatus.Success) OnSignedIn("startup silent");
-                else Changed?.Invoke();
+                else
+                {
+                    TCServices.Log("gpgs_sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
+                    TCServices.Log("sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
+                    Changed?.Invoke();
+                }
             });
         }
         catch (Exception e) { PgsDiagnostics.Warn("silent Authenticate exception: " + e); }
@@ -156,6 +161,7 @@ public static class TCPlayGames
                     else
                     {
                         TCServices.Log("gpgs_sign_in", ("success", 0), ("status", status.ToString()));
+                        TCServices.Log("sign_in", ("success", 0), ("how", "manual"), ("status", status.ToString()));
                         Changed?.Invoke();
                         onComplete?.Invoke(false, status == SignInStatus.Canceled ? "Sign-in cancelled" : "Google Play sign-in failed");
                     }
@@ -192,6 +198,7 @@ public static class TCPlayGames
         PlayerPrefs.Save();
         PgsDiagnostics.Log("signed in (" + how + ") as " + DisplayName);
         TCServices.Log("gpgs_sign_in", ("success", 1), ("how", how));
+        TCServices.Log("sign_in", ("success", 1), ("how", how));
         Changed?.Invoke();
         // Cloud save first (it may raise the local best), then push the best distance.
         TCCloudSave.SyncWithCloud((ok, msg) => TCLeaderboard.SubmitBest());

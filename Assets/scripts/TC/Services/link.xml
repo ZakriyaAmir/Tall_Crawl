@@ -3,6 +3,7 @@
        (sign-in "failed" instantly with no Google UI) and Messaging delivers the FCM token through generated
        callbacks the linker cannot see. Keep these assemblies whole. -->
   <assembly fullname="Firebase.App" preserve="all"/>
+  <assembly fullname="Firebase.Analytics" preserve="all"/>
   <assembly fullname="Firebase.Messaging" preserve="all"/>
   <assembly fullname="Firebase.Platform" preserve="all"/>
   <assembly fullname="Firebase.TaskExtension" preserve="all"/>

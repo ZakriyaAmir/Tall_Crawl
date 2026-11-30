@@ -210,6 +210,7 @@ public partial class TCMenuUI
     public void OpenLeaderboard()
     {
         if (!leaderboardPanel) return;
+        TCServices.Log("leaderboard_open", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
         TCServices.Log("menu_leaderboard", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
         TCUI.Show(this, leaderboardPanel, pop: true, animateContents: false);
         RefreshLeaderboard();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Firebase.Analytics;
 using Firebase;
+using Firebase.Extensions;
 
 public class FireBaseInit : MonoBehaviour
 {
@@ -11,7 +12,7 @@ public class FireBaseInit : MonoBehaviour
 #if !UNITY_EDITOR
         // Single Firebase init shared with PushNotificationService (FirebaseBootstrap.ReadyTask).
         // A second CheckAndFixDependenciesAsync throws "Don't call other Firebase functions while CheckDependencies is running."
-        FirebaseBootstrap.ReadyTask.ContinueWith(task =>
+        FirebaseBootstrap.ReadyTask.ContinueWithOnMainThread(task =>
         {
             if (task.IsFaulted || task.IsCanceled)
             {
