@@ -23,6 +23,10 @@ public partial class TCMenuUI
     RawImage gpgsAvatarImg, lbMyAvatarImg;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
+    // All-Time / Weekly / Daily tabs (Play Games has no monthly span).
+    TCLeaderboard.Range lbRange = TCLeaderboard.Range.AllTime;
+    readonly List<(CanvasGroup cg, TCLeaderboard.Range range)> lbTabs = new List<(CanvasGroup, TCLeaderboard.Range)>();
+    int lbRequest;
 
     static readonly Color RowGold = new Color32(255, 232, 145, 255), RowSilver = new Color32(236, 240, 246, 255),
         RowBronze = new Color32(246, 214, 184, 255), RowMe = new Color32(255, 240, 185, 255), RowDefault = new Color32(255, 252, 244, 255);
@@ -183,8 +187,15 @@ public partial class TCMenuUI
         lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () => SignInWithGooglePlay(RefreshLeaderboard), 30, TCUI.Icon("play"));
         TCUI.Place((RectTransform)lbSignInBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(760, 76));
 
+        // Time span tabs
+        lbTabs.Clear();
+        AddLbTab(card, "ALL-TIME", TCLeaderboard.Range.AllTime, -295);
+        AddLbTab(card, "WEEKLY", TCLeaderboard.Range.Weekly, 0);
+        AddLbTab(card, "DAILY", TCLeaderboard.Range.Daily, 295);
+        UpdateLbTabs();
+
         // Column header
-        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -372), new Vector2(880, 52));
+        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -462), new Vector2(880, 52));
         var hr = TCUI.Label("HRank", hdr, "RANK", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(65, 0), new Vector2(110, 46));
         var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(300, 0), new Vector2(260, 46));
         var hf = TCUI.Label("HFlag", hdr, "FLAG", 26, TCUI.Brown, TextAlignmentOptions.Center); TCUI.Place(hf.rectTransform, new Vector2(0, 0.5f), new Vector2(565, 0), new Vector2(90, 46));
@@ -193,7 +204,7 @@ public partial class TCMenuUI
         // Scrolling Top 20 list
         var scroll = TCUI.Img("Scroll", card, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.92f));
         var srt = scroll.rectTransform;
-        if (TCUI.Fresh(scroll)) { srt.anchorMin = new Vector2(0.5f, 0); srt.anchorMax = new Vector2(0.5f, 1); srt.pivot = new Vector2(0.5f, 0.5f); srt.offsetMin = new Vector2(-450, 200); srt.offsetMax = new Vector2(450, -410); }
+        if (TCUI.Fresh(scroll)) { srt.anchorMin = new Vector2(0.5f, 0); srt.anchorMax = new Vector2(0.5f, 1); srt.pivot = new Vector2(0.5f, 0.5f); srt.offsetMin = new Vector2(-450, 200); srt.offsetMax = new Vector2(450, -500); }
         scroll.raycastTarget = true;
         TCUI.Add<RectMask2D>(scroll.gameObject);
         var sr = TCUI.Add<ScrollRect>(scroll.gameObject);
@@ -211,9 +222,38 @@ public partial class TCMenuUI
         TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Grey, () => TCUI.Hide(this, leaderboardPanel), 44).transform, new Vector2(0.5f, 0), new Vector2(200, 100), new Vector2(340, 120));
     }
 
+    void AddLbTab(RectTransform card, string label, TCLeaderboard.Range range, float x)
+    {
+        var b = TCUI.Btn("Tab" + range, card, label, TCUI.Sky, () => SelectLbRange(range), 36);
+        TCUI.Place((RectTransform)b.transform, new Vector2(0.5f, 1), new Vector2(x, -385), new Vector2(270, 80));
+        lbTabs.Add((TCUI.Add<CanvasGroup>(b.gameObject), range));
+    }
+
+    void SelectLbRange(TCLeaderboard.Range range)
+    {
+        if (range == lbRange) return;
+        lbRange = range;
+        UpdateLbTabs();
+        TCServices.Log("leaderboard_range", "range", range.ToString());
+        RefreshLeaderboard();
+    }
+
+    void UpdateLbTabs()
+    {
+        foreach (var t in lbTabs)
+        {
+            if (!t.cg) continue;
+            bool on = t.range == lbRange;
+            t.cg.alpha = on ? 1f : 0.5f;
+            t.cg.transform.localScale = on ? Vector3.one : Vector3.one * 0.92f;
+        }
+    }
+
     public void OpenLeaderboard()
     {
         if (!leaderboardPanel) return;
+        lbRange = TCLeaderboard.Range.AllTime; // default view
+        UpdateLbTabs();
         TCServices.Log("leaderboard_open", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
         TCServices.Log("menu_leaderboard", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
         TCUI.Show(this, leaderboardPanel, pop: true, animateContents: false);
@@ -223,24 +263,30 @@ public partial class TCMenuUI
     public void RefreshLeaderboard()
     {
         RefreshGpgsUI();
-        if (lbMyScore) lbMyScore.text = TCLeaderboard.FormatMetres(TCSave.Best);
-        if (lbMyRank) lbMyRank.text = TCPlayGames.IsSignedIn ? "Worldwide Rank: loading..." : "Worldwide Rank: sign in required";
-        SetLbStatus(TCPlayGames.IsSignedIn ? "Fetching Top 20 worldwide..." : "Sign in with Google Play to see the Top 20 climbers.");
+        var range = lbRange;
+        string rankLabel = TCLeaderboard.RangeLabel(range) + " Rank: ";
+        if (lbMyScore) lbMyScore.text = range == TCLeaderboard.Range.AllTime ? TCLeaderboard.FormatMetres(TCSave.Best) : "--";
+        if (lbMyRank) lbMyRank.text = rankLabel + (TCPlayGames.IsSignedIn ? "loading..." : "sign in required");
+        SetLbStatus(TCPlayGames.IsSignedIn ? "Fetching " + TCLeaderboard.RangeLabel(range).ToLowerInvariant() + " Top 20..." : "Sign in with Google Play to see the Top 20 climbers.");
         ClearLbRows();
+        int request = ++lbRequest;
         if (!TCPlayGames.IsSignedIn) return;
 
-        TCLeaderboard.FetchTop20AndMyRank(res =>
+        TCLeaderboard.FetchTop20AndMyRank(range, res =>
         {
-            if (!this || !leaderboardPanel) return;
+            if (!this || !leaderboardPanel || request != lbRequest) return; // a newer tab/refresh superseded this one
             RefreshGpgsUI();
-            if (lbMyScore) lbMyScore.text = TCLeaderboard.FormatMetres(res.localPlayerMetres);
+            if (lbMyScore) lbMyScore.text = res.localPlayerMetres > 0 ? TCLeaderboard.FormatMetres(res.localPlayerMetres) : "--";
             if (lbMyRank)
-                lbMyRank.text = !res.isAuthenticated ? "Worldwide Rank: sign in required"
-                    : res.localPlayerRank > 0 ? "Worldwide Rank: #" + res.localPlayerRank : "Worldwide Rank: unranked";
+                lbMyRank.text = rankLabel + (!res.isAuthenticated ? "sign in required"
+                    : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : "unranked");
             ClearLbRows();
             if (!res.success || res.entries == null || res.entries.Count == 0)
             {
-                SetLbStatus(string.IsNullOrEmpty(res.statusMessage) ? "No distances yet. Climb to claim #1!" : res.statusMessage);
+                string empty = range == TCLeaderboard.Range.Weekly ? "No climbs this week yet. Be the first on the board!"
+                    : range == TCLeaderboard.Range.Daily ? "No climbs today yet. Claim #1 now!"
+                    : "No distances yet. Climb to claim #1!";
+                SetLbStatus(res.success || string.IsNullOrEmpty(res.statusMessage) ? empty : res.statusMessage);
                 return;
             }
             SetLbStatus(null);

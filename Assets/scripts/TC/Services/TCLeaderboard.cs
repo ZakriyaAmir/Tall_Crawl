@@ -69,9 +69,18 @@ public static class TCLeaderboard
     }
 
     /// Fetches the Top 20 worldwide distances and the signed-in player's worldwide rank.
-    public static void FetchTop20AndMyRank(Action<Result> callback)
+    /// Play Games time spans. There is no monthly span in Play Games; Daily is offered instead.
+    public enum Range { AllTime, Weekly, Daily }
+
+    public static string RangeLabel(Range r) => r == Range.Weekly ? "Weekly" : r == Range.Daily ? "Today's" : "All-Time";
+
+    /// All-time Top 20 (used by the Top 20 overtaken check).
+    public static void FetchTop20AndMyRank(Action<Result> callback) => FetchTop20AndMyRank(Range.AllTime, callback);
+
+    /// Top 20 + my rank for the given time span. For Weekly/Daily, "my score" is my best in that span (0 if none).
+    public static void FetchTop20AndMyRank(Range range, Action<Result> callback)
     {
-        long mine = TCSave.Best;
+        long mine = range == Range.AllTime ? TCSave.Best : 0;
         if (!Configured)
         {
             callback?.Invoke(Fail(false, "Leaderboard ID is not configured (TCGameServicesConfig).", mine));
@@ -84,12 +93,12 @@ public static class TCLeaderboard
             return;
         }
         // Push the latest best first so the rank is up to date.
-        SubmitDistance(mine, _ =>
+        SubmitDistance(TCSave.Best, _ =>
         {
             try
             {
                 PlayGamesPlatform.Instance.LoadScores(LeaderboardId, LeaderboardStart.TopScores, TopCount,
-                    LeaderboardCollection.Public, LeaderboardTimeSpan.AllTime, data => OnScores(data, mine, callback));
+                    LeaderboardCollection.Public, ToSpan(range), data => OnScores(data, mine, range, callback));
             }
             catch (Exception e) { callback?.Invoke(Fail(true, "Could not load leaderboard (" + e.Message + ").", mine)); }
         });
@@ -105,7 +114,10 @@ public static class TCLeaderboard
     };
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-    static void OnScores(LeaderboardScoreData data, long mine, Action<Result> callback)
+    static LeaderboardTimeSpan ToSpan(Range r) =>
+        r == Range.Weekly ? LeaderboardTimeSpan.Weekly : r == Range.Daily ? LeaderboardTimeSpan.Daily : LeaderboardTimeSpan.AllTime;
+
+    static void OnScores(LeaderboardScoreData data, long mine, Range range, Action<Result> callback)
     {
         if (data == null || !data.Valid)
         {
@@ -113,7 +125,7 @@ public static class TCLeaderboard
             return;
         }
         int myRank = data.PlayerScore != null ? data.PlayerScore.rank : 0;
-        long myScore = data.PlayerScore != null ? Math.Max(data.PlayerScore.value, mine) : mine;
+        long myScore = data.PlayerScore != null ? (range == Range.AllTime ? Math.Max(data.PlayerScore.value, mine) : data.PlayerScore.value) : mine;
         string me = TCPlayGames.UserId;
         IScore[] raw = data.Scores ?? Array.Empty<IScore>();
         var ids = new List<string>(raw.Length);

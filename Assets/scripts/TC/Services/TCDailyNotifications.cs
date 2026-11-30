@@ -11,6 +11,7 @@ using Unity.Notifications.Android;
 ///   12:00  daily reward ready (skipped today once the reward is claimed)
 ///   14:00  play reminder
 ///   19:00  play reminder (a different variant than 14:00)
+/// Plus a leaderboard reset notification at every Play Games reset (07:00 UTC daily, Sunday 07:00 UTC weekly).
 /// The next DaysAhead days are cancelled and rescheduled on start, pause, resume and after a daily claim, with a
 /// random text variant per day, so the copy changes day to day. Times already passed today are skipped.
 /// Scheduling is inexact (no exact-alarm permission); Android may deliver a few minutes late in Doze.
@@ -22,6 +23,8 @@ public sealed class TCDailyNotifications : MonoBehaviour
     const int DaysAhead = 7;
     const int IdBase = 71000;          // ids 71000 .. 71000 + DaysAhead*3 - 1
     const int SlotsPerDay = 3;
+    const int ResetIdBase = IdBase + 500; // leaderboard reset notifications, one per day
+    const int ResetHourUtc = 7;
     const string SmallIcon = "ic_stat_tallcrawl";
     const string LogPrefix = "[TCDailyNotif] ";
 
@@ -32,6 +35,23 @@ public sealed class TCDailyNotifications : MonoBehaviour
         new[] { "Free loot alert! 🕷️", "Your daily reward is waiting. Tap to claim it." },
         new[] { "Daily gift unlocked 🎉", "Grab today's coins and keep your streak alive!" },
         new[] { "Don't break the streak! 🔥", "Today's reward is ready to claim in Tall Crawl." },
+    };
+
+    // Play Games leaderboard resets: daily at 07:00 UTC, weekly at Sunday 07:00 UTC (fixed UTC, no DST).
+    static readonly string[][] DailyResetTexts =
+    {
+        new[] { "New day, fresh leaderboard! 🏁", "Today's Tall Crawl board just reset. Claim the #1 spot today!" },
+        new[] { "The daily board is wide open 🕷️", "Everyone starts at zero. Climb first, climb highest!" },
+        new[] { "Fresh start, fresh scores ⬆️", "Today's leaderboard reset. Can you top it before tomorrow?" },
+        new[] { "Daily leaderboard reset! 🔄", "A new race to the top begins now. Are you ready to climb higher than before?" },
+    };
+
+    static readonly string[][] WeeklyResetTexts =
+    {
+        new[] { "New week, new leaderboard! 🏆", "The weekly Tall Crawl board just reset. Take the #1 spot this week!" },
+        new[] { "Weekly board reset 🕸️", "Seven days to become this week's top climber. Start now!" },
+        new[] { "The weekly race is on 🧗", "Scores are back to zero. Climb your way to the top of the week!" },
+        new[] { "Fresh week, empty podium 🥇", "Be the first name on this week's Tall Crawl leaderboard!" },
     };
 
     static readonly string[][] ReminderTexts =
@@ -87,6 +107,8 @@ public sealed class TCDailyNotifications : MonoBehaviour
             if (!AndroidNotificationCenter.Initialize()) { Debug.Log(LogPrefix + "Initialize failed"); return; }
             EnsureChannel();
 
+            for (int i = 0; i <= DaysAhead; i++)
+                AndroidNotificationCenter.CancelScheduledNotification(ResetIdBase + i);
             for (int i = 0; i < DaysAhead * SlotsPerDay; i++)
                 AndroidNotificationCenter.CancelScheduledNotification(IdBase + i);
 
@@ -110,6 +132,7 @@ public sealed class TCDailyNotifications : MonoBehaviour
                 scheduled += Schedule(baseId + 1, day.AddHours(14), ReminderTexts[a], "reminder_14", now);
                 scheduled += Schedule(baseId + 2, day.AddHours(19), ReminderTexts[b], "reminder_19", now);
             }
+            scheduled += ScheduleResets(now);
             Debug.Log(LogPrefix + "rescheduled " + scheduled + " notifications (" + reason + ", claimedToday=" + claimedToday
                 + ", permission=" + AndroidNotificationCenter.UserPermissionToPost + ")");
         }
@@ -119,6 +142,31 @@ public sealed class TCDailyNotifications : MonoBehaviour
         }
 #endif
     }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    /// One notification per Play Games reset instant over the next DaysAhead days. The instants are fixed UTC
+    /// (07:00 UTC; Sunday 07:00 UTC is the weekly reset, which replaces the daily one that day), converted to a
+    /// local DateTime only for the API, so they fire at the same absolute moment worldwide. If a reset lands within
+    /// 15 minutes of the 12:00 local reward notification (e.g. UTC+5), it is pushed 5 minutes later.
+    int ScheduleResets(DateTime nowLocal)
+    {
+        int count = 0, lastDaily = -1, lastWeekly = -1;
+        DateTime todayUtc = DateTime.UtcNow.Date;
+        for (int k = 0; k <= DaysAhead; k++)
+        {
+            var instantUtc = DateTime.SpecifyKind(todayUtc.AddDays(k).AddHours(ResetHourUtc), DateTimeKind.Utc);
+            bool weekly = instantUtc.DayOfWeek == DayOfWeek.Sunday;
+            DateTime fire = instantUtc.ToLocalTime();
+            DateTime reward = fire.Date.AddHours(12);
+            if (Math.Abs((fire - reward).TotalMinutes) <= 15) fire = fire.AddMinutes(5);
+            string[] text;
+            if (weekly) { int i = Pick(WeeklyResetTexts.Length, lastWeekly, -1); lastWeekly = i; text = WeeklyResetTexts[i]; }
+            else { int i = Pick(DailyResetTexts.Length, lastDaily, -1); lastDaily = i; text = DailyResetTexts[i]; }
+            count += Schedule(ResetIdBase + k, fire, text, weekly ? "lb_reset_weekly" : "lb_reset_daily", nowLocal);
+        }
+        return count;
+    }
+#endif
 
     int Pick(int count, int avoidA, int avoidB)
     {
