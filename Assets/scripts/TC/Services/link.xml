@@ -13,8 +13,8 @@
   <assembly fullname="Assembly-CSharp">
     <type fullname="PushNotificationService" preserve="all"/>
     <type fullname="TCDailyNotifications" preserve="all"/>
-    <type fullname="TCLeaderboardMirror" preserve="all"/>
-    <type fullname="TCLeaderboardMirror/Payload" preserve="all"/>
+    <type fullname="TCOvertakeWatcher" preserve="all"/>
+    <type fullname="TCOvertakeWatcher/Snapshot" preserve="all"/>
     <type fullname="FirebaseBootstrap" preserve="all"/>
     <type fullname="TCPlayGames" preserve="all"/>
     <type fullname="TCCloudSave" preserve="all"/>

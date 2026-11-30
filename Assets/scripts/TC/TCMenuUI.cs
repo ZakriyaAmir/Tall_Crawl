@@ -1378,6 +1378,26 @@ public partial class TCMenuUI : MonoBehaviour
     }
     Coroutine toastCo;
     public void ShowToast(string msg, bool flashy = false) { Toast(msg, flashy); }
+    // ---------- Top 20 overtaken alert (TCOvertakeWatcher) ----------
+    CanvasGroup overtakenPanel; TextMeshProUGUI overtakenTitle, overtakenBody;
+    public void ShowOvertaken(string title, string body)
+    {
+        if (overtakenPanel == null)
+        {
+            overtakenPanel = TCUI.Panel("Overtaken", safe, out var card, new Vector2(900, 760), "TOP 20 ALERT");
+            overtakenTitle = TCUI.Label("Headline", card, "", 52, TCUI.Crimson);
+            TCUI.Place(overtakenTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(800, 150));
+            overtakenTitle.enableAutoSizing = true; overtakenTitle.fontSizeMin = 30; overtakenTitle.fontSizeMax = 52;
+            overtakenBody = TCUI.Label("Body", card, "", 40, TCUI.Cocoa);
+            TCUI.Place(overtakenBody.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(780, 220));
+            overtakenBody.enableAutoSizing = true; overtakenBody.fontSizeMin = 26; overtakenBody.fontSizeMax = 40;
+            TCUI.Place((RectTransform)TCUI.Btn("Climb", card, "CLIMB!", TCUI.Mint, () => TCUI.Hide(this, overtakenPanel), 52).transform,
+                new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(380, 130));
+        }
+        overtakenTitle.text = title; overtakenBody.text = body;
+        TCUI.Show(this, overtakenPanel);
+    }
+
     void Toast(string msg) { Toast(msg, false); }
     void Toast(string msg, bool flashy)
     {

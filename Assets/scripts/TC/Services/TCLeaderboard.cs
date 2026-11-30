@@ -58,7 +58,6 @@ public static class TCLeaderboard
             {
                 PgsDiagnostics.Log("ReportScore " + metres + "m -> " + ok);
                 if (ok) { PlayerPrefs.SetInt(LastSubmittedKey, (int)Math.Min(int.MaxValue, metres)); }
-                if (ok) TCLeaderboardMirror.Report(TCPlayGames.UserId, TCPlayGames.DisplayName, metres); // Top 20 "overtaken" alerts
                 TCServices.Log("leaderboard_score_submitted", ("metres", metres), ("success", ok ? 1 : 0));
                 onComplete?.Invoke(ok);
             });
