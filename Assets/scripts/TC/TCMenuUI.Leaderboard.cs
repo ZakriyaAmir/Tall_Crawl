@@ -278,16 +278,22 @@ public partial class TCMenuUI
         // Player avatar
         var avBg = TCUI.Img("Avatar", go.transform, TCUI.Tan, TCUI.Circle);
         TCUI.Place(avBg.rectTransform, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(64, 64));
+        string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
+        var lt = RowLabel("Letter", avBg.transform, init, 30, TCUI.Cream, TextAlignmentOptions.Center);
+        TCUI.Stretch(lt.rectTransform);
+        var rawRt = TCUI.Rect("AvatarImg", avBg.transform); TCUI.Stretch(rawRt);
+        var raw = rawRt.gameObject.AddComponent<RawImage>(); raw.raycastTarget = false;
         if (e.avatar != null)
         {
-            var rawRt = TCUI.Rect("AvatarImg", avBg.transform); TCUI.Stretch(rawRt);
-            var raw = rawRt.gameObject.AddComponent<RawImage>(); raw.texture = e.avatar; raw.raycastTarget = false;
+            raw.texture = e.avatar;
+            raw.enabled = true;
+            lt.enabled = false;
         }
         else
         {
-            string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
-            var lt = RowLabel("Letter", avBg.transform, init, 30, TCUI.Cream, TextAlignmentOptions.Center);
-            TCUI.Stretch(lt.rectTransform);
+            raw.enabled = false;
+            if (!string.IsNullOrEmpty(e.avatarUrl) && gameObject.activeInHierarchy)
+                StartCoroutine(LoadRowAvatar(e.avatarUrl, raw, lt));
         }
 
         var name = RowLabel("Name", go.transform, e.playerName, 34, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
@@ -303,12 +309,26 @@ public partial class TCMenuUI
         lbRows.Add(go);
     }
 
+    IEnumerator LoadRowAvatar(string url, RawImage target, TextMeshProUGUI fallbackLetter)
+    {
+        using (var req = UnityWebRequestTexture.GetTexture(url))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success && target)
+            {
+                target.texture = DownloadHandlerTexture.GetContent(req);
+                target.enabled = true;
+                if (fallbackLetter) fallbackLetter.enabled = false;
+            }
+        }
+    }
+
     static string CountryToFlag(string code)
     {
         if (string.IsNullOrEmpty(code) || code.Length != 2) return "--";
         code = code.ToUpperInvariant();
         if (code[0] < 'A' || code[0] > 'Z' || code[1] < 'A' || code[1] > 'Z') return "--";
-        return char.ConvertFromUtf32(0x1F1E6 + (code[0] - 'A')) + char.ConvertFromUtf32(0x1F1E6 + (code[1] - 'A'));
+        return code;
     }
 
     static TextMeshProUGUI RowLabel(string n, Transform parent, string text, float size, Color c, TextAlignmentOptions align)

@@ -24,6 +24,7 @@ public static class TCLeaderboard
         public long metres;
         public bool isLocalPlayer;
         public Texture2D avatar;
+        public string avatarUrl;
         public string countryCode;
     }
 
@@ -127,12 +128,14 @@ public static class TCLeaderboard
         {
             var names = new Dictionary<string, string>();
             var avatars = new Dictionary<string, Texture2D>();
+            var avatarUrls = new Dictionary<string, string>();
             if (profiles != null)
                 foreach (var p in profiles)
                     if (p != null && !string.IsNullOrEmpty(p.id))
                     {
                         if (!string.IsNullOrWhiteSpace(p.userName)) names[p.id] = p.userName;
                         if (p.image != null) avatars[p.id] = p.image;
+                        if (p is PlayGamesUserProfile pg && !string.IsNullOrEmpty(pg.AvatarURL)) avatarUrls[p.id] = pg.AvatarURL;
                     }
             string localCountry = "";
             try { localCountry = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName; } catch { }
@@ -142,6 +145,8 @@ public static class TCLeaderboard
                 if (s == null || list.Count >= TopCount) continue;
                 bool isMe = !string.IsNullOrEmpty(me) && s.userID == me;
                 avatars.TryGetValue(s.userID, out var av);
+                avatarUrls.TryGetValue(s.userID, out var avUrl);
+                if (isMe && string.IsNullOrEmpty(avUrl)) avUrl = TCPlayGames.AvatarUrl;
                 list.Add(new Entry
                 {
                     rank = s.rank,
@@ -150,6 +155,7 @@ public static class TCLeaderboard
                     metres = s.value,
                     isLocalPlayer = isMe,
                     avatar = av,
+                    avatarUrl = avUrl,
                     countryCode = isMe ? localCountry : ""
                 });
             }
