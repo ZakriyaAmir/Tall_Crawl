@@ -73,8 +73,11 @@ public partial class TCCuteSpider : MonoBehaviour
         var bodyMat = Resources.Load<Material>("Skins/Skin_" + skin);
         if (def.name == "Titanium")
         {
-            bodyMat = new Material(Flat(Color.white, null, 0f, def.metallic, def.gloss));
-            bodyMat.mainTexture = CreateTitaniumShardTexture(def.body, def.accent);
+            bodyMat = new Material(Flat(def.body, null, 0f, def.metallic, def.gloss));
+            bodyMat.mainTexture = Texture2D.whiteTexture;
+            if (bodyMat.HasProperty("_ShadowDull")) bodyMat.SetFloat("_ShadowDull", 1.0f);
+            if (bodyMat.HasProperty("_CelIntensity")) bodyMat.SetFloat("_CelIntensity", 0.0f);
+            if (bodyMat.HasProperty("_EdgeThreshold")) bodyMat.SetFloat("_EdgeThreshold", 0.14f);
             if (bodyMat.HasProperty("_Glitter")) bodyMat.SetFloat("_Glitter", 0.90f);
         }
         else if (!bodyMat) bodyMat = Flat(def.body * 0.85f, null, 0, def.metallic, def.gloss);
@@ -85,10 +88,15 @@ public partial class TCCuteSpider : MonoBehaviour
             if (bodyMat.HasProperty("_EdgeThreshold")) bodyMat.SetFloat("_EdgeThreshold", 0.22f);
             if (def.name == "Golden")
             {
-                // Warm 24k gold without over-bright emission + subtle 2D glassy sheen
-                if (bodyMat.HasProperty("_Brightness")) bodyMat.SetFloat("_Brightness", 0.62f);
-                if (bodyMat.HasProperty("_EmissionColor")) bodyMat.SetColor("_EmissionColor", new Color(0.05f, 0.035f, 0f, 1.0f));
-                if (bodyMat.HasProperty("_GlassySheen")) bodyMat.SetFloat("_GlassySheen", 0.35f);
+                // Clean solid 24k gold without shaded texture bands or dark shadow
+                bodyMat.mainTexture = Texture2D.whiteTexture;
+                bodyMat.color = new Color(0.92f, 0.72f, 0.12f, 1f);
+                if (bodyMat.HasProperty("_Brightness")) bodyMat.SetFloat("_Brightness", 0.75f);
+                if (bodyMat.HasProperty("_ShadowDull")) bodyMat.SetFloat("_ShadowDull", 1.0f);
+                if (bodyMat.HasProperty("_CelIntensity")) bodyMat.SetFloat("_CelIntensity", 0.0f);
+                if (bodyMat.HasProperty("_EdgeThreshold")) bodyMat.SetFloat("_EdgeThreshold", 0.14f);
+                if (bodyMat.HasProperty("_EmissionColor")) bodyMat.SetColor("_EmissionColor", new Color(0.04f, 0.03f, 0f, 1.0f));
+                if (bodyMat.HasProperty("_GlassySheen")) bodyMat.SetFloat("_GlassySheen", 0.45f);
             }
         }
         // Photo look (3D-printed chibi spider): one solid plastic colour for head + legs, the abdomen carries the skin pattern.
@@ -144,14 +152,23 @@ public partial class TCCuteSpider : MonoBehaviour
         }
 
         bool isTitanium = def.name == "Titanium";
+        bool isGolden = def.name == "Golden";
         var plain = Flat(headBodyCol, null, def.emission * 0.5f, def.metallic, def.gloss);
         var legMat = Flat(legCol, null, def.emission * 0.35f, def.metallic, def.gloss);
         var spikeMat = Flat(def.accent * 0.95f, null, def.emission, def.metallic, def.gloss);
-        if (isTitanium)
+        if (isTitanium || isGolden)
         {
-            plain = new Material(plain); if (plain.HasProperty("_Glitter")) plain.SetFloat("_Glitter", 0.90f);
-            legMat = new Material(legMat); if (legMat.HasProperty("_Glitter")) legMat.SetFloat("_Glitter", 0.90f);
-            spikeMat = new Material(spikeMat); if (spikeMat.HasProperty("_Glitter")) spikeMat.SetFloat("_Glitter", 0.90f);
+            Material[] parts = { plain, legMat, spikeMat };
+            for (int pIdx = 0; pIdx < parts.Length; pIdx++)
+            {
+                var pm = new Material(parts[pIdx]);
+                if (pm.HasProperty("_ShadowDull")) pm.SetFloat("_ShadowDull", 1.0f);
+                if (pm.HasProperty("_CelIntensity")) pm.SetFloat("_CelIntensity", 0.0f);
+                if (pm.HasProperty("_EdgeThreshold")) pm.SetFloat("_EdgeThreshold", 0.14f);
+                if (isTitanium && pm.HasProperty("_Glitter")) pm.SetFloat("_Glitter", 0.90f);
+                parts[pIdx] = pm;
+            }
+            plain = parts[0]; legMat = parts[1]; spikeMat = parts[2];
         }
         var eyeMat = Flat(def.eye, null, def.eyeGlow, 0.1f, 0.92f);
         var shine = Flat(new Color(0.92f, 0.92f, 0.92f, 1f), null, 0.5f, 0, 0.9f);
