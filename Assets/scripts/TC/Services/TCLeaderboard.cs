@@ -149,8 +149,8 @@ public static class TCLeaderboard
                         if (p.image != null) avatars[p.id] = p.image;
                         if (p is PlayGamesUserProfile pg && !string.IsNullOrEmpty(pg.AvatarURL)) avatarUrls[p.id] = pg.AvatarURL;
                     }
-            string localCountry = "";
-            try { localCountry = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName; } catch { }
+            string localCountry = GetLocalCountryCode();
+            Debug.Log("[Leaderboard] entries=" + raw.Length + ", localCountry='" + localCountry + "'");
             var list = new List<Entry>(raw.Length);
             foreach (var s in raw)
             {
@@ -177,6 +177,31 @@ public static class TCLeaderboard
         });
     }
 #endif
+
+    public static string GetLocalCountryCode()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using (var localeClass = new AndroidJavaClass("java.util.Locale"))
+            using (var def = localeClass.CallStatic<AndroidJavaObject>("getDefault"))
+            {
+                string c = def != null ? def.Call<string>("getCountry") : null;
+                if (!string.IsNullOrEmpty(c) && c.Length == 2 && c != "IV" && c != "ZZ")
+                    return c.ToUpperInvariant();
+            }
+        }
+        catch { }
+#endif
+        try
+        {
+            string r = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName;
+            if (!string.IsNullOrEmpty(r) && r.Length == 2 && r != "IV" && r != "ZZ")
+                return r.ToUpperInvariant();
+        }
+        catch { }
+        return "";
+    }
 
     public static string FormatMetres(long m) => m.ToString("N0") + " m";
 }
