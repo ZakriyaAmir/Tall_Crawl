@@ -23,10 +23,14 @@ public partial class TCMenuUI
     RawImage gpgsAvatarImg, lbMyAvatarImg;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
+<<<<<<< Updated upstream
     // All-Time / Weekly / Daily tabs (Play Games has no monthly span).
     TCLeaderboard.Range lbRange = TCLeaderboard.Range.AllTime;
     readonly List<(CanvasGroup cg, TCLeaderboard.Range range)> lbTabs = new List<(CanvasGroup, TCLeaderboard.Range)>();
     int lbRequest;
+=======
+    readonly Dictionary<string, Texture2D> flagCache = new Dictionary<string, Texture2D>();
+>>>>>>> Stashed changes
 
     static readonly Color RowGold = new Color32(255, 232, 145, 255), RowSilver = new Color32(236, 240, 246, 255),
         RowBronze = new Color32(246, 214, 184, 255), RowMe = new Color32(255, 240, 185, 255), RowDefault = new Color32(255, 252, 244, 255);
@@ -160,6 +164,10 @@ public partial class TCMenuUI
                 if (gpgsAvatarImg) { gpgsAvatarImg.texture = tex; gpgsAvatarImg.enabled = true; }
                 if (lbMyAvatarImg) { lbMyAvatarImg.texture = tex; lbMyAvatarImg.enabled = true; }
             }
+            else
+            {
+                Debug.LogWarning("[Leaderboard] Avatar load failed (" + url + "): " + req.error);
+            }
         }
     }
 
@@ -187,6 +195,7 @@ public partial class TCMenuUI
         lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () => SignInWithGooglePlay(RefreshLeaderboard), 30, TCUI.Icon("play"));
         TCUI.Place((RectTransform)lbSignInBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(760, 76));
 
+<<<<<<< Updated upstream
         // Time span tabs
         lbTabs.Clear();
         AddLbTab(card, "ALL-TIME", TCLeaderboard.Range.AllTime, -295);
@@ -200,6 +209,22 @@ public partial class TCMenuUI
         var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(300, 0), new Vector2(260, 46));
         var hf = TCUI.Label("HFlag", hdr, "FLAG", 26, TCUI.Brown, TextAlignmentOptions.Center); TCUI.Place(hf.rectTransform, new Vector2(0, 0.5f), new Vector2(565, 0), new Vector2(90, 46));
         var hs = TCUI.Label("HScore", hdr, "DISTANCE", 26, TCUI.Brown, TextAlignmentOptions.MidlineRight); TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-115, 0), new Vector2(210, 46));
+=======
+        // Column header (aligned with row columns inside 868px row width)
+        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -372), new Vector2(868, 52));
+        var hr = TCUI.Label("HRank", hdr, "RANK", 24, TCUI.Brown, TextAlignmentOptions.MidlineLeft);
+        TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(70, 0), new Vector2(100, 46));
+        hr.enableWordWrapping = false;
+        var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 24, TCUI.Brown, TextAlignmentOptions.MidlineLeft);
+        TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(290, 0), new Vector2(180, 46));
+        hp.enableWordWrapping = false;
+        var hf = TCUI.Label("HFlag", hdr, "COUNTRY", 24, TCUI.Brown, TextAlignmentOptions.Center);
+        TCUI.Place(hf.rectTransform, new Vector2(1, 0.5f), new Vector2(-275, 0), new Vector2(170, 46));
+        hf.enableWordWrapping = false;
+        var hs = TCUI.Label("HScore", hdr, "DISTANCE", 24, TCUI.Brown, TextAlignmentOptions.MidlineRight);
+        TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-115, 0), new Vector2(190, 46));
+        hs.enableWordWrapping = false;
+>>>>>>> Stashed changes
 
         // Scrolling Top 20 list
         var scroll = TCUI.Img("Scroll", card, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.92f));
@@ -347,8 +372,31 @@ public partial class TCMenuUI
         name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
         name.overflowMode = TextOverflowModes.Ellipsis; name.enableWordWrapping = false;
 
-        var flag = RowLabel("Flag", go.transform, CountryToFlag(e.countryCode), 32, TCUI.Cocoa, TextAlignmentOptions.Center);
-        Anchor(flag.rectTransform, 1, 1, -330, -230);
+        var flagFallback = RowLabel("Flag", go.transform, "--", 26, TCUI.Brown, TextAlignmentOptions.Center);
+        Anchor(flagFallback.rectTransform, 1, 1, -330, -220);
+        var flagRt = TCUI.Rect("FlagImg", go.transform);
+        TCUI.Place(flagRt, new Vector2(1, 0.5f), new Vector2(-275, 0), new Vector2(56, 38));
+        var flagImg = flagRt.gameObject.AddComponent<RawImage>();
+        flagImg.raycastTarget = false;
+        flagImg.enabled = false;
+        if (IsValidCountryCode(e.countryCode))
+        {
+            string cc = e.countryCode.ToLowerInvariant();
+            if (flagCache.TryGetValue(cc, out var cachedFlag) && cachedFlag != null)
+            {
+                flagImg.texture = cachedFlag;
+                flagImg.enabled = true;
+                flagFallback.enabled = false;
+            }
+            else if (gameObject.activeInHierarchy)
+            {
+                StartCoroutine(LoadFlagImage(cc, flagImg, flagFallback));
+            }
+        }
+        else if (e.isLocalPlayer && gameObject.activeInHierarchy)
+        {
+            StartCoroutine(ResolveLocalCountryAndLoadFlag(flagImg, flagFallback));
+        }
 
         var score = RowLabel("Score", go.transform, TCLeaderboard.FormatMetres(e.metres), 36, TCUI.Ink, TextAlignmentOptions.MidlineRight);
         Anchor(score.rectTransform, 1, 1, -220, -20);
@@ -366,15 +414,62 @@ public partial class TCMenuUI
                 target.enabled = true;
                 if (fallbackLetter) fallbackLetter.enabled = false;
             }
+            else
+            {
+                Debug.LogWarning("[Leaderboard] Row avatar load failed (" + url + "): " + req.error);
+            }
         }
     }
 
-    static string CountryToFlag(string code)
+    IEnumerator ResolveLocalCountryAndLoadFlag(RawImage target, TextMeshProUGUI fallback)
     {
-        if (string.IsNullOrEmpty(code) || code.Length != 2) return "--";
-        code = code.ToUpperInvariant();
-        if (code[0] < 'A' || code[0] > 'Z' || code[1] < 'A' || code[1] > 'Z') return "--";
-        return code;
+        using (var req = UnityWebRequest.Get("https://ipapi.co/country/"))
+        {
+            req.timeout = 5;
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success)
+            {
+                string cc = (req.downloadHandler.text ?? "").Trim();
+                if (IsValidCountryCode(cc))
+                {
+                    yield return LoadFlagImage(cc.ToLowerInvariant(), target, fallback);
+                }
+            }
+        }
+    }
+
+    IEnumerator LoadFlagImage(string codeLower, RawImage target, TextMeshProUGUI fallback)
+    {
+        string url = "https://flagcdn.com/w80/" + codeLower + ".png";
+        using (var req = UnityWebRequestTexture.GetTexture(url))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success)
+            {
+                var tex = DownloadHandlerTexture.GetContent(req);
+                if (tex != null)
+                {
+                    flagCache[codeLower] = tex;
+                    if (target)
+                    {
+                        target.texture = tex;
+                        target.enabled = true;
+                    }
+                    if (fallback) fallback.enabled = false;
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[Leaderboard] Flag load failed (" + url + "): " + req.error);
+            }
+        }
+    }
+
+    static bool IsValidCountryCode(string code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length != 2) return false;
+        char a = char.ToUpperInvariant(code[0]), b = char.ToUpperInvariant(code[1]);
+        return a >= 'A' && a <= 'Z' && b >= 'A' && b <= 'Z';
     }
 
     static TextMeshProUGUI RowLabel(string n, Transform parent, string text, float size, Color c, TextAlignmentOptions align)
