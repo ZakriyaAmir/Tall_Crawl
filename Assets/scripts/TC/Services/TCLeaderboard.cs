@@ -42,10 +42,18 @@ public static class TCLeaderboard
 
     static bool Configured => !string.IsNullOrEmpty(LeaderboardId) && !LeaderboardId.StartsWith("REPLACE");
 
-    /// Submits TCSave.Best (best distance in metres). Called after a run that set a new best and after sign-in.
+    /// Submits TCSave.Best (best distance in metres). Called after a run that set a new best.
     public static void SubmitBest(Action<bool> onComplete = null)
     {
         SubmitDistance(TCSave.Best, onComplete);
+    }
+
+    /// Submits TCSave.Best only if it has not already been submitted (prevents re-stamping old all-time bests into Daily/Weekly on startup).
+    public static void SubmitBestIfNeeded(Action<bool> onComplete = null)
+    {
+        long best = TCSave.Best;
+        if (best <= 0 || best <= PlayerPrefs.GetInt(LastSubmittedKey, 0)) { onComplete?.Invoke(false); return; }
+        SubmitDistance(best, onComplete);
     }
 
     public static void SubmitDistance(long metres, Action<bool> onComplete = null)
@@ -92,16 +100,12 @@ public static class TCLeaderboard
             callback?.Invoke(Fail(false, "Sign in with Google Play Games to see the worldwide Top 20 and your rank.", mine));
             return;
         }
-        // Push the latest best first so the rank is up to date.
-        SubmitDistance(TCSave.Best, _ =>
+        try
         {
-            try
-            {
-                PlayGamesPlatform.Instance.LoadScores(LeaderboardId, LeaderboardStart.TopScores, TopCount,
-                    LeaderboardCollection.Public, ToSpan(range), data => OnScores(data, mine, range, callback));
-            }
-            catch (Exception e) { callback?.Invoke(Fail(true, "Could not load leaderboard (" + e.Message + ").", mine)); }
-        });
+            PlayGamesPlatform.Instance.LoadScores(LeaderboardId, LeaderboardStart.TopScores, TopCount,
+                LeaderboardCollection.Public, ToSpan(range), data => OnScores(data, mine, range, callback));
+        }
+        catch (Exception e) { callback?.Invoke(Fail(true, "Could not load leaderboard (" + e.Message + ").", mine)); }
 #else
         callback?.Invoke(Fail(false, "Google Play Games leaderboards are available on Android devices.", mine));
 #endif

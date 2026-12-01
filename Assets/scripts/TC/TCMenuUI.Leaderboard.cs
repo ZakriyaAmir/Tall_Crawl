@@ -15,6 +15,7 @@ using UnityEngine.UI;
 /// </summary>
 public partial class TCMenuUI
 {
+    [SerializeField] GameObject leaderboardRowPrefab;
     CanvasGroup leaderboardPanel;
     RectTransform lbContent;
     TextMeshProUGUI lbMyName, lbMyRank, lbMyScore, lbStatus, lbAvatarLetter, gpgsSettingsText, gpgsProfileName, gpgsAvatarLetter;
@@ -23,22 +24,35 @@ public partial class TCMenuUI
     RawImage gpgsAvatarImg, lbMyAvatarImg;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
-<<<<<<< Updated upstream
     // All-Time / Weekly / Daily tabs (Play Games has no monthly span).
     TCLeaderboard.Range lbRange = TCLeaderboard.Range.AllTime;
     readonly List<(CanvasGroup cg, TCLeaderboard.Range range)> lbTabs = new List<(CanvasGroup, TCLeaderboard.Range)>();
     int lbRequest;
-=======
     readonly Dictionary<string, Texture2D> flagCache = new Dictionary<string, Texture2D>();
->>>>>>> Stashed changes
 
     static readonly Color RowGold = new Color32(255, 232, 145, 255), RowSilver = new Color32(236, 240, 246, 255),
         RowBronze = new Color32(246, 214, 184, 255), RowMe = new Color32(255, 240, 185, 255), RowDefault = new Color32(255, 252, 244, 255);
 
-    void BuildLeaderboardButton()
+    public void BuildLeaderboardButton()
     {
-        var b = TCUI.Btn("Leaderboard", safe, "", TCUI.Butter, OpenLeaderboard, 40, TCUI.Icon("star"));
-        TCUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.28f), new Vector2(310, 0), new Vector2(110, 110));
+        if (!safe) return;
+        Transform existing = safe.Find("LeaderboardBtn");
+        if (!existing)
+        {
+            var lb = safe.Find("Leaderboard");
+            if (lb && !lb.Find("Card")) existing = lb;
+        }
+        Button b = existing ? existing.GetComponent<Button>() : null;
+        if (!b && !Application.isPlaying)
+        {
+            b = TCUI.Btn("LeaderboardBtn", safe, "", TCUI.Butter, OpenLeaderboard, 40, TCUI.Icon("star"));
+            TCUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.28f), new Vector2(310, 0), new Vector2(110, 110));
+        }
+        if (b)
+        {
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() => { TCAudio.Click(); OpenLeaderboard(); });
+        }
     }
 
     public void BuildGpgsSettingsButton(RectTransform card)
@@ -171,8 +185,60 @@ public partial class TCMenuUI
         }
     }
 
-    void BuildLeaderboard()
+    public void BuildLeaderboard()
     {
+        if (!safe) return;
+        Transform existingPanel = null;
+        for (int i = 0; i < safe.childCount; i++)
+        {
+            var ch = safe.GetChild(i);
+            if (ch.name == "Leaderboard" && ch.Find("Card")) { existingPanel = ch; break; }
+        }
+
+        if (existingPanel != null)
+        {
+            leaderboardPanel = existingPanel.GetComponent<CanvasGroup>() ?? existingPanel.gameObject.AddComponent<CanvasGroup>();
+            var existingCard = existingPanel.Find("Card") as RectTransform;
+            if (!existingCard) return;
+
+            var existingMy = existingCard.Find("MyRankCard");
+            if (existingMy)
+            {
+                lbAvatarLetter = existingMy.Find("Avatar/Letter")?.GetComponent<TextMeshProUGUI>();
+                lbMyAvatarImg = existingMy.Find("Avatar/AvatarImg")?.GetComponent<RawImage>();
+                lbMyName = existingMy.Find("MyName")?.GetComponent<TextMeshProUGUI>();
+                lbMyRank = existingMy.Find("MyRank")?.GetComponent<TextMeshProUGUI>();
+                lbMyScore = existingMy.Find("MyScore")?.GetComponent<TextMeshProUGUI>();
+                lbSignInBtn = existingMy.Find("GpgsSignInBtn")?.GetComponent<Button>();
+                if (lbSignInBtn)
+                {
+                    lbSignInBtn.onClick.RemoveAllListeners();
+                    lbSignInBtn.onClick.AddListener(() => { TCAudio.Click(); SignInWithGooglePlay(RefreshLeaderboard); });
+                }
+            }
+
+            lbTabs.Clear();
+            BindLbTab(existingCard, "TabAllTime", TCLeaderboard.Range.AllTime);
+            BindLbTab(existingCard, "TabWeekly", TCLeaderboard.Range.Weekly);
+            BindLbTab(existingCard, "TabDaily", TCLeaderboard.Range.Daily);
+            UpdateLbTabs();
+
+            var existingScroll = existingCard.Find("Scroll");
+            if (existingScroll)
+            {
+                lbContent = existingScroll.Find("Content") as RectTransform;
+                lbStatus = existingScroll.Find("StatusText")?.GetComponent<TextMeshProUGUI>();
+            }
+
+            var refBtn = existingCard.Find("Refresh")?.GetComponent<Button>();
+            if (refBtn) { refBtn.onClick.RemoveAllListeners(); refBtn.onClick.AddListener(() => { TCAudio.Click(); RefreshLeaderboard(); }); }
+            var closeBtn = existingCard.Find("Close")?.GetComponent<Button>();
+            if (closeBtn) { closeBtn.onClick.RemoveAllListeners(); closeBtn.onClick.AddListener(() => { TCAudio.Click(); TCUI.Hide(this, leaderboardPanel); }); }
+            return;
+        }
+
+        if (Application.isPlaying) return;
+
         leaderboardPanel = TCUI.Panel("Leaderboard", safe, out var card, new Vector2(980, 1640), "LEADERBOARD");
 
         // My rank card (avatar, name, worldwide rank, my best distance, sign-in)
@@ -195,7 +261,6 @@ public partial class TCMenuUI
         lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () => SignInWithGooglePlay(RefreshLeaderboard), 30, TCUI.Icon("play"));
         TCUI.Place((RectTransform)lbSignInBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(760, 76));
 
-<<<<<<< Updated upstream
         // Time span tabs
         lbTabs.Clear();
         AddLbTab(card, "ALL-TIME", TCLeaderboard.Range.AllTime, -295);
@@ -203,15 +268,8 @@ public partial class TCMenuUI
         AddLbTab(card, "DAILY", TCLeaderboard.Range.Daily, 295);
         UpdateLbTabs();
 
-        // Column header
-        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -462), new Vector2(880, 52));
-        var hr = TCUI.Label("HRank", hdr, "RANK", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(65, 0), new Vector2(110, 46));
-        var hp = TCUI.Label("HPlayer", hdr, "PLAYER", 26, TCUI.Brown, TextAlignmentOptions.MidlineLeft); TCUI.Place(hp.rectTransform, new Vector2(0, 0.5f), new Vector2(300, 0), new Vector2(260, 46));
-        var hf = TCUI.Label("HFlag", hdr, "FLAG", 26, TCUI.Brown, TextAlignmentOptions.Center); TCUI.Place(hf.rectTransform, new Vector2(0, 0.5f), new Vector2(565, 0), new Vector2(90, 46));
-        var hs = TCUI.Label("HScore", hdr, "DISTANCE", 26, TCUI.Brown, TextAlignmentOptions.MidlineRight); TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-115, 0), new Vector2(210, 46));
-=======
         // Column header (aligned with row columns inside 868px row width)
-        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -372), new Vector2(868, 52));
+        var hdr = TCUI.Rect("ListHeader", card); TCUI.Place(hdr, new Vector2(0.5f, 1), new Vector2(0, -462), new Vector2(868, 52));
         var hr = TCUI.Label("HRank", hdr, "RANK", 24, TCUI.Brown, TextAlignmentOptions.MidlineLeft);
         TCUI.Place(hr.rectTransform, new Vector2(0, 0.5f), new Vector2(70, 0), new Vector2(100, 46));
         hr.enableWordWrapping = false;
@@ -224,7 +282,6 @@ public partial class TCMenuUI
         var hs = TCUI.Label("HScore", hdr, "DISTANCE", 24, TCUI.Brown, TextAlignmentOptions.MidlineRight);
         TCUI.Place(hs.rectTransform, new Vector2(1, 0.5f), new Vector2(-115, 0), new Vector2(190, 46));
         hs.enableWordWrapping = false;
->>>>>>> Stashed changes
 
         // Scrolling Top 20 list
         var scroll = TCUI.Img("Scroll", card, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.92f));
@@ -245,6 +302,15 @@ public partial class TCMenuUI
         // Bottom buttons
         TCUI.Place((RectTransform)TCUI.Btn("Refresh", card, "REFRESH", TCUI.Tan, RefreshLeaderboard, 44).transform, new Vector2(0.5f, 0), new Vector2(-200, 100), new Vector2(340, 120));
         TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Coral, () => TCUI.Hide(this, leaderboardPanel), 44).transform, new Vector2(0.5f, 0), new Vector2(200, 100), new Vector2(340, 120));
+    }
+
+    void BindLbTab(RectTransform card, string tabName, TCLeaderboard.Range range)
+    {
+        var t = card.Find(tabName);
+        if (!t) return;
+        var b = t.GetComponent<Button>();
+        if (b) { b.onClick.RemoveAllListeners(); b.onClick.AddListener(() => { TCAudio.Click(); SelectLbRange(range); }); }
+        lbTabs.Add((TCUI.Add<CanvasGroup>(t.gameObject), range));
     }
 
     void AddLbTab(RectTransform card, string label, TCLeaderboard.Range range, float x)
@@ -337,71 +403,76 @@ public partial class TCMenuUI
     void SpawnLbRow(TCLeaderboard.Entry e)
     {
         if (!lbContent) return;
-        var go = new GameObject("Row_" + e.rank, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-        go.transform.SetParent(lbContent, false);
-        var img = go.GetComponent<Image>(); img.sprite = TCUI.Round; img.type = Image.Type.Sliced; img.raycastTarget = false;
-        img.color = e.isLocalPlayer ? RowMe : e.rank == 1 ? RowGold : e.rank == 2 ? RowSilver : e.rank == 3 ? RowBronze : RowDefault;
-        var le = go.GetComponent<LayoutElement>(); le.preferredHeight = 96; le.minHeight = 96;
-        ((RectTransform)go.transform).sizeDelta = new Vector2(0, 96);
-        var ol = go.AddComponent<UnityEngine.UI.Outline>(); ol.effectColor = new Color(TCUI.Tan.r, TCUI.Tan.g, TCUI.Tan.b, 0.9f); ol.effectDistance = new Vector2(3, -3);
+        var prefab = leaderboardRowPrefab ? leaderboardRowPrefab : Resources.Load<GameObject>("TCUI/LeaderboardRow");
+        if (!prefab)
+        {
+            Debug.LogWarning("[Leaderboard] Missing LeaderboardRow prefab (Resources/TCUI/LeaderboardRow).");
+            return;
+        }
+        var go = Instantiate(prefab, lbContent, false);
+        go.name = "Row_" + e.rank;
+        var img = go.GetComponent<Image>();
+        if (img) img.color = e.isLocalPlayer ? RowMe : e.rank == 1 ? RowGold : e.rank == 2 ? RowSilver : e.rank == 3 ? RowBronze : RowDefault;
 
-        var rank = RowLabel("Rank", go.transform, "#" + e.rank, 36, e.rank <= 3 ? TCUI.Accent : TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
-        Anchor(rank.rectTransform, 0, 0, 20, 115);
+        var rank = go.transform.Find("Rank")?.GetComponent<TextMeshProUGUI>();
+        if (rank) { rank.text = "#" + e.rank; rank.color = e.rank <= 3 ? TCUI.Accent : TCUI.Cocoa; }
 
-        // Player avatar
-        var avBg = TCUI.Img("Avatar", go.transform, TCUI.Tan, TCUI.Circle);
-        TCUI.Place(avBg.rectTransform, new Vector2(0, 0.5f), new Vector2(150, 0), new Vector2(64, 64));
+        var lt = go.transform.Find("Avatar/Letter")?.GetComponent<TextMeshProUGUI>();
+        var raw = go.transform.Find("Avatar/AvatarImg")?.GetComponent<RawImage>();
         string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
-        var lt = RowLabel("Letter", avBg.transform, init, 30, TCUI.Cream, TextAlignmentOptions.Center);
-        TCUI.Stretch(lt.rectTransform);
-        var rawRt = TCUI.Rect("AvatarImg", avBg.transform); TCUI.Stretch(rawRt);
-        var raw = rawRt.gameObject.AddComponent<RawImage>(); raw.raycastTarget = false;
-        if (e.avatar != null)
+        if (lt) lt.text = init;
+        if (raw)
         {
-            raw.texture = e.avatar;
-            raw.enabled = true;
-            lt.enabled = false;
-        }
-        else
-        {
-            raw.enabled = false;
-            if (!string.IsNullOrEmpty(e.avatarUrl) && gameObject.activeInHierarchy)
-                StartCoroutine(LoadRowAvatar(e.avatarUrl, raw, lt));
-        }
-
-        var name = RowLabel("Name", go.transform, e.playerName, 34, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
-        Anchor(name.rectTransform, 0, 1, 200, -340);
-        name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
-        name.overflowMode = TextOverflowModes.Ellipsis; name.enableWordWrapping = false;
-
-        var flagFallback = RowLabel("Flag", go.transform, "--", 26, TCUI.Brown, TextAlignmentOptions.Center);
-        Anchor(flagFallback.rectTransform, 1, 1, -330, -220);
-        var flagRt = TCUI.Rect("FlagImg", go.transform);
-        TCUI.Place(flagRt, new Vector2(1, 0.5f), new Vector2(-275, 0), new Vector2(56, 38));
-        var flagImg = flagRt.gameObject.AddComponent<RawImage>();
-        flagImg.raycastTarget = false;
-        flagImg.enabled = false;
-        if (IsValidCountryCode(e.countryCode))
-        {
-            string cc = e.countryCode.ToLowerInvariant();
-            if (flagCache.TryGetValue(cc, out var cachedFlag) && cachedFlag != null)
+            if (e.avatar != null)
             {
-                flagImg.texture = cachedFlag;
-                flagImg.enabled = true;
-                flagFallback.enabled = false;
+                raw.texture = e.avatar;
+                raw.enabled = true;
+                if (lt) lt.enabled = false;
             }
-            else if (gameObject.activeInHierarchy)
+            else
             {
-                StartCoroutine(LoadFlagImage(cc, flagImg, flagFallback));
+                raw.enabled = false;
+                if (lt) lt.enabled = true;
+                if (!string.IsNullOrEmpty(e.avatarUrl) && gameObject.activeInHierarchy)
+                    StartCoroutine(LoadRowAvatar(e.avatarUrl, raw, lt));
             }
         }
-        else if (e.isLocalPlayer && gameObject.activeInHierarchy)
+
+        var name = go.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
+        if (name)
         {
-            StartCoroutine(ResolveLocalCountryAndLoadFlag(flagImg, flagFallback));
+            name.text = e.playerName;
+            name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
         }
 
-        var score = RowLabel("Score", go.transform, TCLeaderboard.FormatMetres(e.metres), 36, TCUI.Ink, TextAlignmentOptions.MidlineRight);
-        Anchor(score.rectTransform, 1, 1, -220, -20);
+        var flagFallback = go.transform.Find("Flag")?.GetComponent<TextMeshProUGUI>();
+        var flagImg = go.transform.Find("FlagImg")?.GetComponent<RawImage>();
+        if (flagImg)
+        {
+            flagImg.enabled = false;
+            if (flagFallback) flagFallback.enabled = true;
+            if (IsValidCountryCode(e.countryCode))
+            {
+                string cc = e.countryCode.ToLowerInvariant();
+                if (flagCache.TryGetValue(cc, out var cachedFlag) && cachedFlag != null)
+                {
+                    flagImg.texture = cachedFlag;
+                    flagImg.enabled = true;
+                    if (flagFallback) flagFallback.enabled = false;
+                }
+                else if (gameObject.activeInHierarchy)
+                {
+                    StartCoroutine(LoadFlagImage(cc, flagImg, flagFallback));
+                }
+            }
+            else if (e.isLocalPlayer && gameObject.activeInHierarchy)
+            {
+                StartCoroutine(ResolveLocalCountryAndLoadFlag(flagImg, flagFallback));
+            }
+        }
+
+        var score = go.transform.Find("Score")?.GetComponent<TextMeshProUGUI>();
+        if (score) score.text = TCLeaderboard.FormatMetres(e.metres);
         lbRows.Add(go);
     }
 

@@ -2928,6 +2928,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c5b8ff51f70a6448a32119c3af03b03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  leaderboardRowPrefab: {fileID: 4273636791000278679, guid: e98b8b326c6fb4330ae8dd072094bd2b,
+    type: 3}
   previewCam: {fileID: 1799000002}
   skinDatabase: {fileID: 11400000, guid: f7032f1d3f44b4475afb061b5f6104ca, type: 2}
   spiderSkinListObjPrefab: {fileID: 8549158015567400603, guid: 3d9a7dfab1bdb4a9c88d06e24e2ce1af,
@@ -13996,7 +13998,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279972170
+    rgba: 4280301658
   m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -16207,7 +16209,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4292405746
+    rgba: 4291618806
   m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -17785,7 +17787,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279972170
+    rgba: 4291618806
   m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -19153,7 +19155,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279972170
+    rgba: 4280301658
   m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -21996,7 +21998,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279972170
+    rgba: 4280301658
   m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -26187,7 +26189,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279972170
+    rgba: 4280301658
   m_fontColor: {r: 0.3529412, g: 0.21960784, b: 0.1254902, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -28417,7 +28419,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293717228
+    rgba: 4291618806
   m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -40429,7 +40431,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293717228
+    rgba: 4291618806
   m_fontColor: {r: 0.9647059, g: 0.90588236, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3

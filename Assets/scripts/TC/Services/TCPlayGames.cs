@@ -200,8 +200,8 @@ public static class TCPlayGames
         TCServices.Log("gpgs_sign_in", ("success", 1), ("how", how));
         TCServices.Log("sign_in", ("success", 1), ("how", how));
         Changed?.Invoke();
-        // Cloud save first (it may raise the local best), then push the best distance.
-        TCCloudSave.SyncWithCloud((ok, msg) => TCLeaderboard.SubmitBest());
+        // Cloud save first (it may raise the local best), then push only if a new best hasn't been submitted yet.
+        TCCloudSave.SyncWithCloud((ok, msg) => TCLeaderboard.SubmitBestIfNeeded());
 #endif
     }
 }

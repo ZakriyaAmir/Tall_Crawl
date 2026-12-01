@@ -786,8 +786,8 @@ public class gameManager : MonoBehaviour
             TCServices.Log("new_high_score", ("metres", metres), ("distance_m", metres), ("previous_best", prevBest));
             TCServices.Log("new_best", ("distance_m", metres), ("previous_best", prevBest));
         }
-        // Google Play Games: the leaderboard only ranks best distance (metres); cloud-save the banked run.
-        if (isNewBest) TCLeaderboard.SubmitBest();
+        // Google Play Games: submit this run's distance so Daily/Weekly reflect actual runs, while All-Time keeps the highest.
+        if (metres > 0) TCLeaderboard.SubmitDistance(metres);
         TCCloudSave.SaveNow();
         return RunReward;
     }
