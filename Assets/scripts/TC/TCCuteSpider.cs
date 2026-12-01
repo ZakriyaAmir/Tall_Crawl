@@ -75,6 +75,7 @@ public partial class TCCuteSpider : MonoBehaviour
         {
             bodyMat = new Material(Flat(Color.white, null, 0f, def.metallic, def.gloss));
             bodyMat.mainTexture = CreateTitaniumShardTexture(def.body, def.accent);
+            if (bodyMat.HasProperty("_Glitter")) bodyMat.SetFloat("_Glitter", 0.90f);
         }
         else if (!bodyMat) bodyMat = Flat(def.body * 0.85f, null, 0, def.metallic, def.gloss);
         else
@@ -138,13 +139,20 @@ public partial class TCCuteSpider : MonoBehaviour
         }
         else if (def.name == "Titanium")
         {
-            headBodyCol = new Color(0.76f, 0.81f, 0.86f); // Bright glossy steel head
-            legCol = new Color(0.58f, 0.64f, 0.70f);      // Gleaming steel legs
+            headBodyCol = new Color(0.54f, 0.59f, 0.65f); // Rich glossy silver head
+            legCol = new Color(0.38f, 0.43f, 0.49f);      // Sleek metallic silver legs
         }
 
+        bool isTitanium = def.name == "Titanium";
         var plain = Flat(headBodyCol, null, def.emission * 0.5f, def.metallic, def.gloss);
         var legMat = Flat(legCol, null, def.emission * 0.35f, def.metallic, def.gloss);
         var spikeMat = Flat(def.accent * 0.95f, null, def.emission, def.metallic, def.gloss);
+        if (isTitanium)
+        {
+            plain = new Material(plain); if (plain.HasProperty("_Glitter")) plain.SetFloat("_Glitter", 0.90f);
+            legMat = new Material(legMat); if (legMat.HasProperty("_Glitter")) legMat.SetFloat("_Glitter", 0.90f);
+            spikeMat = new Material(spikeMat); if (spikeMat.HasProperty("_Glitter")) spikeMat.SetFloat("_Glitter", 0.90f);
+        }
         var eyeMat = Flat(def.eye, null, def.eyeGlow, 0.1f, 0.92f);
         var shine = Flat(new Color(0.92f, 0.92f, 0.92f, 1f), null, 0.5f, 0, 0.9f);
         var fangMat = Flat(headBodyCol * 0.85f, null, def.emission * 0.4f, def.metallic, def.gloss);

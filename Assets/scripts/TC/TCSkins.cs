@@ -82,7 +82,7 @@ public static class TCSkins
         new SkinDef("Squirrel",   "#D4571E", "#FFF6E8", SkinPattern.Gradient, 0.10f,"#FFA066",   SkinShape.Pear,   6, 0.40f, SkinUnlock.KillSquirrels, 100,"#141216", 0f,   0.10f, 0.55f),
         new SkinDef("Bat",        "#241D2B", "#7E489E", SkinPattern.Zigzag,   0.25f,"#9B59B6",   SkinShape.Pear,   0, 0f,    SkinUnlock.KnockBats, 200,   "#FFD42A", 0.85f, 0.10f, 0.65f),
         new SkinDef("Hiss",       "#80D14D", "#338033", SkinPattern.Stripes,  0.20f,"#80D14D",   SkinShape.Round,  0, 0f,    SkinUnlock.KnockSnakes, 100, "#FFD129", 0.80f, 0.10f, 0.70f),
-        new SkinDef("Titanium",   "#C2CEDB", "#1A1F26", SkinPattern.Zigzag,   0.25f,"#B8D4E8",   SkinShape.Tall,   10, 0.65f, SkinUnlock.Gems, 1000,      "#38D4FF", 0.70f, 0.65f, 0.92f),
+        new SkinDef("Titanium",   "#84909E", "#232933", SkinPattern.Zigzag,   0.10f,"#B8D4E8",   SkinShape.Tall,   10, 0.65f, SkinUnlock.Gems, 1000,      "#38D4FF", 0.70f, 0.65f, 0.92f),
     };
 
     /// Display order: easiest unlock first, Golden always last. Does not change saved skin indices.

@@ -376,10 +376,10 @@ MonoBehaviour:
     metallic: 0.1
     gloss: 0.7
   - name: Titanium
-    body: {r: 0.7607843, g: 0.80784315, b: 0.85882354, a: 1}
-    accent: {r: 0.101960786, g: 0.12156863, b: 0.14901961, a: 1}
+    body: {r: 0.5176471, g: 0.5647059, b: 0.61960787, a: 1}
+    accent: {r: 0.13725491, g: 0.16078432, b: 0.2, a: 1}
     pattern: 5
-    emission: 0.25
+    emission: 0.1
     trail: {r: 0.72156864, g: 0.83137256, b: 0.9098039, a: 1}
     shape: 2
     spikes: 10

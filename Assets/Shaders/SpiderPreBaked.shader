@@ -12,6 +12,7 @@ Shader "TallCrawl/SpiderPreBaked"
         _EdgeThreshold ("Edge Stroke / Inner Contour", Range(0.0, 0.5)) = 0.22
         _CelIntensity ("Cel Shading Intensity", Range(0.0, 1.0)) = 0.30
         _GlassySheen ("2D Glassy Highlight", Range(0.0, 1.0)) = 0.0
+        _Glitter ("Glitter Grains", Range(0.0, 1.0)) = 0.0
     }
     SubShader
     {
@@ -84,7 +85,7 @@ Shader "TallCrawl/SpiderPreBaked"
 
         // Pass 2: Base anime cel shading with inner edge contour strokes
         CGPROGRAM
-        #pragma surface surf AnimeCel keepalpha fullforwardshadows
+        #pragma surface surf AnimeCel vertex:vertSurf keepalpha fullforwardshadows
         #pragma target 3.0
 
         sampler2D _MainTex;
@@ -96,12 +97,27 @@ Shader "TallCrawl/SpiderPreBaked"
         half _EdgeThreshold;
         half _CelIntensity;
         half _GlassySheen;
+        half _Glitter;
 
         struct Input
         {
             float2 uv_MainTex;
             float3 viewDir;
+            float3 localPos;
         };
+
+        void vertSurf (inout appdata_full v, out Input o)
+        {
+            UNITY_INITIALIZE_OUTPUT(Input, o);
+            o.localPos = v.vertex.xyz;
+        }
+
+        half hash31(half3 p)
+        {
+            p = frac(p * half3(443.897, 441.423, 437.195));
+            p += dot(p, p.yzx + 19.19);
+            return frac((p.x + p.y) * p.z);
+        }
 
         // 2-tone crisp Japanese anime cel shading with smooth wrapped diffuse and optional 2D glassy highlight
         half4 LightingAnimeCel (SurfaceOutput s, half3 lightDir, half3 viewDir, half atten)
@@ -147,6 +163,14 @@ Shader "TallCrawl/SpiderPreBaked"
             }
 
             o.Emission = _EmissionColor.rgb;
+            if (_Glitter > 0.01)
+            {
+                half3 cell = floor(IN.localPos * 46.0);
+                half rnd = hash31(cell);
+                half shimmer = saturate(dot(normalize(o.Normal), normalize(IN.viewDir)) * 0.5 + 0.5);
+                half sparkle = step(0.915, rnd) * (0.45 + 0.55 * shimmer);
+                o.Emission += half3(0.95, 0.98, 1.0) * (sparkle * _Glitter);
+            }
             o.Alpha = 1.0;
         }
         ENDCG
