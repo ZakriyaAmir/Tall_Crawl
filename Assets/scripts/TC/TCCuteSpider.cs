@@ -71,7 +71,12 @@ public partial class TCCuteSpider : MonoBehaviour
         cs.wingPivotL = null; cs.wingPivotR = null; cs.wingType = null;
 
         var bodyMat = Resources.Load<Material>("Skins/Skin_" + skin);
-        if (!bodyMat) bodyMat = Flat(def.body * 0.85f, null, 0, def.metallic, def.gloss);
+        if (def.name == "Titanium")
+        {
+            bodyMat = new Material(Flat(Color.white, null, 0f, def.metallic, def.gloss));
+            bodyMat.mainTexture = CreateTitaniumShardTexture(def.body, def.accent);
+        }
+        else if (!bodyMat) bodyMat = Flat(def.body * 0.85f, null, 0, def.metallic, def.gloss);
         else
         {
             if (bodyMat.HasProperty("_OutlineColor")) bodyMat.SetColor("_OutlineColor", new Color(0.12f, 0.08f, 0.10f, 1f));
@@ -79,8 +84,10 @@ public partial class TCCuteSpider : MonoBehaviour
             if (bodyMat.HasProperty("_EdgeThreshold")) bodyMat.SetFloat("_EdgeThreshold", 0.22f);
             if (def.name == "Golden")
             {
-                // Pure deep 24k gold emission on abdomen - eliminates any white bleaching
-                if (bodyMat.HasProperty("_EmissionColor")) bodyMat.SetColor("_EmissionColor", new Color(0.65f, 0.48f, 0.02f, 1.0f));
+                // Warm 24k gold without over-bright emission + subtle 2D glassy sheen
+                if (bodyMat.HasProperty("_Brightness")) bodyMat.SetFloat("_Brightness", 0.62f);
+                if (bodyMat.HasProperty("_EmissionColor")) bodyMat.SetColor("_EmissionColor", new Color(0.05f, 0.035f, 0f, 1.0f));
+                if (bodyMat.HasProperty("_GlassySheen")) bodyMat.SetFloat("_GlassySheen", 0.35f);
             }
         }
         // Photo look (3D-printed chibi spider): one solid plastic colour for head + legs, the abdomen carries the skin pattern.
@@ -91,8 +98,8 @@ public partial class TCCuteSpider : MonoBehaviour
         Color legCol = def.body * 0.80f;
         if (def.name == "Golden")
         {
-            headBodyCol = new Color(1.0f, 0.88f, 0.12f); // Pure vibrant 24k gold
-            legCol = new Color(0.96f, 0.80f, 0.08f);      // Gleaming golden legs
+            headBodyCol = new Color(0.72f, 0.56f, 0.08f); // Rich 24k gold (not blown out)
+            legCol = new Color(0.62f, 0.48f, 0.06f);      // Warm golden legs
         }
         else if (def.name == "Bee" || def.name == "Bees")
         {
@@ -128,6 +135,11 @@ public partial class TCCuteSpider : MonoBehaviour
         {
             headBodyCol = new Color(0.52f, 0.83f, 0.32f); // Glossy snake green head
             legCol = new Color(0.42f, 0.72f, 0.26f);      // Viper green legs
+        }
+        else if (def.name == "Titanium")
+        {
+            headBodyCol = new Color(0.76f, 0.81f, 0.86f); // Bright glossy steel head
+            legCol = new Color(0.58f, 0.64f, 0.70f);      // Gleaming steel legs
         }
 
         var plain = Flat(headBodyCol, null, def.emission * 0.5f, def.metallic, def.gloss);
@@ -1297,6 +1309,59 @@ public partial class TCCuteSpider : MonoBehaviour
 
     static bool HasBool(Animator a, string n) { foreach (var p in a.parameters) if (p.name == n) return true; return false; }
 
+    static Texture2D _titaniumShardTex;
+    static Texture2D CreateTitaniumShardTexture(Color baseCol, Color shardCol)
+    {
+        if (_titaniumShardTex != null) return _titaniumShardTex;
+        const int size = 256;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+        var px = new Color[size * size];
+        for (int i = 0; i < px.Length; i++) px[i] = baseCol;
+
+        // Sharp angular black shards across the metallic titanium shell
+        Vector2[][] shards = new[]
+        {
+            new[] { new Vector2(0.08f, 0.12f), new Vector2(0.38f, 0.26f), new Vector2(0.18f, 0.42f) },
+            new[] { new Vector2(0.52f, 0.08f), new Vector2(0.86f, 0.18f), new Vector2(0.64f, 0.34f) },
+            new[] { new Vector2(0.28f, 0.44f), new Vector2(0.66f, 0.56f), new Vector2(0.42f, 0.74f) },
+            new[] { new Vector2(0.72f, 0.38f), new Vector2(0.95f, 0.58f), new Vector2(0.68f, 0.68f) },
+            new[] { new Vector2(0.05f, 0.58f), new Vector2(0.32f, 0.72f), new Vector2(0.12f, 0.90f) },
+            new[] { new Vector2(0.48f, 0.76f), new Vector2(0.84f, 0.82f), new Vector2(0.62f, 0.96f) },
+            new[] { new Vector2(0.36f, 0.16f), new Vector2(0.54f, 0.44f), new Vector2(0.30f, 0.36f) },
+        };
+        for (int y = 0; y < size; y++)
+        {
+            float v = (y + 0.5f) / size;
+            for (int x = 0; x < size; x++)
+            {
+                float u = (x + 0.5f) / size;
+                var p = new Vector2(u, v);
+                for (int s = 0; s < shards.Length; s++)
+                {
+                    if (PointInTri(p, shards[s][0], shards[s][1], shards[s][2]))
+                    {
+                        px[y * size + x] = shardCol;
+                        break;
+                    }
+                }
+            }
+        }
+        tex.SetPixels(px);
+        tex.Apply(true, false);
+        _titaniumShardTex = tex;
+        return tex;
+    }
+
+    static bool PointInTri(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float d1 = (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
+        float d2 = (p.x - c.x) * (b.y - c.y) - (b.x - c.x) * (p.y - c.y);
+        float d3 = (p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y);
+        bool hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+        bool hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+        return !(hasNeg && hasPos);
+    }
+
     static Material Flat(Color c, Material src, float emission = 0, float metallic = 0, float gloss = 0.55f)
     {
         string key = ColorUtility.ToHtmlStringRGBA(c) + emission.ToString("0.00") + metallic.ToString("0.00") + gloss.ToString("0.00");
@@ -1305,6 +1370,10 @@ public partial class TCCuteSpider : MonoBehaviour
         m = src ? new Material(src) : new Material(shader);
         m.shader = shader;
         m.mainTexture = Texture2D.whiteTexture; m.color = c;
+        bool glassy2D = gloss >= 0.90f && metallic >= 0.45f;
+        if (m.HasProperty("_Brightness")) m.SetFloat("_Brightness", glassy2D ? 0.78f : 0.75f);
+        if (m.HasProperty("_CelIntensity")) m.SetFloat("_CelIntensity", glassy2D ? 0.25f : 0.30f);
+        if (m.HasProperty("_GlassySheen")) m.SetFloat("_GlassySheen", glassy2D ? 0.60f : 0f);
         if (m.HasProperty("_ShadowDull")) m.SetFloat("_ShadowDull", 0.55f);
         if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", emission > 0 ? c * emission : Color.black);
         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0f);

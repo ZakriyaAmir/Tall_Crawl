@@ -15,13 +15,19 @@ using UnityEngine.UI;
 /// </summary>
 public partial class TCMenuUI
 {
+    [Header("Leaderboard References")]
     [SerializeField] GameObject leaderboardRowPrefab;
-    CanvasGroup leaderboardPanel;
-    RectTransform lbContent;
-    TextMeshProUGUI lbMyName, lbMyRank, lbMyScore, lbStatus, lbAvatarLetter, gpgsSettingsText, gpgsProfileName, gpgsAvatarLetter;
-    Button lbSignInBtn, gpgsSettingsBtn;
+    [SerializeField] CanvasGroup leaderboardPanel;
+    [SerializeField] Button leaderboardBtn;
+    [SerializeField] RectTransform lbContent;
+    [SerializeField] TextMeshProUGUI lbMyName, lbMyRank, lbMyScore, lbStatus, lbAvatarLetter;
+    [SerializeField] RawImage lbMyAvatarImg;
+    [SerializeField] Button lbSignInBtn, lbRefreshBtn, lbCloseBtn, lbTabAllTimeBtn, lbTabWeeklyBtn, lbTabDailyBtn;
+
+    TextMeshProUGUI gpgsSettingsText, gpgsProfileName, gpgsAvatarLetter;
+    Button gpgsSettingsBtn;
     GameObject gpgsProfileRow;
-    RawImage gpgsAvatarImg, lbMyAvatarImg;
+    RawImage gpgsAvatarImg;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
     // All-Time / Weekly / Daily tabs (Play Games has no monthly span).
@@ -35,21 +41,25 @@ public partial class TCMenuUI
 
     public void BuildLeaderboardButton()
     {
-        if (!safe) return;
-        Transform existing = safe.Find("LeaderboardBtn");
-        if (!existing)
+        Button b = leaderboardBtn;
+        if (!b && safe)
         {
-            var lb = safe.Find("Leaderboard");
-            if (lb && !lb.Find("Card")) existing = lb;
+            Transform existing = FindDeepChild(safe, "LeaderboardBtn");
+            if (!existing)
+            {
+                var lb = FindDeepChild(safe, "Leaderboard");
+                if (lb && !FindDeepChild(lb, "Card")) existing = lb;
+            }
+            b = existing ? existing.GetComponent<Button>() : null;
         }
-        Button b = existing ? existing.GetComponent<Button>() : null;
-        if (!b && !Application.isPlaying)
+        if (!b && !Application.isPlaying && safe)
         {
             b = TCUI.Btn("LeaderboardBtn", safe, "", TCUI.Butter, OpenLeaderboard, 40, TCUI.Icon("star"));
             TCUI.Place((RectTransform)b.transform, new Vector2(0.5f, 0.28f), new Vector2(310, 0), new Vector2(110, 110));
         }
         if (b)
         {
+            leaderboardBtn = b;
             b.onClick.RemoveAllListeners();
             b.onClick.AddListener(() => { TCAudio.Click(); OpenLeaderboard(); });
         }
@@ -187,57 +197,46 @@ public partial class TCMenuUI
 
     public void BuildLeaderboard()
     {
-        if (!safe) return;
-        Transform existingPanel = null;
-        for (int i = 0; i < safe.childCount; i++)
+        Transform existingPanel = leaderboardPanel ? leaderboardPanel.transform : null;
+        if (!existingPanel && safe)
         {
-            var ch = safe.GetChild(i);
-            if (ch.name == "Leaderboard" && ch.Find("Card")) { existingPanel = ch; break; }
+            var found = FindDeepChild(safe, "Leaderboard");
+            if (found && FindDeepChild(found, "Card")) existingPanel = found;
         }
 
         if (existingPanel != null)
         {
             leaderboardPanel = existingPanel.GetComponent<CanvasGroup>() ?? existingPanel.gameObject.AddComponent<CanvasGroup>();
-            var existingCard = existingPanel.Find("Card") as RectTransform;
-            if (!existingCard) return;
-
-            var existingMy = existingCard.Find("MyRankCard");
-            if (existingMy)
+            var existingAv = FindDeepChild(existingPanel, "Avatar");
+            if (!lbAvatarLetter) lbAvatarLetter = (existingAv ? FindDeepChild(existingAv, "Letter") : FindDeepChild(existingPanel, "Letter"))?.GetComponent<TextMeshProUGUI>();
+            if (!lbMyAvatarImg) lbMyAvatarImg = (existingAv ? FindDeepChild(existingAv, "AvatarImg") : FindDeepChild(existingPanel, "AvatarImg"))?.GetComponent<RawImage>();
+            if (!lbMyName) lbMyName = FindDeepChild(existingPanel, "MyName")?.GetComponent<TextMeshProUGUI>();
+            if (!lbMyRank) lbMyRank = FindDeepChild(existingPanel, "MyRank")?.GetComponent<TextMeshProUGUI>();
+            if (!lbMyScore) lbMyScore = FindDeepChild(existingPanel, "MyScore")?.GetComponent<TextMeshProUGUI>();
+            if (!lbSignInBtn) lbSignInBtn = FindDeepChild(existingPanel, "GpgsSignInBtn")?.GetComponent<Button>();
+            if (lbSignInBtn)
             {
-                lbAvatarLetter = existingMy.Find("Avatar/Letter")?.GetComponent<TextMeshProUGUI>();
-                lbMyAvatarImg = existingMy.Find("Avatar/AvatarImg")?.GetComponent<RawImage>();
-                lbMyName = existingMy.Find("MyName")?.GetComponent<TextMeshProUGUI>();
-                lbMyRank = existingMy.Find("MyRank")?.GetComponent<TextMeshProUGUI>();
-                lbMyScore = existingMy.Find("MyScore")?.GetComponent<TextMeshProUGUI>();
-                lbSignInBtn = existingMy.Find("GpgsSignInBtn")?.GetComponent<Button>();
-                if (lbSignInBtn)
-                {
-                    lbSignInBtn.onClick.RemoveAllListeners();
-                    lbSignInBtn.onClick.AddListener(() => { TCAudio.Click(); SignInWithGooglePlay(RefreshLeaderboard); });
-                }
+                lbSignInBtn.onClick.RemoveAllListeners();
+                lbSignInBtn.onClick.AddListener(() => { TCAudio.Click(); SignInWithGooglePlay(RefreshLeaderboard); });
             }
 
             lbTabs.Clear();
-            BindLbTab(existingCard, "TabAllTime", TCLeaderboard.Range.AllTime);
-            BindLbTab(existingCard, "TabWeekly", TCLeaderboard.Range.Weekly);
-            BindLbTab(existingCard, "TabDaily", TCLeaderboard.Range.Daily);
+            BindLbTab(existingPanel, lbTabAllTimeBtn, "TabAllTime", TCLeaderboard.Range.AllTime);
+            BindLbTab(existingPanel, lbTabWeeklyBtn, "TabWeekly", TCLeaderboard.Range.Weekly);
+            BindLbTab(existingPanel, lbTabDailyBtn, "TabDaily", TCLeaderboard.Range.Daily);
             UpdateLbTabs();
 
-            var existingScroll = existingCard.Find("Scroll");
-            if (existingScroll)
-            {
-                lbContent = existingScroll.Find("Content") as RectTransform;
-                lbStatus = existingScroll.Find("StatusText")?.GetComponent<TextMeshProUGUI>();
-            }
+            if (!lbContent) lbContent = FindDeepChild(existingPanel, "Content") as RectTransform;
+            if (!lbStatus) lbStatus = FindDeepChild(existingPanel, "StatusText")?.GetComponent<TextMeshProUGUI>();
 
-            var refBtn = existingCard.Find("Refresh")?.GetComponent<Button>();
-            if (refBtn) { refBtn.onClick.RemoveAllListeners(); refBtn.onClick.AddListener(() => { TCAudio.Click(); RefreshLeaderboard(); }); }
-            var closeBtn = existingCard.Find("Close")?.GetComponent<Button>();
-            if (closeBtn) { closeBtn.onClick.RemoveAllListeners(); closeBtn.onClick.AddListener(() => { TCAudio.Click(); TCUI.Hide(this, leaderboardPanel); }); }
+            if (!lbRefreshBtn) lbRefreshBtn = FindDeepChild(existingPanel, "Refresh")?.GetComponent<Button>();
+            if (lbRefreshBtn) { lbRefreshBtn.onClick.RemoveAllListeners(); lbRefreshBtn.onClick.AddListener(() => { TCAudio.Click(); RefreshLeaderboard(); }); }
+            if (!lbCloseBtn) lbCloseBtn = FindDeepChild(existingPanel, "Close")?.GetComponent<Button>();
+            if (lbCloseBtn) { lbCloseBtn.onClick.RemoveAllListeners(); lbCloseBtn.onClick.AddListener(() => { TCAudio.Click(); TCUI.Hide(this, leaderboardPanel); }); }
             return;
         }
 
-        if (Application.isPlaying) return;
+        if (Application.isPlaying || !safe) return;
 
         leaderboardPanel = TCUI.Panel("Leaderboard", safe, out var card, new Vector2(980, 1640), "LEADERBOARD");
 
@@ -304,13 +303,26 @@ public partial class TCMenuUI
         TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Coral, () => TCUI.Hide(this, leaderboardPanel), 44).transform, new Vector2(0.5f, 0), new Vector2(200, 100), new Vector2(340, 120));
     }
 
-    void BindLbTab(RectTransform card, string tabName, TCLeaderboard.Range range)
+    void BindLbTab(Transform root, Button assignedBtn, string tabName, TCLeaderboard.Range range)
     {
-        var t = card.Find(tabName);
-        if (!t) return;
-        var b = t.GetComponent<Button>();
-        if (b) { b.onClick.RemoveAllListeners(); b.onClick.AddListener(() => { TCAudio.Click(); SelectLbRange(range); }); }
-        lbTabs.Add((TCUI.Add<CanvasGroup>(t.gameObject), range));
+        var b = assignedBtn ? assignedBtn : FindDeepChild(root, tabName)?.GetComponent<Button>();
+        if (!b) return;
+        b.onClick.RemoveAllListeners();
+        b.onClick.AddListener(() => { TCAudio.Click(); SelectLbRange(range); });
+        lbTabs.Add((TCUI.Add<CanvasGroup>(b.gameObject), range));
+    }
+
+    static Transform FindDeepChild(Transform root, string childName)
+    {
+        if (!root) return null;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            var ch = root.GetChild(i);
+            if (ch.name == childName) return ch;
+            var deep = FindDeepChild(ch, childName);
+            if (deep != null) return deep;
+        }
+        return null;
     }
 
     void AddLbTab(RectTransform card, string label, TCLeaderboard.Range range, float x)
@@ -414,11 +426,12 @@ public partial class TCMenuUI
         var img = go.GetComponent<Image>();
         if (img) img.color = e.isLocalPlayer ? RowMe : e.rank == 1 ? RowGold : e.rank == 2 ? RowSilver : e.rank == 3 ? RowBronze : RowDefault;
 
-        var rank = go.transform.Find("Rank")?.GetComponent<TextMeshProUGUI>();
+        var rank = FindDeepChild(go.transform, "Rank")?.GetComponent<TextMeshProUGUI>();
         if (rank) { rank.text = "#" + e.rank; rank.color = e.rank <= 3 ? TCUI.Accent : TCUI.Cocoa; }
 
-        var lt = go.transform.Find("Avatar/Letter")?.GetComponent<TextMeshProUGUI>();
-        var raw = go.transform.Find("Avatar/AvatarImg")?.GetComponent<RawImage>();
+        var av = FindDeepChild(go.transform, "Avatar");
+        var lt = (av ? FindDeepChild(av, "Letter") : FindDeepChild(go.transform, "Letter"))?.GetComponent<TextMeshProUGUI>();
+        var raw = (av ? FindDeepChild(av, "AvatarImg") : FindDeepChild(go.transform, "AvatarImg"))?.GetComponent<RawImage>();
         string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
         if (lt) lt.text = init;
         if (raw)
@@ -438,15 +451,15 @@ public partial class TCMenuUI
             }
         }
 
-        var name = go.transform.Find("Name")?.GetComponent<TextMeshProUGUI>();
+        var name = FindDeepChild(go.transform, "Name")?.GetComponent<TextMeshProUGUI>();
         if (name)
         {
             name.text = e.playerName;
             name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
         }
 
-        var flagFallback = go.transform.Find("Flag")?.GetComponent<TextMeshProUGUI>();
-        var flagImg = go.transform.Find("FlagImg")?.GetComponent<RawImage>();
+        var flagFallback = FindDeepChild(go.transform, "Flag")?.GetComponent<TextMeshProUGUI>();
+        var flagImg = FindDeepChild(go.transform, "FlagImg")?.GetComponent<RawImage>();
         if (flagImg)
         {
             flagImg.enabled = false;
@@ -471,7 +484,7 @@ public partial class TCMenuUI
             }
         }
 
-        var score = go.transform.Find("Score")?.GetComponent<TextMeshProUGUI>();
+        var score = FindDeepChild(go.transform, "Score")?.GetComponent<TextMeshProUGUI>();
         if (score) score.text = TCLeaderboard.FormatMetres(e.metres);
         lbRows.Add(go);
     }

@@ -11,6 +11,7 @@ Shader "TallCrawl/SpiderPreBaked"
         _OutlineWidth ("Outline Width", Range(0.0, 5.0)) = 1.4
         _EdgeThreshold ("Edge Stroke / Inner Contour", Range(0.0, 0.5)) = 0.22
         _CelIntensity ("Cel Shading Intensity", Range(0.0, 1.0)) = 0.30
+        _GlassySheen ("2D Glassy Highlight", Range(0.0, 1.0)) = 0.0
     }
     SubShader
     {
@@ -94,6 +95,7 @@ Shader "TallCrawl/SpiderPreBaked"
         fixed4 _OutlineColor;
         half _EdgeThreshold;
         half _CelIntensity;
+        half _GlassySheen;
 
         struct Input
         {
@@ -101,16 +103,28 @@ Shader "TallCrawl/SpiderPreBaked"
             float3 viewDir;
         };
 
-        // 2-tone crisp Japanese anime cel shading with smooth wrapped diffuse and shadow attenuation
-        half4 LightingAnimeCel (SurfaceOutput s, half3 lightDir, half atten)
+        // 2-tone crisp Japanese anime cel shading with smooth wrapped diffuse and optional 2D glassy highlight
+        half4 LightingAnimeCel (SurfaceOutput s, half3 lightDir, half3 viewDir, half atten)
         {
             // When _ShadowDull == 1.0 and _CelIntensity == 0.0, completely bypass all shadows and directional darkening
             half wrap = dot(s.Normal, lightDir) * 0.5 + 0.5;
             half celBand = (_CelIntensity > 0.001) ? (smoothstep(0.24, 0.46, wrap) * _CelIntensity + (1.0 - _CelIntensity)) : 1.0;
             half shadowFactor = (_ShadowDull < 0.999) ? lerp(_ShadowDull, 1.0, atten) : 1.0;
 
+            half3 spec = 0;
+            if (_GlassySheen > 0.01)
+            {
+                half3 h = normalize(lightDir + viewDir);
+                half ndh = saturate(dot(s.Normal, h));
+                half ndv = saturate(dot(s.Normal, viewDir));
+                // Crisp 2D cartoon glass specular band + soft rim glint
+                half glint = smoothstep(0.84, 0.88, ndh) * 0.85 + smoothstep(0.62, 0.68, ndh) * 0.22;
+                half rim = smoothstep(0.55, 0.72, 1.0 - ndv) * 0.30;
+                spec = (glint + rim) * _GlassySheen;
+            }
+
             half4 c;
-            c.rgb = s.Albedo * (celBand * shadowFactor) + s.Emission;
+            c.rgb = s.Albedo * (celBand * shadowFactor) + s.Emission + spec;
             c.a = s.Alpha;
             return c;
         }

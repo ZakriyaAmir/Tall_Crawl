@@ -34,14 +34,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Brightness: 0.95
+    - _Brightness: 0.65
     - _CelIntensity: 0.25
     - _EdgeThreshold: 0.22
     - _OutlineWidth: 1.4
     - _ShadowDull: 0.55
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 0.65, g: 0.48, b: 0.02, a: 1}
+    - _EmissionColor: {r: 0.06, g: 0.04, b: 0, a: 1}
     - _OutlineColor: {r: 0.12, g: 0.08, b: 0.1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

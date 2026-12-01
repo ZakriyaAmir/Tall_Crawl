@@ -40,7 +40,7 @@ MonoBehaviour:
     spikes: 0
     spikeLength: 0
     unlock: 1
-    amount: 800
+    amount: 1600
     eye: {r: 0.078431375, g: 0.07058824, b: 0.08627451, a: 1}
     eyeGlow: 0
     metallic: 0
@@ -55,7 +55,7 @@ MonoBehaviour:
     spikes: 0
     spikeLength: 0
     unlock: 1
-    amount: 1500
+    amount: 3000
     eye: {r: 0.8901961, g: 0.13333334, b: 0.18039216, a: 1}
     eyeGlow: 0.35
     metallic: 0
@@ -70,7 +70,7 @@ MonoBehaviour:
     spikes: 5
     spikeLength: 0.4
     unlock: 1
-    amount: 3000
+    amount: 6000
     eye: {r: 0.078431375, g: 0.07058824, b: 0.08627451, a: 1}
     eyeGlow: 0
     metallic: 0
@@ -100,7 +100,7 @@ MonoBehaviour:
     spikes: 6
     spikeLength: 0.45
     unlock: 1
-    amount: 5000
+    amount: 10000
     eye: {r: 0.11764706, g: 0.36078432, b: 0.61960787, a: 1}
     eyeGlow: 0.2
     metallic: 0
@@ -160,7 +160,7 @@ MonoBehaviour:
     spikes: 0
     spikeLength: 0
     unlock: 1
-    amount: 2000
+    amount: 4000
     eye: {r: 0.078431375, g: 0.07058824, b: 0.08627451, a: 1}
     eyeGlow: 0
     metallic: 0
@@ -175,7 +175,7 @@ MonoBehaviour:
     spikes: 3
     spikeLength: 0.3
     unlock: 1
-    amount: 4000
+    amount: 8000
     eye: {r: 0.078431375, g: 0.07058824, b: 0.08627451, a: 1}
     eyeGlow: 0
     metallic: 0.75
@@ -190,7 +190,7 @@ MonoBehaviour:
     spikes: 5
     spikeLength: 0.45
     unlock: 1
-    amount: 6500
+    amount: 13000
     eye: {r: 0.1764706, g: 0.54901963, b: 1, a: 1}
     eyeGlow: 0.5
     metallic: 0.55
@@ -235,7 +235,7 @@ MonoBehaviour:
     spikes: 0
     spikeLength: 0
     unlock: 1
-    amount: 15000
+    amount: 30000
     eye: {r: 0.078431375, g: 0.07058824, b: 0.08627451, a: 1}
     eyeGlow: 0
     metallic: 0.05
@@ -250,7 +250,7 @@ MonoBehaviour:
     spikes: 4
     spikeLength: 0.35
     unlock: 1
-    amount: 20000
+    amount: 40000
     eye: {r: 1, g: 0.7058824, b: 0.1254902, a: 1}
     eyeGlow: 0.3
     metallic: 0.1
@@ -265,7 +265,7 @@ MonoBehaviour:
     spikes: 8
     spikeLength: 0.5
     unlock: 1
-    amount: 25000
+    amount: 50000
     eye: {r: 1, g: 0.2, b: 0, a: 1}
     eyeGlow: 0.4
     metallic: 0.15
@@ -280,24 +280,24 @@ MonoBehaviour:
     spikes: 7
     spikeLength: 0.5
     unlock: 1
-    amount: 50000
+    amount: 100000
     eye: {r: 1, g: 1, b: 1, a: 1}
     eyeGlow: 0.6
     metallic: 0.3
     gloss: 0.85
   - name: Golden
-    body: {r: 1, g: 0.8784314, b: 0.101960786, a: 1}
-    accent: {r: 1, g: 0.65098, b: 0.0392, a: 1}
+    body: {r: 0.85, g: 0.65, b: 0.08, a: 1}
+    accent: {r: 0.78, g: 0.5, b: 0.03, a: 1}
     pattern: 0
-    emission: 0.6
+    emission: 0.05
     trail: {r: 1, g: 0.6666667, b: 0, a: 1}
     shape: 0
     spikes: 8
     spikeLength: 0.55
     unlock: 1
-    amount: 100000
+    amount: 200000
     eye: {r: 1, g: 0.8156863, b: 0, a: 1}
-    eyeGlow: 0.8
+    eyeGlow: 0.5
     metallic: 0.95
     gloss: 0.98
   - name: Bee
@@ -375,3 +375,18 @@ MonoBehaviour:
     eyeGlow: 0.8
     metallic: 0.1
     gloss: 0.7
+  - name: Titanium
+    body: {r: 0.7607843, g: 0.80784315, b: 0.85882354, a: 1}
+    accent: {r: 0.101960786, g: 0.12156863, b: 0.14901961, a: 1}
+    pattern: 5
+    emission: 0.25
+    trail: {r: 0.72156864, g: 0.83137256, b: 0.9098039, a: 1}
+    shape: 2
+    spikes: 10
+    spikeLength: 0.65
+    unlock: 10
+    amount: 1000
+    eye: {r: 0.21960784, g: 0.83137256, b: 1, a: 1}
+    eyeGlow: 0.7
+    metallic: 0.65
+    gloss: 0.92

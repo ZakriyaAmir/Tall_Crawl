@@ -981,6 +981,7 @@ public partial class TCMenuUI : MonoBehaviour
                     c.label.text = def.unlock switch
                     {
                         SkinUnlock.Coins => def.amount.ToString(),
+                        SkinUnlock.Gems => def.amount + " Gems",
                         SkinUnlock.Ads => "AD " + TCSave.SkinAdsWatched(c.idx) + "/" + def.amount,
                         SkinUnlock.BestScore => def.amount + "M",
                         SkinUnlock.Runs => def.amount + " runs",
@@ -1005,6 +1006,7 @@ public partial class TCMenuUI : MonoBehaviour
                 skinAction.interactable = true;
                 if (own) skinActionText.text = TCSave.SelectedSkin == selectedCard ? "EQUIPPED" : "SELECT";
                 else if (d.unlock == SkinUnlock.Coins) { skinActionText.text = "BUY " + d.amount; skinAction.interactable = true; }
+                else if (d.unlock == SkinUnlock.Gems) { skinActionText.text = "BUY " + d.amount + " GEMS"; skinAction.interactable = true; }
                 else if (d.unlock == SkinUnlock.Ads) skinActionText.text = "WATCH AD (" + TCSave.SkinAdsWatched(selectedCard) + "/" + d.amount + ")";
                 else { skinActionText.text = d.UnlockText; skinAction.interactable = false; }
             }
@@ -1027,6 +1029,19 @@ public partial class TCMenuUI : MonoBehaviour
             else
             {
                 Toast("Insufficient coins");
+                if (skinAction) StartCoroutine(TCUI.Punch(skinAction.transform, 0.3f, 0.22f));
+            }
+        }
+        else if (d.unlock == SkinUnlock.Gems)
+        {
+            if (TCSave.Gems >= d.amount)
+            {
+                TCSave.Gems -= d.amount; TCSave.UnlockSkin(i); TCSave.SelectedSkin = i;
+                TCAudio.Play(TCAssets.I.purchase); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_buy_gems", ("skin_id", i), ("gems", d.amount));
+            }
+            else
+            {
+                Toast("Insufficient gems");
                 if (skinAction) StartCoroutine(TCUI.Punch(skinAction.transform, 0.3f, 0.22f));
             }
         }

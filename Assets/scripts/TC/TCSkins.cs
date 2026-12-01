@@ -4,7 +4,7 @@ using UnityEngine;
 public enum SkinPattern { Solid, Stripes, Dots, Checker, Gradient, Zigzag }
 /// Body silhouette of the round spider. Skins only differ by colour, spikes and this shape (no props).
 public enum SkinShape { Round, Chubby, Tall, Flat, Pear }
-public enum SkinUnlock { Free, Coins, Ads, BestScore, Runs, KillBees, KillWasps, KillSquirrels, KnockBats, KnockSnakes, KnockBees = KillBees, KnockWasps = KillWasps, KnockSquirrels = KillSquirrels }
+public enum SkinUnlock { Free, Coins, Ads, BestScore, Runs, KillBees, KillWasps, KillSquirrels, KnockBats, KnockSnakes, Gems, KnockBees = KillBees, KnockWasps = KillWasps, KnockSquirrels = KillSquirrels }
 
 [System.Serializable]
 public class SkinDef
@@ -24,6 +24,7 @@ public class SkinDef
     public string UnlockText => unlock switch
     {
         SkinUnlock.Coins => amount + "",
+        SkinUnlock.Gems => amount + " Gems",
         SkinUnlock.Ads => "Watch " + amount + " ads",
         SkinUnlock.BestScore => "Climb " + amount + "M",
         SkinUnlock.Runs => "Play " + amount + " runs",
@@ -56,37 +57,39 @@ public static class TCSkins
         // Photo-style chibi spiders: skins vary only by colour/finish, eye colour, spikes and body shape.
         //          name          body       accent     pattern               emis   trail        shape             spk len    unlock                amount  eyes       eyeGlow metal gloss
         new SkinDef("Brownie",    "#D8A24A", "#B98330", SkinPattern.Solid,    0f,   "#FFFFFF00", SkinShape.Round,  0, 0f,    SkinUnlock.Free, 0,          "#141216", 0f,   0.35f, 0.55f),
-        new SkinDef("Sky",        "#7EA3C2", "#5F86A8", SkinPattern.Solid,    0f,   "#CFE3F2",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 800,       "#141216", 0f,   0f,    0.3f),
-        new SkinDef("Widow",      "#1F1E23", "#E0202C", SkinPattern.Solid,    0f,   "#FF5A5A",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 1500,      "#E3222E", 0.35f,0f,    0.35f),
-        new SkinDef("Bubblegum",  "#FF9DBC", "#E0527E", SkinPattern.Solid,    0f,   "#FFC2D4",   SkinShape.Pear,   5, 0.4f,  SkinUnlock.Coins, 3000,      "#141216", 0f,   0f,    0.75f),
+        new SkinDef("Sky",        "#7EA3C2", "#5F86A8", SkinPattern.Solid,    0f,   "#CFE3F2",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 1600,      "#141216", 0f,   0f,    0.3f),
+        new SkinDef("Widow",      "#1F1E23", "#E0202C", SkinPattern.Solid,    0f,   "#FF5A5A",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 3000,      "#E3222E", 0.35f,0f,    0.35f),
+        new SkinDef("Bubblegum",  "#FF9DBC", "#E0527E", SkinPattern.Solid,    0f,   "#FFC2D4",   SkinShape.Pear,   5, 0.4f,  SkinUnlock.Coins, 6000,      "#141216", 0f,   0f,    0.75f),
         new SkinDef("Lava",       "#B81C10", "#FF6A14", SkinPattern.Zigzag,   0.9f, "#FF3C10",   SkinShape.Chubby, 7, 0.55f, SkinUnlock.BestScore, 1500,  "#FFD23A", 0.85f),
-        new SkinDef("Frost",      "#BEE5FF", "#FFFFFF", SkinPattern.Gradient, 0.35f,"#DFF4FF",   SkinShape.Flat,   6, 0.45f, SkinUnlock.Coins, 5000,      "#1E5C9E", 0.2f, 0f,    0.8f),
+        new SkinDef("Frost",      "#BEE5FF", "#FFFFFF", SkinPattern.Gradient, 0.35f,"#DFF4FF",   SkinShape.Flat,   6, 0.45f, SkinUnlock.Coins, 10000,     "#1E5C9E", 0.2f, 0f,    0.8f),
         new SkinDef("Royal",      "#2F5D93", "#FFD54A", SkinPattern.Dots,     0.15f,"#FFE58A",   SkinShape.Tall,   5, 0.5f,  SkinUnlock.Runs, 60,         "#FFD54A", 0.4f, 0.3f,  0.6f),
         new SkinDef("Ghost",      "#F3F6FF", "#B9D3E8", SkinPattern.Gradient, 0.6f, "#FFFFFF",   SkinShape.Pear,   0, 0f,    SkinUnlock.Ads, 6,           "#2B3A4A", 0f),
         new SkinDef("Neon",       "#1E2A24", "#39FF88", SkinPattern.Stripes,  1.2f, "#39FF88",   SkinShape.Flat,   9, 0.6f,  SkinUnlock.BestScore, 4000,  "#39FF88", 1.2f),
-        new SkinDef("Mint",       "#9FE3C9", "#6CC4A4", SkinPattern.Solid,    0f,   "#CFF5E6",   SkinShape.Chubby, 0, 0f,    SkinUnlock.Coins, 2000,      "#141216", 0f,   0f,    0.4f),
-        new SkinDef("Copper",     "#C27548", "#E39A68", SkinPattern.Solid,    0f,   "#F2B48A",   SkinShape.Round,  3, 0.3f,  SkinUnlock.Coins, 4000,      "#141216", 0f,   0.75f, 0.6f),
-        new SkinDef("Chrome",     "#DCE2EA", "#8FA0B5", SkinPattern.Solid,    0f,   "#EAF2FF",   SkinShape.Round,  5, 0.45f, SkinUnlock.Coins, 6500,      "#2D8CFF", 0.5f, 0.55f, 0.75f),
+        new SkinDef("Mint",       "#9FE3C9", "#6CC4A4", SkinPattern.Solid,    0f,   "#CFF5E6",   SkinShape.Chubby, 0, 0f,    SkinUnlock.Coins, 4000,      "#141216", 0f,   0f,    0.4f),
+        new SkinDef("Copper",     "#C27548", "#E39A68", SkinPattern.Solid,    0f,   "#F2B48A",   SkinShape.Round,  3, 0.3f,  SkinUnlock.Coins, 8000,      "#141216", 0f,   0.75f, 0.6f),
+        new SkinDef("Chrome",     "#DCE2EA", "#8FA0B5", SkinPattern.Solid,    0f,   "#EAF2FF",   SkinShape.Round,  5, 0.45f, SkinUnlock.Coins, 13000,     "#2D8CFF", 0.5f, 0.55f, 0.75f),
         new SkinDef("Cactus",     "#6DBE6A", "#F4F1C8", SkinPattern.Solid,    0f,   "#BFEAB0",   SkinShape.Tall,   9, 0.3f,  SkinUnlock.Ads, 4,           "#141216", 0f,   0f,    0.3f),
         new SkinDef("Ruby",       "#C2283A", "#FF7A8A", SkinPattern.Solid,    0.1f, "#FF8A9A",   SkinShape.Chubby, 6, 0.4f,  SkinUnlock.Runs, 120,        "#FFFFFF", 0.3f, 0.2f,  0.85f),
         // Premium special skins:
-        new SkinDef("Ladybug",    "#E52521", "#18151A", SkinPattern.Dots,     0f,   "#FFA0A8",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 15000,     "#141216", 0f,   0.05f, 0.70f),
-        new SkinDef("Tiger",      "#F27818", "#181416", SkinPattern.Stripes,  0f,   "#FFCA80",   SkinShape.Flat,   4, 0.35f, SkinUnlock.Coins, 20000,     "#FFB420", 0.3f, 0.1f,  0.60f),
-        new SkinDef("Tarantula",  "#2E2522", "#E65A20", SkinPattern.Dots,     0f,   "#FF8850",   SkinShape.Tall,   8, 0.50f, SkinUnlock.Coins, 25000,     "#FF3300", 0.4f, 0.15f, 0.50f),
-        new SkinDef("Rainbow",    "#FF3366", "#33CCFF", SkinPattern.Gradient, 0.45f,"#FF00FF",   SkinShape.Round,  7, 0.50f, SkinUnlock.Coins, 50000,     "#FFFFFF", 0.6f, 0.30f, 0.85f),
-        new SkinDef("Golden",     "#FFE01A", "#FFA60A", SkinPattern.Solid,    0.60f,"#FFAA00",   SkinShape.Pear,   8, 0.55f, SkinUnlock.Coins, 100000,    "#FFD000", 0.8f, 0.95f, 0.98f),
+        new SkinDef("Ladybug",    "#E52521", "#18151A", SkinPattern.Dots,     0f,   "#FFA0A8",   SkinShape.Round,  0, 0f,    SkinUnlock.Coins, 30000,     "#141216", 0f,   0.05f, 0.70f),
+        new SkinDef("Tiger",      "#F27818", "#181416", SkinPattern.Stripes,  0f,   "#FFCA80",   SkinShape.Flat,   4, 0.35f, SkinUnlock.Coins, 40000,     "#FFB420", 0.3f, 0.1f,  0.60f),
+        new SkinDef("Tarantula",  "#2E2522", "#E65A20", SkinPattern.Dots,     0f,   "#FF8850",   SkinShape.Tall,   8, 0.50f, SkinUnlock.Coins, 50000,     "#FF3300", 0.4f, 0.15f, 0.50f),
+        new SkinDef("Rainbow",    "#FF3366", "#33CCFF", SkinPattern.Gradient, 0.45f,"#FF00FF",   SkinShape.Round,  7, 0.50f, SkinUnlock.Coins, 100000,    "#FFFFFF", 0.6f, 0.30f, 0.85f),
+        new SkinDef("Golden",     "#E6B817", "#CC8408", SkinPattern.Solid,    0.15f,"#FFAA00",   SkinShape.Pear,   8, 0.55f, SkinUnlock.Coins, 200000,    "#FFD000", 0.6f, 0.95f, 0.98f),
         // Milestone Enemy Hunter skins:
         new SkinDef("Bee",        "#FFB81C", "#181416", SkinPattern.Stripes,  0.15f,"#FFE066",   SkinShape.Chubby, 0, 0f,    SkinUnlock.KillBees, 50,     "#141216", 0f,   0.05f, 0.60f),
         new SkinDef("Wasp",       "#FFB800", "#141018", SkinPattern.Zigzag,   0.30f,"#FFB733",   SkinShape.Tall,   5, 0.45f, SkinUnlock.KillWasps, 100,   "#FFD700", 0.5f, 0.20f, 0.70f),
         new SkinDef("Squirrel",   "#D4571E", "#FFF6E8", SkinPattern.Gradient, 0.10f,"#FFA066",   SkinShape.Pear,   6, 0.40f, SkinUnlock.KillSquirrels, 100,"#141216", 0f,   0.10f, 0.55f),
         new SkinDef("Bat",        "#241D2B", "#7E489E", SkinPattern.Zigzag,   0.25f,"#9B59B6",   SkinShape.Pear,   0, 0f,    SkinUnlock.KnockBats, 200,   "#FFD42A", 0.85f, 0.10f, 0.65f),
         new SkinDef("Hiss",       "#80D14D", "#338033", SkinPattern.Stripes,  0.20f,"#80D14D",   SkinShape.Round,  0, 0f,    SkinUnlock.KnockSnakes, 100, "#FFD129", 0.80f, 0.10f, 0.70f),
+        new SkinDef("Titanium",   "#C2CEDB", "#1A1F26", SkinPattern.Zigzag,   0.25f,"#B8D4E8",   SkinShape.Tall,   10, 0.65f, SkinUnlock.Gems, 1000,      "#38D4FF", 0.70f, 0.65f, 0.92f),
     };
 
     /// Display order: easiest unlock first, Golden always last. Does not change saved skin indices.
     public static int UnlockSortKey(SkinDef s)
     {
         if (s == null) return 0;
+        if (s.name == "Titanium") return 2_000_000_000;
         if (s.name == "Golden") return 1_000_000_000;
         switch (s.unlock)
         {
@@ -100,6 +103,7 @@ public static class TCSkins
             case SkinUnlock.KillSquirrels: return 700_000 + s.amount;
             case SkinUnlock.KnockBats: return 750_000 + s.amount;
             case SkinUnlock.KnockSnakes: return 780_000 + s.amount;
+            case SkinUnlock.Gems: return 850_000 + s.amount;
             default: return 800_000 + s.amount;
         }
     }
