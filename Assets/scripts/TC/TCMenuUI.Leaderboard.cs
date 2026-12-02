@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -377,11 +378,14 @@ public partial class TCMenuUI
         int request = ++lbRequest;
         if (!TCPlayGames.IsSignedIn) return;
 
-        TCLeaderboard.FetchTop20AndMyRank(range, res =>
+        void Show(TCLeaderboard.Result res)
         {
             if (!this || !leaderboardPanel || request != lbRequest) return; // a newer tab/refresh superseded this one
             RefreshGpgsUI();
-            if (lbMyScore) lbMyScore.text = res.localPlayerMetres > 0 ? TCLeaderboard.FormatMetres(res.localPlayerMetres) : "--";
+            long showMetres = range == TCLeaderboard.Range.AllTime
+                ? Math.Max(res.localPlayerMetres, TCSave.Best)
+                : res.localPlayerMetres;
+            if (lbMyScore) lbMyScore.text = showMetres > 0 ? TCLeaderboard.FormatMetres(showMetres) : "--";
             if (lbMyRank)
                 lbMyRank.text = rankLabel + (!res.isAuthenticated ? "sign in required"
                     : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : "unranked");
@@ -391,12 +395,26 @@ public partial class TCMenuUI
                 string empty = range == TCLeaderboard.Range.Weekly ? "No climbs this week yet. Be the first on the board!"
                     : range == TCLeaderboard.Range.Daily ? "No climbs today yet. Claim #1 now!"
                     : "No distances yet. Climb to claim #1!";
-                SetLbStatus(res.success || string.IsNullOrEmpty(res.statusMessage) ? empty : res.statusMessage);
+                if (res.missingPublicRank && !string.IsNullOrEmpty(res.statusMessage))
+                    SetLbStatus(res.statusMessage);
+                else
+                    SetLbStatus(res.success || string.IsNullOrEmpty(res.statusMessage) ? empty : res.statusMessage);
                 return;
             }
-            SetLbStatus(null);
+            SetLbStatus(string.IsNullOrEmpty(res.statusMessage) ? null : res.statusMessage);
             foreach (var e in res.entries) SpawnLbRow(e);
-        });
+        }
+
+        if (TCLeaderboard.HasUnconfirmedBest)
+        {
+            TCLeaderboard.SubmitBestIfNeeded(_ =>
+            {
+                if (!this || !leaderboardPanel || request != lbRequest) return;
+                TCLeaderboard.FetchTop20AndMyRank(range, Show);
+            });
+            return;
+        }
+        TCLeaderboard.FetchTop20AndMyRank(range, Show);
     }
 
     void SetLbStatus(string msg)
