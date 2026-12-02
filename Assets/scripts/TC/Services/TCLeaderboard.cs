@@ -433,7 +433,7 @@ public static class TCLeaderboard
                 avatars.TryGetValue(s.userID, out var av);
                 avatarUrls.TryGetValue(s.userID, out var avUrl);
                 if (isMe && string.IsNullOrEmpty(avUrl)) avUrl = TCPlayGames.AvatarUrl;
-                string tagCountry = ExtractCountryCode(s.metaData);
+                string tagCountry = ExtractCountryCode((s as PlayGamesScore)?.metaData);
                 list.Add(new Entry
                 {
                     rank = s.rank,

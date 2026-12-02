@@ -60,9 +60,9 @@ public class TCFx : MonoBehaviour
         var cam = Camera.main;
         if (cam)
         {
-            // Pull slightly towards camera so particles render in front of trunk bark / branch wood
+            // Pull towards camera so particles render cleanly in front of trunk bark / branch wood
             Vector3 camDir = (cam.transform.position - hitPoint).normalized;
-            spawnPos = hitPoint + camDir * 0.22f;
+            spawnPos = hitPoint + camDir * 0.45f;
         }
 
         const int cap = 8;
@@ -106,41 +106,41 @@ public class TCFx : MonoBehaviour
 
     static ParticleSystem BuildWoodImpactBurst(Transform host)
     {
-        // Root: soft sawdust puff. Children (splinters + leaves) play with the root one-shot.
-        var root = TCFxLib.PS(host, "WoodImpactBurst", "Smoke", Vector3.zero, 16);
-        TCFxLib.OneShot(root, 0.40f, 0.70f);
+        // Root: sawdust puff. Children (splinters + leaves) play with the root one-shot.
+        var root = TCFxLib.PS(host, "WoodImpactBurst", "Smoke", Vector3.zero, 24);
+        TCFxLib.OneShot(root, 0.55f, 0.90f);
         ConfigureBreakBurst(root);
         var rMain = root.main;
-        rMain.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.0f);
-        rMain.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.42f);
+        rMain.startSpeed = new ParticleSystem.MinMaxCurve(1.4f, 3.4f);
+        rMain.startSize = new ParticleSystem.MinMaxCurve(0.45f, 0.85f);
         rMain.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(0.85f, 0.70f, 0.52f, 0.80f),
-            new Color(0.62f, 0.45f, 0.30f, 0.70f)
+            new Color(0.90f, 0.76f, 0.58f, 0.90f),
+            new Color(0.68f, 0.50f, 0.34f, 0.80f)
         );
         rMain.gravityModifier = 0.15f;
-        TCFxLib.Burst(root, 8);
-        HemisphereTowardCamera(root, 0.12f);
+        TCFxLib.Burst(root, 14);
+        HemisphereTowardCamera(root, 0.18f);
         TCFxLib.SpinRandom(root, 90f);
         TCFxLib.SizeLife(root, 0f, 0.55f, 0.18f, 1.15f, 1f, 1.4f);
-        TCFxLib.ColorLife(root, TCFxLib.Fade(new Color(0.88f, 0.74f, 0.56f, 0.80f), new Color(0.60f, 0.42f, 0.26f, 0.55f), 0.05f, 0.40f));
+        TCFxLib.ColorLife(root, TCFxLib.Fade(new Color(0.90f, 0.76f, 0.58f, 0.90f), new Color(0.62f, 0.44f, 0.28f, 0.65f), 0.05f, 0.40f));
 
         // Wood splinters / chips: elongated brown shards with gravity, spin, pop scale and fade.
-        var splinters = TCFxLib.PS(root.transform, "Splinters", "Splinter", Vector3.zero, 16);
-        TCFxLib.OneShot(splinters, 0.45f, 0.80f);
+        var splinters = TCFxLib.PS(root.transform, "Splinters", "Splinter", Vector3.zero, 24);
+        TCFxLib.OneShot(splinters, 0.60f, 1.00f);
         ConfigureBreakBurst(splinters);
         var sMain = splinters.main;
         sMain.startSize3D = true;
-        sMain.startSizeX = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
-        sMain.startSizeY = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
-        sMain.startSizeZ = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
-        sMain.startSpeed = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
+        sMain.startSizeX = new ParticleSystem.MinMaxCurve(0.08f, 0.15f);
+        sMain.startSizeY = new ParticleSystem.MinMaxCurve(0.28f, 0.55f);
+        sMain.startSizeZ = new ParticleSystem.MinMaxCurve(0.08f, 0.15f);
+        sMain.startSpeed = new ParticleSystem.MinMaxCurve(3.5f, 7.0f);
         sMain.startColor = new ParticleSystem.MinMaxGradient(
-            new Color(0.62f, 0.40f, 0.22f, 1f),
-            new Color(0.38f, 0.22f, 0.12f, 1f)
+            new Color(0.72f, 0.48f, 0.26f, 1f),
+            new Color(0.46f, 0.28f, 0.14f, 1f)
         );
         sMain.gravityModifier = 1.15f;
-        TCFxLib.Burst(splinters, 12);
-        HemisphereTowardCamera(splinters, 0.06f);
+        TCFxLib.Burst(splinters, 18);
+        HemisphereTowardCamera(splinters, 0.10f);
         TCFxLib.SpinRandom(splinters, 320f);
         TCFxLib.SizeLife(splinters, 0f, 0.65f, 0.08f, 1.2f, 0.55f, 1f, 1f, 0.2f);
         TCFxLib.ColorLife(splinters, TCFxLib.Fade(new Color(0.70f, 0.48f, 0.28f, 1f), new Color(0.32f, 0.18f, 0.10f, 0.85f), 0.04f, 0.55f));
