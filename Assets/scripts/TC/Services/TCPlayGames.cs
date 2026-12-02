@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 #if UNITY_ANDROID
 using GooglePlayGames;
@@ -8,8 +9,10 @@ using GooglePlayGames.BasicApi;
 /// <summary>
 /// Google Play Games Services v2 sign-in for Tall Crawl (ported from Wordwise Solitaire PlayerProfile).
 ///  - PlayGamesPlatform.Activate() runs first, once.
-///  - Silent Authenticate() on every app start (RuntimeInitializeOnLoad) unless the player explicitly signed out.
-///  - ManuallyAuthenticate() when the player taps a "Sign in with Google Play" button.
+///  - After the first frame and splash, silent Authenticate() on every app start unless the player signed out.
+///  - On a fresh install (or after a few launches if the picker was cancelled), ManuallyAuthenticate() so the
+///    native account picker slides up without opening Settings or Leaderboards.
+///  - ManuallyAuthenticate() when the player taps a "Sign in with Google Play" button (always available).
 /// On success: pushes the best distance to the leaderboard and syncs the Saved Games snapshot.
 /// Everything is logged under TC_PGS:  adb logcat | grep -E "TC_PGS|GamesUnitySDK|PlayGamesServices|Games"
 /// </summary>
@@ -18,11 +21,20 @@ public static class TCPlayGames
     const string LinkedKey = "tc_gpgs_linked";
     const string NameKey = "tc_gpgs_name";
     const string OptOutKey = "tc_gpgs_optout"; // set when the player taps Sign out; stops the start-up silent sign-in
+    const string StartupDeclineCountKey = "tc_gpgs_startup_declines";
+    const string StartupDeclineLaunchKey = "tc_gpgs_startup_decline_launch";
+    const string StartupLaunchCountKey = "tc_gpgs_startup_launches";
+    const int StartupRepromptAfterLaunches = 5;
+    const int StartupMaxDeclines = 2;
 
     /// Fired on the main thread whenever sign-in state or the display name changes.
     public static event Action Changed;
 
     static bool _activated, _silentTried, _busy, _signedOut;
+    static Runner _runner;
+
+    /// <summary>True while the startup sign-in flow is waiting or showing the account picker.</summary>
+    public static bool StartupSignInInProgress { get; private set; }
 
     public static bool WasLinked => PlayerPrefs.GetInt(LinkedKey, 0) == 1;
     public static string DisplayName
@@ -76,10 +88,50 @@ public static class TCPlayGames
     static void Boot()
     {
         if (TCAutomation.IsAutomatedRun()) return;
-        // Silent Authenticate on every start (also on a fresh Play install, so the status is always logged),
-        // unless the player explicitly signed out.
-        if (PlayerPrefs.GetInt(OptOutKey, 0) == 1) { PgsDiagnostics.Log("silent sign-in skipped: player signed out"); return; }
-        TrySilentSignIn();
+        // Signed-out players stay signed out until they tap Sign in. Everyone else goes through
+        // delayed startup auth (silent, then one interactive picker on a fresh install).
+        if (PlayerPrefs.GetInt(OptOutKey, 0) == 1) { PgsDiagnostics.Log("startup sign-in skipped: player signed out"); return; }
+        EnsureRunner();
+        StartupSignInInProgress = true;
+        IncrementStartupLaunchCount();
+        _runner.StartCoroutine(StartupSignInRoutine());
+    }
+
+    static void EnsureRunner()
+    {
+        if (_runner != null) return;
+        var go = new GameObject("TCPlayGamesRunner");
+        UnityEngine.Object.DontDestroyOnLoad(go);
+        _runner = go.AddComponent<Runner>();
+    }
+
+    class Runner : MonoBehaviour { }
+
+    static IEnumerator StartupSignInRoutine()
+    {
+        try
+        {
+            yield return null; // first frame, so the menu can start the splash
+
+            float t0 = Time.realtimeSinceStartup;
+            while (!TCSplashScreen.HasPlayedThisSession && Time.realtimeSinceStartup - t0 < 2f)
+                yield return null;
+            t0 = Time.realtimeSinceStartup;
+            while (TCSplashScreen.IsPlaying && Time.realtimeSinceStartup - t0 < 15f)
+                yield return null;
+            yield return new WaitForSecondsRealtime(0.2f);
+
+            TrySilentSignIn(allowInteractive: ShouldOfferStartupInteractivePrompt());
+            // TrySilentSignIn may still be waiting on plugin callbacks; keep the in-progress
+            // flag up until those callbacks finish (they clear it).
+            t0 = Time.realtimeSinceStartup;
+            while (StartupSignInInProgress && Time.realtimeSinceStartup - t0 < 120f)
+                yield return null;
+        }
+        finally
+        {
+            StartupSignInInProgress = false;
+        }
     }
 
     static bool EnsureActivated()
@@ -106,29 +158,63 @@ public static class TCPlayGames
     }
 
     /// Silent sign-in (no UI). Safe to call any time; only runs once per session.
-    public static void TrySilentSignIn()
+    /// When <paramref name="allowInteractive"/> is true and silent auth fails, shows the account picker once.
+    public static void TrySilentSignIn(bool allowInteractive = false)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (_silentTried) return;
         _silentTried = true;
-        if (!EnsureActivated()) return;
+        if (!EnsureActivated())
+        {
+            StartupSignInInProgress = false;
+            return;
+        }
         try
         {
-            if (PlayGamesPlatform.Instance.IsAuthenticated()) { OnSignedIn("startup (already authenticated)"); return; }
+            if (PlayGamesPlatform.Instance.IsAuthenticated())
+            {
+                OnSignedIn("startup (already authenticated)");
+                StartupSignInInProgress = false;
+                return;
+            }
             PlayGamesPlatform.Instance.Authenticate(status =>
             {
                 PgsDiagnostics.Log("startup Authenticate callback SignInStatus=" + status + "; IsAuthenticated=" + PgsDiagnostics.IsAuthenticatedText());
-                if (status == SignInStatus.Success) OnSignedIn("startup silent");
-                else
+                if (status == SignInStatus.Success)
                 {
-                    TCServices.Log("gpgs_sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
-                    TCServices.Log("sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
-                    Changed?.Invoke();
+                    OnSignedIn("startup silent");
+                    StartupSignInInProgress = false;
+                    return;
                 }
+
+                TCServices.Log("gpgs_sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
+                TCServices.Log("sign_in", ("success", 0), ("how", "startup silent"), ("status", status.ToString()));
+                Changed?.Invoke();
+
+                if (!allowInteractive || WasLinked || PlayerPrefs.GetInt(OptOutKey, 0) == 1)
+                {
+                    PgsDiagnostics.Log("startup: no interactive prompt (allow=" + allowInteractive
+                                       + ", linked=" + WasLinked + ", status=" + status + ")");
+                    StartupSignInInProgress = false;
+                    return;
+                }
+
+                PgsDiagnostics.Log("startup: calling ManuallyAuthenticate (interactive picker)");
+                SignInInteractive((ok, info) =>
+                {
+                    if (!ok) RememberStartupSignInDeclined();
+                    StartupSignInInProgress = false;
+                    PgsDiagnostics.Log("startup ManuallyAuthenticate finished ok=" + ok + " info=" + info);
+                });
             });
         }
-        catch (Exception e) { PgsDiagnostics.Warn("silent Authenticate exception: " + e); }
+        catch (Exception e)
+        {
+            StartupSignInInProgress = false;
+            PgsDiagnostics.Warn("silent Authenticate exception: " + e);
+        }
 #else
+        StartupSignInInProgress = false;
         Debug.Log("TC_PGS Google Play Games sign-in only runs on Android devices.");
 #endif
     }
@@ -188,8 +274,50 @@ public static class TCPlayGames
         _signedOut = true;
         PlayerPrefs.SetInt(OptOutKey, 1);
         PlayerPrefs.SetInt(LinkedKey, 0);
+        SuppressStartupSignInPrompt();
         PlayerPrefs.Save();
         Changed?.Invoke();
+    }
+
+    static void IncrementStartupLaunchCount()
+    {
+        int n = PlayerPrefs.GetInt(StartupLaunchCountKey, 0) + 1;
+        PlayerPrefs.SetInt(StartupLaunchCountKey, n);
+        PlayerPrefs.Save();
+    }
+
+    static bool ShouldOfferStartupInteractivePrompt()
+    {
+        if (WasLinked) return false;
+        if (PlayerPrefs.GetInt(OptOutKey, 0) == 1) return false;
+        int declines = PlayerPrefs.GetInt(StartupDeclineCountKey, 0);
+        if (declines >= StartupMaxDeclines) return false;
+        if (declines <= 0) return true;
+        int launchAtDecline = PlayerPrefs.GetInt(StartupDeclineLaunchKey, 0);
+        int launches = PlayerPrefs.GetInt(StartupLaunchCountKey, 0);
+        return launches - launchAtDecline >= StartupRepromptAfterLaunches;
+    }
+
+    static void RememberStartupSignInDeclined()
+    {
+        int declines = PlayerPrefs.GetInt(StartupDeclineCountKey, 0) + 1;
+        PlayerPrefs.SetInt(StartupDeclineCountKey, declines);
+        PlayerPrefs.SetInt(StartupDeclineLaunchKey, PlayerPrefs.GetInt(StartupLaunchCountKey, 0));
+        PlayerPrefs.Save();
+        PgsDiagnostics.Log("startup: player declined or cancelled sign-in (count=" + declines + ")");
+    }
+
+    static void ClearStartupSignInDecline()
+    {
+        PlayerPrefs.DeleteKey(StartupDeclineCountKey);
+        PlayerPrefs.DeleteKey(StartupDeclineLaunchKey);
+        PlayerPrefs.SetInt(OptOutKey, 0);
+    }
+
+    static void SuppressStartupSignInPrompt()
+    {
+        PlayerPrefs.SetInt(StartupDeclineCountKey, StartupMaxDeclines);
+        PlayerPrefs.SetInt(StartupDeclineLaunchKey, PlayerPrefs.GetInt(StartupLaunchCountKey, 0));
     }
 
     static void OnSignedIn(string how)
@@ -200,6 +328,7 @@ public static class TCPlayGames
         try { name = PlayGamesPlatform.Instance.GetUserDisplayName(); } catch { }
         if (!string.IsNullOrWhiteSpace(name)) PlayerPrefs.SetString(NameKey, name.Trim());
         PlayerPrefs.SetInt(LinkedKey, 1);
+        ClearStartupSignInDecline();
         PlayerPrefs.Save();
         PgsDiagnostics.Log("signed in (" + how + ") as " + DisplayName);
         TCServices.Log("gpgs_sign_in", ("success", 1), ("how", how));

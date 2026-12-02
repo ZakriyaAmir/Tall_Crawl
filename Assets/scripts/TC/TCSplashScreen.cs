@@ -14,6 +14,7 @@ using UnityEngine.UI;
 public class TCSplashScreen : MonoBehaviour
 {
     public static bool HasPlayedThisSession { get; private set; }
+    public static bool IsPlaying { get; private set; }
 
     [Header("Timings (seconds)")]
     public float brushInDuration = 0.85f;
@@ -41,12 +42,20 @@ public class TCSplashScreen : MonoBehaviour
         splashObj.transform.SetAsLastSibling();
 
         var splash = splashObj.AddComponent<TCSplashScreen>();
+        IsPlaying = true;
         yield return splash.RunRoutine();
+        IsPlaying = false;
         onComplete?.Invoke();
+    }
+
+    void OnDestroy()
+    {
+        IsPlaying = false;
     }
 
     IEnumerator RunRoutine()
     {
+        IsPlaying = true;
         float splashStartRealtime = Time.realtimeSinceStartup;
         Debug.Log("[TCSplashScreen] RunRoutine started.");
         HasPlayedThisSession = true;

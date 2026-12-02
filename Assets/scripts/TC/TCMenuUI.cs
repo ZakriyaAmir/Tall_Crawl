@@ -48,7 +48,7 @@ public partial class TCMenuUI : MonoBehaviour
         }
         else if (TCSave.DailyAvailable(out _))
         {
-            StartCoroutine(Delay(4.2f, OpenDaily));
+            StartCoroutine(OpenDailyWhenReady());
         }
         // Note: Do not change text colors at runtime so baked scene text styling is preserved
         HookPreviewTap(previewImg);
@@ -160,6 +160,14 @@ public partial class TCMenuUI : MonoBehaviour
             if (cg && cg.gameObject.activeSelf && cg.alpha > 0.5f) { TCUI.Hide(this, cg); return; }
     }
     IEnumerator Delay(float t, System.Action a) { yield return new WaitForSecondsRealtime(t); a(); }
+
+    IEnumerator OpenDailyWhenReady()
+    {
+        yield return new WaitForSecondsRealtime(4.2f);
+        while (TCPlayGames.StartupSignInInProgress)
+            yield return null;
+        OpenDaily();
+    }
 
     void Refresh()
     {
