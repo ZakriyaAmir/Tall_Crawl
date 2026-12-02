@@ -1,0 +1,51 @@
+using UnityEngine;
+
+/// polish4: main-menu vertical layout that never overlaps, whatever the screen height or banner reserve.
+/// The safe-area root already excludes the banner strip at the bottom, so this lays out inside it:
+///   bottom stack (fixed gaps, bottom-anchored): SKINS/SHOP/DAILY row -> PLAY -> BEST pill -> Leaderboard button
+///   free area above the stack up to the top bar: logo at the top, idle spider below it; both scale down
+///   uniformly (never up) on short screens instead of colliding with the stack.
+public class TCMenuLayout : MonoBehaviour
+{
+    const float GapPlayBest = 36f, GapBestLb = 34f, StackMargin = 28f, TopBar = 235f, PreviewVisible = 0.58f, MinScale = 0.55f;
+    RectTransform root, logo, preview, best, lb, play;
+    float lastH = -1;
+
+    void OnEnable() { lastH = -1; Apply(); }
+    void LateUpdate() => Apply();
+
+    static RectTransform Kid(Transform p, string n) => p.Find(n) as RectTransform;
+    static void BottomAnchor(RectTransform r, float y) { r.anchorMin = r.anchorMax = new Vector2(0.5f, 0); r.pivot = new Vector2(0.5f, 0.5f); r.anchoredPosition = new Vector2(0, y); }
+
+    void Apply()
+    {
+        if (!root) { root = (RectTransform)transform; }
+        if (!play) { play = Kid(root, "Play"); logo = Kid(root, "Logo"); preview = Kid(root, "Preview"); best = Kid(root, "Best"); lb = Kid(root, "LeaderboardBtn"); }
+        if (!play) return;
+        float H = root.rect.height; if (H < 100 || Mathf.Approximately(H, lastH)) return; lastH = H;
+
+        float y = play.anchoredPosition.y + play.sizeDelta.y * 0.5f; // top edge of PLAY
+        if (best) { y += GapPlayBest + best.sizeDelta.y * 0.5f; BottomAnchor(best, y); y += best.sizeDelta.y * 0.5f; }
+        if (lb && lb.gameObject.activeSelf) { y += GapBestLb + lb.sizeDelta.y * 0.5f; BottomAnchor(lb, y); y += lb.sizeDelta.y * 0.5f; }
+        float freeBottom = y + StackMargin, freeTop = H - TopBar;
+        float free = Mathf.Max(0, freeTop - freeBottom);
+
+        float logoH = logo ? logo.sizeDelta.y : 0, logoW = logo ? logo.sizeDelta.x : 0;
+        float prevSide = preview ? preview.sizeDelta.y : 0, prevEff = prevSide * PreviewVisible;
+        float total = logoH + prevEff;
+        float s = total > 0 ? Mathf.Clamp(free / total, MinScale, 1f) : 1f;
+        float extra = Mathf.Max(0, free - total * s) / 3f; // spare room: equal gaps above, between and below
+        float cy = freeTop - extra;
+        if (logo)
+        {
+            logo.anchorMin = logo.anchorMax = new Vector2(0.5f, 0); logo.pivot = new Vector2(0.5f, 0.5f);
+            logo.localScale = new Vector3(s, s, 1); logo.anchoredPosition = new Vector2(0, cy - logoH * s * 0.5f);
+            cy -= logoH * s + extra;
+        }
+        if (preview)
+        {
+            preview.anchorMin = preview.anchorMax = new Vector2(0.5f, 0); preview.pivot = new Vector2(0.5f, 0.5f);
+            preview.localScale = new Vector3(s, s, 1); preview.anchoredPosition = new Vector2(0, cy - prevEff * s * 0.5f);
+        }
+    }
+}

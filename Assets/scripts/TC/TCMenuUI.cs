@@ -99,6 +99,7 @@ public partial class TCMenuUI : MonoBehaviour
         BuildBackground();
         safe = TCUI.SafeRoot(canvas.transform);
         BuildMain(); BuildSkins(); BuildShop(); BuildSettings(); BuildDaily(); BuildLeaderboard(); BuildConsent(); BuildToast();
+        TCUI.Add<TCMenuLayout>(safe.gameObject); // polish4: overlap-free bottom stack + logo/spider fitted to the free area
         // polish3 palette theme: styles anything not already themed in the baked scene (never overrides editor edits)
         TCTheme.ThemeTree(canvas.transform);
         TCTheme.MenuBackground(canvas.transform.Find("BG"));

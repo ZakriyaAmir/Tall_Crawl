@@ -110,6 +110,21 @@ public class AdmobManager : MonoBehaviour
 
     void LogFirebaseEvent(string eventName) { TCServices.Log(eventName); }
 
+    /// Sends the AdMob load-failure code/message to Firebase Analytics (event "ad_load_failed") so a store build
+    /// that shows no ads can be diagnosed without logcat (code 3 = no fill / app not yet approved, 2 = network,
+    /// 1 = invalid request / ad unit id, 0 = internal error).
+    static void ReportLoadFail(string type, LoadAdError error)
+    {
+        try
+        {
+            int code = error != null ? error.GetCode() : -1;
+            string msg = error != null ? error.GetMessage() : "null";
+            if (msg != null && msg.Length > 90) msg = msg.Substring(0, 90);
+            TCServices.Log("ad_load_failed", ("type", type), ("code", code), ("msg", msg));
+        }
+        catch (Exception) { }
+    }
+
     public void RefreshUnitIds(bool forceReset = false)
     {
         if (_AdsManager == null) _AdsManager = GetComponent<AdsManager>();
@@ -199,6 +214,7 @@ public class AdmobManager : MonoBehaviour
             {
                 _interstitialFails++;
                 Debug.LogWarning("[AdmobManager] Interstitial failed to load: " + error);
+                ReportLoadFail("interstitial", error);
                 StartCoroutine(After(Backoff(_interstitialFails), LoadInterstitialAd));
                 return;
             }
@@ -265,6 +281,7 @@ public class AdmobManager : MonoBehaviour
             {
                 _rewardedFails++;
                 Debug.LogWarning("[AdmobManager] Rewarded failed to load: " + error);
+                ReportLoadFail("rewarded", error);
                 StartCoroutine(After(Backoff(_rewardedFails), LoadRewardedAd));
                 return;
             }
@@ -405,6 +422,7 @@ public class AdmobManager : MonoBehaviour
             float h = 0;
             try { h = view.GetHeightInPixels(); } catch (Exception) { }
             TCSafeArea.BannerHeightPx = h;
+            TCSafeArea.BannerFailed = false;
             Debug.Log("[AdmobManager] Banner loaded (" + h + " px).");
             if (_bannerRequestedVisible) view.Show(); else view.Hide();
         });
@@ -415,6 +433,8 @@ public class AdmobManager : MonoBehaviour
             _isBannerLoaded = false;
             _bannerFails++;
             Debug.LogWarning("[AdmobManager] Banner failed to load: " + error);
+            ReportLoadFail("banner", error);
+            TCSafeArea.BannerFailed = true; TCSafeArea.BannerHeightPx = 0;
             StartCoroutine(After(Backoff(_bannerFails), () =>
             {
                 if (_bannerRequestedVisible && !_isBannerLoaded && !_isBannerLoading) LoadBannerAd();
