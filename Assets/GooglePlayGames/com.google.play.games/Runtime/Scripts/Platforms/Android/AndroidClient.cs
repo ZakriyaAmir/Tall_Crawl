@@ -1034,20 +1034,45 @@ namespace GooglePlayGames.Android
 
             using (var leaderboard = leaderboardScoresJava.Call<AndroidJavaObject>("getLeaderboard"))
             using (var variants = leaderboard.Call<AndroidJavaObject>("getVariants"))
-            using (var variant = variants.Call<AndroidJavaObject>("get", 0))
             {
                 leaderboardScoreData.Title = leaderboard.Call<string>("getDisplayName");
-                if (variant.Call<bool>("hasPlayerInfo"))
+                int targetSpan = AndroidJavaConverter.ToLeaderboardVariantTimeSpan(timespan);
+                int targetCollection = AndroidJavaConverter.ToLeaderboardVariantCollection(collection);
+                int variantCount = variants != null ? variants.Call<int>("size") : 0;
+                AndroidJavaObject matchedVariant = null;
+                for (int i = 0; i < variantCount; ++i)
                 {
-                    System.DateTime date = AndroidJavaConverter.ToDateTime(0);
-                    ulong rank = (ulong)variant.Call<long>("getPlayerRank");
-                    ulong score = (ulong)variant.Call<long>("getRawPlayerScore");
-                    string metadata = variant.Call<string>("getPlayerScoreTag");
-                    leaderboardScoreData.PlayerScore = new PlayGamesScore(date, leaderboardId,
-                        rank, mUser.id, score, metadata);
+                    var candidate = variants.Call<AndroidJavaObject>("get", i);
+                    if (candidate == null) continue;
+                    if (matchedVariant == null
+                        && candidate.Call<int>("getTimeSpan") == targetSpan
+                        && candidate.Call<int>("getCollection") == targetCollection)
+                    {
+                        matchedVariant = candidate;
+                    }
+                    else
+                    {
+                        candidate.Dispose();
+                    }
                 }
 
-                leaderboardScoreData.ApproximateCount = (ulong)variant.Call<long>("getNumScores");
+                if (matchedVariant != null)
+                {
+                    using (matchedVariant)
+                    {
+                        if (matchedVariant.Call<bool>("hasPlayerInfo"))
+                        {
+                            System.DateTime date = AndroidJavaConverter.ToDateTime(0);
+                            ulong rank = (ulong)matchedVariant.Call<long>("getPlayerRank");
+                            ulong score = (ulong)matchedVariant.Call<long>("getRawPlayerScore");
+                            string metadata = matchedVariant.Call<string>("getPlayerScoreTag");
+                            leaderboardScoreData.PlayerScore = new PlayGamesScore(date, leaderboardId,
+                                rank, mUser.id, score, metadata);
+                        }
+
+                        leaderboardScoreData.ApproximateCount = (ulong)matchedVariant.Call<long>("getNumScores");
+                    }
+                }
             }
 
             return leaderboardScoreData;

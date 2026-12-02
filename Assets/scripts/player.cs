@@ -115,6 +115,13 @@ public class player : MonoBehaviour
 
     public float Metres => currentScore;
 
+    /// Resets the climbed distance baseline to the spider's current height (e.g. when tutorial finishes).
+    public void ResetDistanceToZero()
+    {
+        if (p1) startY = p1.position.y;
+        currentScore = 0f;
+    }
+
     void Update()
     {
         if (IsDeadState || IsGamePaused)

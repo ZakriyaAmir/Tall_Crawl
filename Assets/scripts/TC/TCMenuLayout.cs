@@ -30,7 +30,7 @@ public class TCMenuLayout : MonoBehaviour
         float freeBottom = y + StackMargin, freeTop = H - TopBar;
         float free = Mathf.Max(0, freeTop - freeBottom);
 
-        float logoH = logo ? logo.sizeDelta.y : 0, logoW = logo ? logo.sizeDelta.x : 0;
+        float logoH = logo ? logo.sizeDelta.y * logo.localScale.y : 0;
         float prevSide = preview ? preview.sizeDelta.y : 0, prevEff = prevSide * PreviewVisible;
         float total = logoH + prevEff;
         float s = total > 0 ? Mathf.Clamp(free / total, MinScale, 1f) : 1f;
@@ -38,8 +38,7 @@ public class TCMenuLayout : MonoBehaviour
         float cy = freeTop - extra;
         if (logo)
         {
-            logo.anchorMin = logo.anchorMax = new Vector2(0.5f, 0); logo.pivot = new Vector2(0.5f, 0.5f);
-            logo.localScale = new Vector3(s, s, 1); logo.anchoredPosition = new Vector2(0, cy - logoH * s * 0.5f);
+            // Keep the game logo's authored RectTransform untouched at runtime.
             cy -= logoH * s + extra;
         }
         if (preview)

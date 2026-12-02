@@ -19,6 +19,9 @@ public static class TCLeaderboard
 {
     public const int TopCount = 20;
     const string LastSubmittedKey = "tc_lb_submitted";
+    const string PendingBestKey = "tc_lb_pending_best";
+    const string PendingDayKey = "tc_lb_pending_day";
+    const string CountryCacheKey = "tc_lb_country";
     const string PublicShareHint =
         "Your best is saved on this device. Play Games may not list a public rank unless game activity is shared publicly. You can turn that on in the Play Games app, in your profile settings.";
 
@@ -57,14 +60,11 @@ public static class TCLeaderboard
     static AndroidJavaProxy _submitListener;
 #endif
 
-    public static bool HasUnconfirmedBest
-    {
-        get
-        {
-            long best = TCSave.Best;
-            return best > 0 && best > GetLastConfirmed();
-        }
-    }
+    /// True only when the player achieved a new personal best in an actual run today (same Play Games UTC day)
+    /// that has not yet been submitted/confirmed. Prevents re-stamping old all-time bests into Daily/Weekly.
+    public static bool HasPendingBestToday => GetPendingBestForToday() > 0;
+
+    static string CurrentPlayGamesDay() => DateTime.UtcNow.AddHours(-7).ToString("yyyy-MM-dd");
 
     static long GetLastConfirmed()
     {
@@ -75,23 +75,72 @@ public static class TCLeaderboard
 
     static void SetLastConfirmed(long metres)
     {
-        if (metres <= GetLastConfirmed()) return;
-        PlayerPrefs.SetString(LastSubmittedKey, metres.ToString());
+        if (metres > GetLastConfirmed())
+        {
+            PlayerPrefs.SetString(LastSubmittedKey, metres.ToString());
+        }
+        if (metres >= GetPendingBestRaw())
+        {
+            PlayerPrefs.DeleteKey(PendingBestKey);
+            PlayerPrefs.DeleteKey(PendingDayKey);
+        }
         PlayerPrefs.Save();
     }
 
-    /// Submits TCSave.Best (best distance in metres). Called after a run that set a new best.
-    public static void SubmitBest(Action<bool> onComplete = null)
+    static long GetPendingBestRaw()
     {
-        SubmitDistance(TCSave.Best, onComplete);
+        string s = PlayerPrefs.GetString(PendingBestKey, "");
+        return long.TryParse(s, out long v) ? v : 0;
     }
 
-    /// Submits TCSave.Best only if Play has not yet confirmed that exact best (or a higher one).
+    static long GetPendingBestForToday()
+    {
+        long pending = GetPendingBestRaw();
+        if (pending <= 0) return 0;
+        string day = PlayerPrefs.GetString(PendingDayKey, "");
+        if (day != CurrentPlayGamesDay())
+        {
+            // Stale from a prior Play Games day: clear so an old day's score is never stamped into Today/Weekly.
+            PlayerPrefs.DeleteKey(PendingBestKey);
+            PlayerPrefs.DeleteKey(PendingDayKey);
+            PlayerPrefs.Save();
+            return 0;
+        }
+        if (pending <= GetLastConfirmed())
+        {
+            PlayerPrefs.DeleteKey(PendingBestKey);
+            PlayerPrefs.DeleteKey(PendingDayKey);
+            PlayerPrefs.Save();
+            return 0;
+        }
+        return pending;
+    }
+
+    static void SetPendingBestToday(long metres)
+    {
+        if (metres <= 0 || metres <= GetLastConfirmed()) return;
+        string today = CurrentPlayGamesDay();
+        if (PlayerPrefs.GetString(PendingDayKey, "") == today && metres <= GetPendingBestRaw()) return;
+        PlayerPrefs.SetString(PendingBestKey, metres.ToString());
+        PlayerPrefs.SetString(PendingDayKey, today);
+        PlayerPrefs.Save();
+    }
+
+    /// Submits a score achieved in an actual finished run. If it is a new personal best and Play cannot
+    /// confirm it immediately (e.g. offline/signed out), remembers it for retry later on the same Play Games day.
+    public static void SubmitRunDistance(long metres, bool isNewBest, Action<bool> onComplete = null)
+    {
+        if (metres <= 0) { onComplete?.Invoke(false); return; }
+        if (isNewBest) SetPendingBestToday(metres);
+        SubmitDistance(metres, onComplete);
+    }
+
+    /// Submits an unconfirmed new personal best ONLY if it was achieved today (same Play Games day).
     public static void SubmitBestIfNeeded(Action<bool> onComplete = null)
     {
-        long best = TCSave.Best;
-        if (best <= 0 || best <= GetLastConfirmed()) { onComplete?.Invoke(false); return; }
-        SubmitDistance(best, onComplete);
+        long pending = GetPendingBestForToday();
+        if (pending <= 0) { onComplete?.Invoke(false); return; }
+        SubmitDistance(pending, onComplete);
     }
 
     public static void SubmitDistance(long metres, Action<bool> onComplete = null)
@@ -106,18 +155,29 @@ public static class TCLeaderboard
             return;
         }
         _submitBusy = true;
+        string scoreTag = BuildCountryScoreTag();
         try
         {
-            if (TrySubmitScoreImmediate(metres, onComplete)) return;
+            if (TrySubmitScoreImmediate(metres, scoreTag, onComplete)) return;
             PgsDiagnostics.Log("submitScoreImmediate unavailable; falling back to ReportScore (unconfirmed until Play returns a rank)");
-            PlayGamesPlatform.Instance.ReportScore(metres, LeaderboardId, ok =>
+            Action<bool> onFallback = ok =>
             {
-                // ReportScore always callbacks true after a fire-and-forget JNI call, so do not
-                // treat that as confirmation. Leave LastSubmitted unset so the best is retried.
+                // ReportScore is fire-and-forget; clear same-day pending retry after firing so launch/open won't loop
+                // and stamp future Daily/Weekly buckets, while leaving LastSubmitted unset until All-Time confirms it.
+                if (ok && metres >= GetPendingBestRaw())
+                {
+                    PlayerPrefs.DeleteKey(PendingBestKey);
+                    PlayerPrefs.DeleteKey(PendingDayKey);
+                    PlayerPrefs.Save();
+                }
                 PgsDiagnostics.Log("ReportScore fallback " + metres + "m invoked ok=" + ok + " (not marking confirmed)");
                 TCServices.Log("leaderboard_score_submitted", ("metres", metres), ("success", 0), ("how", "reportscore_unconfirmed"));
                 FinishSubmit(false, metres, onComplete);
-            });
+            };
+            if (!string.IsNullOrEmpty(scoreTag))
+                PlayGamesPlatform.Instance.ReportScore(metres, LeaderboardId, scoreTag, onFallback);
+            else
+                PlayGamesPlatform.Instance.ReportScore(metres, LeaderboardId, onFallback);
         }
         catch (Exception e)
         {
@@ -130,7 +190,7 @@ public static class TCLeaderboard
     }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-    static bool TrySubmitScoreImmediate(long metres, Action<bool> onComplete)
+    static bool TrySubmitScoreImmediate(long metres, string scoreTag, Action<bool> onComplete)
     {
         try
         {
@@ -141,7 +201,9 @@ public static class TCLeaderboard
                 if (activity == null) return false;
                 _submitClient = games.CallStatic<AndroidJavaObject>("getLeaderboardsClient", activity);
                 if (_submitClient == null) return false;
-                _submitTask = _submitClient.Call<AndroidJavaObject>("submitScoreImmediate", LeaderboardId, metres);
+                _submitTask = !string.IsNullOrEmpty(scoreTag)
+                    ? _submitClient.Call<AndroidJavaObject>("submitScoreImmediate", LeaderboardId, metres, scoreTag)
+                    : _submitClient.Call<AndroidJavaObject>("submitScoreImmediate", LeaderboardId, metres);
                 if (_submitTask == null)
                 {
                     DisposeSubmitJni();
@@ -257,11 +319,11 @@ public static class TCLeaderboard
         onComplete?.Invoke(confirmed);
         long next = _queuedSubmit;
         _queuedSubmit = 0;
-        long best = TCSave.Best;
-        if (best > next && best > GetLastConfirmed()) next = best;
+        long pending = GetPendingBestForToday();
+        if (pending > next) next = pending;
         // Do not immediately retry the same metres (ReportScore fallback would loop).
-        // A later EndRun, sign-in, or leaderboard open will try again.
-        if (next > 0 && next != metres && next > GetLastConfirmed() && TCPlayGames.IsSignedIn)
+        // Only queued runs or today's pending PB continue here; never re-submit an old TCSave.Best.
+        if (next > 0 && next != metres && TCPlayGames.IsSignedIn)
             SubmitDistance(next);
     }
 
@@ -276,11 +338,6 @@ public static class TCLeaderboard
 
     /// Top 20 + my rank for the given time span. For Weekly/Daily, "my score" is my best in that span (0 if none).
     public static void FetchTop20AndMyRank(Range range, Action<Result> callback)
-    {
-        FetchTop20AndMyRank(range, callback, alreadyRetriedSubmit: false);
-    }
-
-    static void FetchTop20AndMyRank(Range range, Action<Result> callback, bool alreadyRetriedSubmit)
     {
         long mine = range == Range.AllTime ? TCSave.Best : 0;
         if (!Configured)
@@ -297,21 +354,7 @@ public static class TCLeaderboard
         try
         {
             PlayGamesPlatform.Instance.LoadScores(LeaderboardId, LeaderboardStart.TopScores, TopCount,
-                LeaderboardCollection.Public, ToSpan(range), data =>
-                {
-                    if (ShouldRetrySubmitForMissingRank(range, data, alreadyRetriedSubmit, mine))
-                    {
-                        bool hasInfo = data != null && data.PlayerScore != null;
-                        int rank = hasInfo ? data.PlayerScore.rank : 0;
-                        PgsDiagnostics.Log("LoadScores " + RangeLabel(range)
-                                           + " hasPlayerInfo=" + hasInfo + " rank=" + rank
-                                           + " localBest=" + mine + "; retrying submit then refetch once");
-                        SubmitDistance(Math.Max(mine, TCSave.Best), _ =>
-                            FetchTop20AndMyRank(range, callback, alreadyRetriedSubmit: true));
-                        return;
-                    }
-                    OnScores(data, mine, range, callback);
-                });
+                LeaderboardCollection.Public, ToSpan(range), data => OnScores(data, mine, range, callback));
         }
         catch (Exception e) { callback?.Invoke(Fail(true, "Could not load leaderboard (" + e.Message + ").", mine)); }
 #else
@@ -320,16 +363,6 @@ public static class TCLeaderboard
     }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-    static bool ShouldRetrySubmitForMissingRank(Range range, LeaderboardScoreData data, bool alreadyRetried, long mine)
-    {
-        if (alreadyRetried || range != Range.AllTime) return false;
-        if (mine <= 0 && TCSave.Best <= 0) return false;
-        if (data == null || !data.Valid) return false;
-        if (!TCPlayGames.IsSignedIn) return false;
-        int rank = data.PlayerScore != null ? data.PlayerScore.rank : 0;
-        return data.PlayerScore == null || rank <= 0;
-    }
-
     static LeaderboardTimeSpan ToSpan(Range r) =>
         r == Range.Weekly ? LeaderboardTimeSpan.Weekly : r == Range.Daily ? LeaderboardTimeSpan.Daily : LeaderboardTimeSpan.AllTime;
 
@@ -341,8 +374,10 @@ public static class TCLeaderboard
             return;
         }
         bool hasPlayerInfo = data.PlayerScore != null;
-        int myRank = hasPlayerInfo ? data.PlayerScore.rank : 0;
-        long myScore = hasPlayerInfo ? (range == Range.AllTime ? Math.Max(data.PlayerScore.value, mine) : data.PlayerScore.value) : mine;
+        int myRank = hasPlayerInfo ? Math.Max(0, data.PlayerScore.rank) : 0;
+        long rawPlayerScore = hasPlayerInfo && data.PlayerScore.value > 0 ? data.PlayerScore.value : 0;
+        if (range == Range.AllTime && rawPlayerScore > 0) SetLastConfirmed(rawPlayerScore);
+        long myScore = range == Range.AllTime ? Math.Max(rawPlayerScore, mine) : rawPlayerScore;
         bool missingPublicRank = range == Range.AllTime && myScore > 0 && myRank <= 0;
         PgsDiagnostics.Log("LoadScores " + RangeLabel(range)
                            + " valid=true hasPlayerInfo=" + hasPlayerInfo
@@ -398,6 +433,7 @@ public static class TCLeaderboard
                 avatars.TryGetValue(s.userID, out var av);
                 avatarUrls.TryGetValue(s.userID, out var avUrl);
                 if (isMe && string.IsNullOrEmpty(avUrl)) avUrl = TCPlayGames.AvatarUrl;
+                string tagCountry = ExtractCountryCode(s.metaData);
                 list.Add(new Entry
                 {
                     rank = s.rank,
@@ -407,7 +443,7 @@ public static class TCLeaderboard
                     isLocalPlayer = isMe,
                     avatar = av,
                     avatarUrl = avUrl,
-                    countryCode = isMe ? localCountry : ""
+                    countryCode = !string.IsNullOrEmpty(tagCountry) ? tagCountry : (isMe ? localCountry : "")
                 });
             }
             Deliver(list);
@@ -421,17 +457,64 @@ public static class TCLeaderboard
         localPlayerRank = 0, localPlayerMetres = mine, missingPublicRank = false, entries = new List<Entry>()
     };
 
+    public static bool IsValidCountryCode(string code)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length != 2) return false;
+        char a = char.ToUpperInvariant(code[0]), b = char.ToUpperInvariant(code[1]);
+        if (a < 'A' || a > 'Z' || b < 'A' || b > 'Z') return false;
+        return !((a == 'I' && b == 'V') || (a == 'Z' && b == 'Z'));
+    }
+
+    public static void SetCachedCountryCode(string code)
+    {
+        if (!IsValidCountryCode(code)) return;
+        string upper = code.ToUpperInvariant();
+        if (PlayerPrefs.GetString(CountryCacheKey, "") == upper) return;
+        PlayerPrefs.SetString(CountryCacheKey, upper);
+        PlayerPrefs.Save();
+    }
+
+    static string BuildCountryScoreTag()
+    {
+        string cc = GetLocalCountryCode();
+        return IsValidCountryCode(cc) ? "cc_" + cc.ToUpperInvariant() : null;
+    }
+
+    static string ExtractCountryCode(string metaData)
+    {
+        if (string.IsNullOrWhiteSpace(metaData)) return "";
+        string s = metaData.Trim();
+        if (s.StartsWith("cc_", StringComparison.OrdinalIgnoreCase) && s.Length == 5)
+            s = s.Substring(3, 2);
+        return IsValidCountryCode(s) ? s.ToUpperInvariant() : "";
+    }
+
     public static string GetLocalCountryCode()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+            using (var tm = activity != null ? activity.Call<AndroidJavaObject>("getSystemService", "phone") : null)
+            {
+                if (tm != null)
+                {
+                    string net = tm.Call<string>("getNetworkCountryIso");
+                    if (IsValidCountryCode(net)) return net.ToUpperInvariant();
+                    string sim = tm.Call<string>("getSimCountryIso");
+                    if (IsValidCountryCode(sim)) return sim.ToUpperInvariant();
+                }
+            }
+        }
+        catch { }
         try
         {
             using (var localeClass = new AndroidJavaClass("java.util.Locale"))
             using (var def = localeClass.CallStatic<AndroidJavaObject>("getDefault"))
             {
                 string c = def != null ? def.Call<string>("getCountry") : null;
-                if (!string.IsNullOrEmpty(c) && c.Length == 2 && c != "IV" && c != "ZZ")
-                    return c.ToUpperInvariant();
+                if (IsValidCountryCode(c)) return c.ToUpperInvariant();
             }
         }
         catch { }
@@ -439,11 +522,11 @@ public static class TCLeaderboard
         try
         {
             string r = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName;
-            if (!string.IsNullOrEmpty(r) && r.Length == 2 && r != "IV" && r != "ZZ")
-                return r.ToUpperInvariant();
+            if (IsValidCountryCode(r)) return r.ToUpperInvariant();
         }
         catch { }
-        return "";
+        string cached = PlayerPrefs.GetString(CountryCacheKey, "");
+        return IsValidCountryCode(cached) ? cached.ToUpperInvariant() : "";
     }
 
     public static string FormatMetres(long m) => m.ToString("N0") + " m";

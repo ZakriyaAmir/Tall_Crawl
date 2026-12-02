@@ -29,12 +29,14 @@ public partial class TCMenuUI
     Button gpgsSettingsBtn;
     GameObject gpgsProfileRow;
     RawImage gpgsAvatarImg;
+    Coroutine gpgsWobbleCo;
     string loadedAvatarUrl;
     readonly List<GameObject> lbRows = new List<GameObject>();
     // All-Time / Weekly / Daily tabs (Play Games has no monthly span).
     TCLeaderboard.Range lbRange = TCLeaderboard.Range.AllTime;
     readonly List<(CanvasGroup cg, TCLeaderboard.Range range)> lbTabs = new List<(CanvasGroup, TCLeaderboard.Range)>();
     int lbRequest;
+    string resolvedLocalCountry;
     readonly Dictionary<string, Texture2D> flagCache = new Dictionary<string, Texture2D>();
 
     static readonly Color RowGold = new Color32(255, 232, 145, 255), RowSilver = new Color32(236, 240, 246, 255),
@@ -76,6 +78,7 @@ public partial class TCMenuUI
             {
                 gpgsSettingsBtn.onClick.RemoveAllListeners();
                 gpgsSettingsBtn.onClick.AddListener(OnGpgsSettingsTapped);
+                if (Application.isPlaying) TCTheme.Shine(gpgsSettingsBtn);
             }
             gpgsSettingsText = gpTf.Find("Text")?.GetComponent<TextMeshProUGUI>();
         }
@@ -158,7 +161,21 @@ public partial class TCMenuUI
     void RefreshGpgsUI()
     {
         bool signedIn = TCPlayGames.IsSignedIn;
-        if (gpgsSettingsBtn) gpgsSettingsBtn.gameObject.SetActive(!signedIn);
+        if (gpgsSettingsBtn)
+        {
+            gpgsSettingsBtn.gameObject.SetActive(!signedIn);
+            TCTheme.SetShine(gpgsSettingsBtn, !signedIn);
+            if (!signedIn && Application.isPlaying && gameObject.activeInHierarchy)
+            {
+                if (gpgsWobbleCo == null) gpgsWobbleCo = StartCoroutine(WobbleGpgsButton());
+            }
+            else
+            {
+                if (gpgsWobbleCo != null) { StopCoroutine(gpgsWobbleCo); gpgsWobbleCo = null; }
+                gpgsSettingsBtn.transform.localRotation = Quaternion.identity;
+                gpgsSettingsBtn.transform.localScale = Vector3.one;
+            }
+        }
         if (gpgsProfileRow) gpgsProfileRow.SetActive(signedIn);
         if (signedIn)
         {
@@ -176,6 +193,28 @@ public partial class TCMenuUI
         if (lbSignInBtn) lbSignInBtn.gameObject.SetActive(!signedIn);
         if (lbMyName) lbMyName.text = signedIn ? TCPlayGames.DisplayName : "You";
         if (lbAvatarLetter) lbAvatarLetter.text = (lbMyName && lbMyName.text.Length > 0 ? lbMyName.text.Substring(0, 1) : "?").ToUpperInvariant();
+    }
+
+    IEnumerator WobbleGpgsButton()
+    {
+        while (!TCPlayGames.IsSignedIn && gpgsSettingsBtn)
+        {
+            if (gpgsSettingsBtn.gameObject.activeInHierarchy)
+            {
+                float t = Time.unscaledTime;
+                float rot = Mathf.Sin(t * 4.2f) * 2.4f;
+                float pulse = 1f + Mathf.Sin(t * 3.0f) * 0.025f;
+                gpgsSettingsBtn.transform.localRotation = Quaternion.Euler(0, 0, rot);
+                gpgsSettingsBtn.transform.localScale = new Vector3(pulse, pulse, 1f);
+            }
+            yield return null;
+        }
+        if (gpgsSettingsBtn)
+        {
+            gpgsSettingsBtn.transform.localRotation = Quaternion.identity;
+            gpgsSettingsBtn.transform.localScale = Vector3.one;
+        }
+        gpgsWobbleCo = null;
     }
 
     IEnumerator LoadGpgsAvatar(string url)
@@ -405,7 +444,7 @@ public partial class TCMenuUI
             foreach (var e in res.entries) SpawnLbRow(e);
         }
 
-        if (TCLeaderboard.HasUnconfirmedBest)
+        if (TCLeaderboard.HasPendingBestToday)
         {
             TCLeaderboard.SubmitBestIfNeeded(_ =>
             {
@@ -482,14 +521,14 @@ public partial class TCMenuUI
         {
             flagImg.enabled = false;
             if (flagFallback) flagFallback.enabled = true;
-            if (IsValidCountryCode(e.countryCode))
+            string code = TCLeaderboard.IsValidCountryCode(e.countryCode) ? e.countryCode
+                : (e.isLocalPlayer ? (!string.IsNullOrEmpty(resolvedLocalCountry) ? resolvedLocalCountry : TCLeaderboard.GetLocalCountryCode()) : "");
+            if (TCLeaderboard.IsValidCountryCode(code))
             {
-                string cc = e.countryCode.ToLowerInvariant();
+                string cc = code.ToLowerInvariant();
                 if (flagCache.TryGetValue(cc, out var cachedFlag) && cachedFlag != null)
                 {
-                    flagImg.texture = cachedFlag;
-                    flagImg.enabled = true;
-                    if (flagFallback) flagFallback.enabled = false;
+                    ApplyFlagTexture(cachedFlag, flagImg, flagFallback);
                 }
                 else if (gameObject.activeInHierarchy)
                 {
@@ -525,55 +564,108 @@ public partial class TCMenuUI
         }
     }
 
+    [Serializable]
+    class CountryIsResponse { public string country; }
+
     IEnumerator ResolveLocalCountryAndLoadFlag(RawImage target, TextMeshProUGUI fallback)
     {
-        using (var req = UnityWebRequest.Get("https://ipapi.co/country/"))
+        string cc = "";
+
+        using (var req = UnityWebRequest.Get("https://get.geojs.io/v1/ip/country"))
         {
-            req.timeout = 5;
+            req.timeout = 6;
             yield return req.SendWebRequest();
             if (req.result == UnityWebRequest.Result.Success)
             {
-                string cc = (req.downloadHandler.text ?? "").Trim();
-                if (IsValidCountryCode(cc))
+                string cand = (req.downloadHandler.text ?? "").Trim();
+                if (TCLeaderboard.IsValidCountryCode(cand)) cc = cand;
+            }
+            else
+            {
+                Debug.LogWarning("[Leaderboard] geojs country lookup failed: " + req.error);
+            }
+        }
+
+        if (string.IsNullOrEmpty(cc))
+        {
+            using (var req = UnityWebRequest.Get("https://api.country.is/"))
+            {
+                req.timeout = 6;
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success)
                 {
-                    yield return LoadFlagImage(cc.ToLowerInvariant(), target, fallback);
+                    try
+                    {
+                        var parsed = JsonUtility.FromJson<CountryIsResponse>(req.downloadHandler.text ?? "");
+                        if (parsed != null && TCLeaderboard.IsValidCountryCode(parsed.country))
+                            cc = parsed.country.Trim();
+                    }
+                    catch { }
+                }
+                else
+                {
+                    Debug.LogWarning("[Leaderboard] country.is lookup failed: " + req.error);
                 }
             }
+        }
+
+        if (TCLeaderboard.IsValidCountryCode(cc))
+        {
+            resolvedLocalCountry = cc.ToUpperInvariant();
+            TCLeaderboard.SetCachedCountryCode(resolvedLocalCountry);
+            yield return LoadFlagImage(resolvedLocalCountry.ToLowerInvariant(), target, fallback);
         }
     }
 
     IEnumerator LoadFlagImage(string codeLower, RawImage target, TextMeshProUGUI fallback)
     {
-        string url = "https://flagcdn.com/w80/" + codeLower + ".png";
-        using (var req = UnityWebRequestTexture.GetTexture(url))
+        if (flagCache.TryGetValue(codeLower, out var cached) && cached != null)
         {
-            yield return req.SendWebRequest();
-            if (req.result == UnityWebRequest.Result.Success)
+            ApplyFlagTexture(cached, target, fallback);
+            yield break;
+        }
+
+        string[] urls =
+        {
+            "https://flagcdn.com/w80/" + codeLower + ".png",
+            "https://flagsapi.com/" + codeLower.ToUpperInvariant() + "/flat/64.png"
+        };
+
+        for (int i = 0; i < urls.Length; i++)
+        {
+            string url = urls[i];
+            using (var req = UnityWebRequestTexture.GetTexture(url, true))
             {
-                var tex = DownloadHandlerTexture.GetContent(req);
-                if (tex != null)
+                req.timeout = 8;
+                yield return req.SendWebRequest();
+                if (req.result == UnityWebRequest.Result.Success)
                 {
-                    flagCache[codeLower] = tex;
-                    if (target)
+                    var tex = DownloadHandlerTexture.GetContent(req);
+                    if (tex != null && !(tex.width == 8 && tex.height == 8))
                     {
-                        target.texture = tex;
-                        target.enabled = true;
+                        flagCache[codeLower] = tex;
+                        ApplyFlagTexture(tex, target, fallback);
+                        yield break;
                     }
-                    if (fallback) fallback.enabled = false;
+                    Debug.LogWarning("[Leaderboard] Flag decoded invalid placeholder (" + url + ")");
                 }
-            }
-            else
-            {
-                Debug.LogWarning("[Leaderboard] Flag load failed (" + url + "): " + req.error);
+                else
+                {
+                    Debug.LogWarning("[Leaderboard] Flag load failed (" + url + "): " + req.error);
+                }
             }
         }
     }
 
-    static bool IsValidCountryCode(string code)
+    static void ApplyFlagTexture(Texture2D tex, RawImage target, TextMeshProUGUI fallback)
     {
-        if (string.IsNullOrEmpty(code) || code.Length != 2) return false;
-        char a = char.ToUpperInvariant(code[0]), b = char.ToUpperInvariant(code[1]);
-        return a >= 'A' && a <= 'Z' && b >= 'A' && b <= 'Z';
+        if (target)
+        {
+            target.color = Color.white;
+            target.texture = tex;
+            target.enabled = true;
+        }
+        if (fallback) fallback.enabled = false;
     }
 
     static TextMeshProUGUI RowLabel(string n, Transform parent, string text, float size, Color c, TextAlignmentOptions align)

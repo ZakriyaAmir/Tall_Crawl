@@ -46,6 +46,11 @@ public class TCGameUI : MonoBehaviour
     HandAnimMode handMode = HandAnimMode.Horizontal;
     float currentTargetTimeScale = 1f;
     bool isTutorialRun;
+    bool tutorialBannerTransitioning;
+    float scoreTextBaseSize = 72f;
+    bool scoreTextBaseWrap = true;
+    bool scoreTextBaseAutoSize;
+    Vector4 scoreTextBaseMargin;
     public bool IsTutorialRun => isTutorialRun;
 
     void Awake()
@@ -145,6 +150,14 @@ public class TCGameUI : MonoBehaviour
         var top = TCUI.Rect("Top", safe); if (TCUI.Fresh(top)) { top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1); top.sizeDelta = new Vector2(0, 200); top.anchoredPosition = Vector2.zero; }
         var pill = TCUI.Img("ScorePill", top, new Color(1, 1, 1, 0.85f)); TCUI.Place(pill.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(360, 120));
         scoreText = TCUI.Label("Score", pill.transform, "0M", 72, TCUI.Cocoa); TCUI.Stretch(scoreText.rectTransform);
+        if (scoreText)
+        {
+            scoreTextBaseSize = scoreText.fontSize;
+            scoreTextBaseWrap = scoreText.enableWordWrapping;
+            scoreTextBaseAutoSize = scoreText.enableAutoSizing;
+            scoreTextBaseMargin = scoreText.margin;
+            if (isTutorialRun && Application.isPlaying) ApplyScoreBannerTutorialStyle();
+        }
         var cp = TCUI.Img("Coins", top, new Color(1, 1, 1, 0.85f)); TCUI.Place(cp.rectTransform, new Vector2(1, 0.5f), new Vector2(-188, 10), new Vector2(240, 96));
         var ci = TCUI.Img("Icon", cp.transform, Color.white, TCUI.Icon("coin")); TCUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(46, 0), new Vector2(68, 68));
         coinIconTarget = ci.rectTransform;
@@ -391,8 +404,26 @@ public class TCGameUI : MonoBehaviour
             if (pausePanel.gameObject.activeSelf) HidePause(); else ShowPause();
         }
         RefreshWebHud();
-        int m = (int)pl.currentScore;
-        if (m != shownMetres) { if (shownMetres > 0 && m / 100 > shownMetres / 100 && scoreText) StartCoroutine(TCUI.Punch(scoreText.transform.parent, 0.18f, 0.3f)); shownMetres = m; scoreText.text = m + "M"; } // polish2: milestone pop every 100 m
+        if (isTutorialRun)
+        {
+            if (scoreText != null && !tutorialBannerTransitioning)
+            {
+                if (scoreText.text != "TUTORIAL") ApplyScoreBannerTutorialStyle();
+                float breath = 1f + 0.08f * Mathf.Sin(Time.unscaledTime * 3.5f);
+                scoreText.transform.localScale = Vector3.one * breath;
+            }
+        }
+        else if (!tutorialBannerTransitioning)
+        {
+            int m = Mathf.Max(0, (int)pl.currentScore);
+            if (m != shownMetres)
+            {
+                if (shownMetres > 0 && m / 100 > shownMetres / 100 && scoreText)
+                    StartCoroutine(TCUI.Punch(scoreText.transform.parent, 0.18f, 0.3f));
+                shownMetres = m;
+                if (scoreText) scoreText.text = m + "M";
+            } // polish2: milestone pop every 100 m
+        }
         if (gm.coinsCollected != shownCoins)
         {
             if (shownCoins >= 0 && coinPunchCo == null && coinText != null)
@@ -1841,6 +1872,9 @@ public class TCGameUI : MonoBehaviour
         isTutorialRun = false;
         TCSave.TutorialDone = true;
         TCServices.Log("tutorial_complete");
+        if (pl != null) pl.ResetDistanceToZero();
+        shownMetres = 0;
+        StartCoroutine(TransitionScoreBannerFromTutorial());
         if (gm != null)
         {
             gm.EndTutorialTimeFreeze();
@@ -1869,6 +1903,67 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(true);
             pl.SetJumpAllowed(true);
         }
+    }
+
+    void ApplyScoreBannerTutorialStyle()
+    {
+        if (!scoreText) return;
+        scoreText.text = "TUTORIAL";
+        scoreText.enableWordWrapping = false;
+        scoreText.enableAutoSizing = true;
+        scoreText.fontSizeMin = 20f;
+        scoreText.fontSizeMax = Mathf.Min(scoreTextBaseSize, 46f);
+        scoreText.margin = new Vector4(18f, 0f, 18f, 0f);
+    }
+
+    void ApplyScoreBannerDistanceStyle()
+    {
+        if (!scoreText) return;
+        scoreText.enableAutoSizing = scoreTextBaseAutoSize;
+        scoreText.fontSize = scoreTextBaseSize;
+        scoreText.enableWordWrapping = scoreTextBaseWrap;
+        scoreText.margin = scoreTextBaseMargin;
+    }
+
+    IEnumerator TransitionScoreBannerFromTutorial()
+    {
+        tutorialBannerTransitioning = true;
+        if (scoreText != null)
+        {
+            Vector3 fromScale = scoreText.transform.localScale;
+            const float outDur = 0.22f;
+            for (float t = 0f; t < outDur; t += Time.unscaledDeltaTime)
+            {
+                if (!scoreText) break;
+                float u = Mathf.Clamp01(t / outDur);
+                scoreText.transform.localScale = fromScale * (1f - u * u);
+                yield return null;
+            }
+            if (scoreText)
+            {
+                scoreText.transform.localScale = Vector3.zero;
+                ApplyScoreBannerDistanceStyle();
+                int m = pl != null ? Mathf.Max(0, (int)pl.currentScore) : 0;
+                shownMetres = m;
+                scoreText.text = m + "M";
+            }
+
+            const float inDur = 0.28f;
+            for (float t = 0f; t < inDur; t += Time.unscaledDeltaTime)
+            {
+                if (!scoreText) break;
+                float u = Mathf.Clamp01(t / inDur);
+                float c = 1.70158f;
+                float p = u - 1f;
+                float ease = 1f + (c + 1f) * p * p * p + c * p * p;
+                scoreText.transform.localScale = Vector3.one * ease;
+                int m = pl != null ? Mathf.Max(0, (int)pl.currentScore) : 0;
+                if (m != shownMetres) { shownMetres = m; scoreText.text = m + "M"; }
+                yield return null;
+            }
+            if (scoreText) scoreText.transform.localScale = Vector3.one;
+        }
+        tutorialBannerTransitioning = false;
     }
 
     // ---------------- Pause ----------------
@@ -2007,7 +2102,20 @@ public class TCGameUI : MonoBehaviour
         Time.timeScale = 1f;
         if (pl) { pl.ResetInputState(); pl.SetSteerAllowed(true); pl.SetJumpAllowed(true); pl.SetSlowmoAllowed(true); }
         // A death during the first-run tutorial left its overlay up over the results
-        if (tutorialCo != null) { StopCoroutine(tutorialCo); tutorialCo = null; isTutorialRun = false; TCSave.TutorialDone = true; if (gm != null) gm.EndTutorialTimeFreeze(); }
+        if (tutorialCo != null)
+        {
+            StopCoroutine(tutorialCo);
+            tutorialCo = null;
+            isTutorialRun = false;
+            tutorialBannerTransitioning = false;
+            if (scoreText)
+            {
+                ApplyScoreBannerDistanceStyle();
+                scoreText.transform.localScale = Vector3.one;
+            }
+            TCSave.TutorialDone = true;
+            if (gm != null) gm.EndTutorialTimeFreeze();
+        }
         if (startOverlay.alpha > 0) TCUI.Hide(this, startOverlay);
         if (canRevive)
         {
