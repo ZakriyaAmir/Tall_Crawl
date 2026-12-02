@@ -108,14 +108,14 @@ namespace GooglePlayGames.Android
                 AndroidTaskUtils.AddOnSuccessListener<AndroidJavaObject>(task, authenticationResult =>
                 {
                     bool isAuthenticated = authenticationResult.Call<bool>("isAuthenticated");
-                    UnityEngine.Debug.Log("[PGS] " + methodName + "() task succeeded; AuthenticationResult.isAuthenticated=" + isAuthenticated);
+                    UnityEngine.Debug.Log("TC_PGS " + methodName + "() task succeeded; AuthenticationResult.isAuthenticated=" + isAuthenticated);
                     SignInOnResult(isAuthenticated, callback);
                 });
 
                 AndroidTaskUtils.AddOnFailureListener(task, exception =>
                 {
                     OurUtils.Logger.e("Authentication failed - " + exception.Call<string>("toString"));
-                    UnityEngine.Debug.LogWarning("[PGS] " + methodName + "() task FAILED: " + exception.Call<string>("toString"));
+                    UnityEngine.Debug.LogWarning("TC_PGS " + methodName + "() task FAILED: " + exception.Call<string>("toString"));
                     callback(SignInStatus.InternalError);
                 });
             }

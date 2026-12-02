@@ -2,12 +2,12 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Diagnostics for Google Play Games sign-in. Everything is logged under the tag "[PGS]".
-/// Filter on a device with:  adb logcat | grep -E "PGS|GamesUnitySDK|PlayGamesServices|Games"
+/// Diagnostics for Google Play Games sign-in. Everything is logged under the tag "TC_PGS" (message prefix, visible in Unity logcat output).
+/// Filter on a device with:  adb logcat | grep -E "TC_PGS|GamesUnitySDK|PlayGamesServices|Games"
 /// </summary>
 public static class PgsDiagnostics
 {
-    public const string Tag = "[PGS]";
+    public const string Tag = "TC_PGS";
     static bool _envLogged;
 
     public static void Log(string msg) { Debug.Log(Tag + " " + msg); }
@@ -67,8 +67,12 @@ public static class PgsDiagnostics
                         foreach (var sig in arr)
                         {
                             byte[] cert = sig.Call<byte[]>("toByteArray");
+                            // Colon-separated upper-case, the exact format Google Cloud / Play Console show.
                             using (var sha1 = System.Security.Cryptography.SHA1.Create())
-                                Log("installed APK signing SHA-1=" + BitConverter.ToString(sha1.ComputeHash(cert)));
+                                Log("installed APK signing cert SHA-1=" + BitConverter.ToString(sha1.ComputeHash(cert)).Replace('-', ':')
+                                    + "  (Play-installed builds show Google's app-signing key; this must be an Android OAuth client + Play Games credential)");
+                            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+                                Log("installed APK signing cert SHA-256=" + BitConverter.ToString(sha256.ComputeHash(cert)).Replace('-', ':'));
                         }
                     }
                 }

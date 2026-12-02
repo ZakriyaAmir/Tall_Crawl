@@ -8,15 +8,16 @@ using GooglePlayGames.BasicApi;
 /// <summary>
 /// Google Play Games Services v2 sign-in for Tall Crawl (ported from Wordwise Solitaire PlayerProfile).
 ///  - PlayGamesPlatform.Activate() runs first, once.
-///  - Silent Authenticate() on app start (RuntimeInitializeOnLoad), never shows UI.
+///  - Silent Authenticate() on every app start (RuntimeInitializeOnLoad) unless the player explicitly signed out.
 ///  - ManuallyAuthenticate() when the player taps a "Sign in with Google Play" button.
 /// On success: pushes the best distance to the leaderboard and syncs the Saved Games snapshot.
-/// Everything is logged under [PGS]:  adb logcat | grep -E "PGS|GamesUnitySDK|PlayGamesServices|Games"
+/// Everything is logged under TC_PGS:  adb logcat | grep -E "TC_PGS|GamesUnitySDK|PlayGamesServices|Games"
 /// </summary>
 public static class TCPlayGames
 {
     const string LinkedKey = "tc_gpgs_linked";
     const string NameKey = "tc_gpgs_name";
+    const string OptOutKey = "tc_gpgs_optout"; // set when the player taps Sign out; stops the start-up silent sign-in
 
     /// Fired on the main thread whenever sign-in state or the display name changes.
     public static event Action Changed;
@@ -75,8 +76,10 @@ public static class TCPlayGames
     static void Boot()
     {
         if (TCAutomation.IsAutomatedRun()) return;
-        // Do not auto-sign-in on a fresh install; only silent-sign-in if the player previously signed in manually.
-        if (WasLinked) TrySilentSignIn();
+        // Silent Authenticate on every start (also on a fresh Play install, so the status is always logged),
+        // unless the player explicitly signed out.
+        if (PlayerPrefs.GetInt(OptOutKey, 0) == 1) { PgsDiagnostics.Log("silent sign-in skipped: player signed out"); return; }
+        TrySilentSignIn();
     }
 
     static bool EnsureActivated()
@@ -126,7 +129,7 @@ public static class TCPlayGames
         }
         catch (Exception e) { PgsDiagnostics.Warn("silent Authenticate exception: " + e); }
 #else
-        Debug.Log("[PGS] Google Play Games sign-in only runs on Android devices.");
+        Debug.Log("TC_PGS Google Play Games sign-in only runs on Android devices.");
 #endif
     }
 
@@ -138,6 +141,7 @@ public static class TCPlayGames
         if (_busy) { onComplete?.Invoke(false, "Signing in..."); return; }
         if (!EnsureActivated()) { onComplete?.Invoke(false, "Google Play Games is unavailable"); return; }
         _busy = true;
+        PlayerPrefs.SetInt(OptOutKey, 0);
         PgsDiagnostics.Log("sign-in tapped; calling ManuallyAuthenticate; IsAuthenticated=" + PgsDiagnostics.IsAuthenticatedText());
         TCServices.Log("gpgs_sign_in_tap");
         try
@@ -182,6 +186,7 @@ public static class TCPlayGames
     public static void SignOut()
     {
         _signedOut = true;
+        PlayerPrefs.SetInt(OptOutKey, 1);
         PlayerPrefs.SetInt(LinkedKey, 0);
         PlayerPrefs.Save();
         Changed?.Invoke();
