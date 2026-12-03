@@ -17,7 +17,7 @@ public partial class TCMenuUI
         "Tap your profile icon (top right)",
         "Tap Settings, then General, then Play Games profile",
         "Tap Privacy & Settings",
-        "Select Public profile"
+        "Uncheck \"Make profile private\"*"
     };
     const string PublicProfileAltNote =
         "You can also go to your device Settings > Google account > All Services > Play Games > Privacy & Settings > Public profile.";
