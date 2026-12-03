@@ -427,7 +427,7 @@ public partial class TCMenuUI
             if (lbMyScore) lbMyScore.text = showMetres > 0 ? TCLeaderboard.FormatMetres(showMetres) : "--";
             if (lbMyRank)
                 lbMyRank.text = rankLabel + (!res.isAuthenticated ? "sign in required"
-                    : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : "unranked");
+                    : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : showMetres > 0 ? "Top 20+" : "unranked");
             ClearLbRows();
             if (!res.success || res.entries == null || res.entries.Count == 0)
             {

@@ -22,8 +22,6 @@ public static class TCLeaderboard
     const string PendingBestKey = "tc_lb_pending_best";
     const string PendingDayKey = "tc_lb_pending_day";
     const string CountryCacheKey = "tc_lb_country";
-    const string PublicShareHint =
-        "Your best is saved on this device. Play Games may not list a public rank unless game activity is shared publicly. You can turn that on in the Play Games app, in your profile settings.";
 
     public struct Entry
     {
@@ -378,6 +376,8 @@ public static class TCLeaderboard
         long rawPlayerScore = hasPlayerInfo && data.PlayerScore.value > 0 ? data.PlayerScore.value : 0;
         if (range == Range.AllTime && rawPlayerScore > 0) SetLastConfirmed(rawPlayerScore);
         long myScore = range == Range.AllTime ? Math.Max(rawPlayerScore, mine) : rawPlayerScore;
+        // A private Play Games profile is omitted from Collection.Public (no rank / not in the list) even though
+        // the submit succeeded. We never ask the player to go public; we add their own row locally instead.
         bool missingPublicRank = range == Range.AllTime && myScore > 0 && myRank <= 0;
         PgsDiagnostics.Log("LoadScores " + RangeLabel(range)
                            + " valid=true hasPlayerInfo=" + hasPlayerInfo
@@ -392,7 +392,7 @@ public static class TCLeaderboard
 
         void Deliver(List<Entry> list)
         {
-            string status = missingPublicRank ? PublicShareHint : (list.Count == 0 ? "No distances yet. Climb to claim #1!" : "");
+            string status = list.Count == 0 ? "No distances yet. Climb to claim #1!" : "";
             TCServices.Log("leaderboard_loaded", ("entries", list.Count), ("my_rank", myRank), ("missing_public_rank", missingPublicRank ? 1 : 0));
             callback?.Invoke(new Result
             {
@@ -401,14 +401,16 @@ public static class TCLeaderboard
                 statusMessage = status,
                 localPlayerRank = myRank,
                 localPlayerMetres = myScore,
-                missingPublicRank = missingPublicRank,
+                missingPublicRank = false,
                 entries = list
             });
         }
 
         if (ids.Count == 0)
         {
-            Deliver(new List<Entry>());
+            var solo = new List<Entry>();
+            InsertLocalPlayer(solo, ref myRank, myScore, me, GetLocalCountryCode());
+            Deliver(solo);
             return;
         }
         PlayGamesPlatform.Instance.LoadUsers(ids.ToArray(), profiles =>
@@ -446,8 +448,33 @@ public static class TCLeaderboard
                     countryCode = !string.IsNullOrEmpty(tagCountry) ? tagCountry : (isMe ? localCountry : "")
                 });
             }
+            InsertLocalPlayer(list, ref myRank, myScore, me, localCountry);
             Deliver(list);
         });
+    }
+
+    /// Play omits private-profile players from the public collection. If my score is known (confirmed submit or
+    /// Play's own player score) but I am not listed, insert my own row by score and compute my rank locally.
+    static void InsertLocalPlayer(List<Entry> list, ref int myRank, long myScore, string me, string localCountry)
+    {
+        if (myScore <= 0) return;
+        foreach (var e in list) if (e.isLocalPlayer) return;
+        int pos = 0;
+        while (pos < list.Count && list[pos].metres >= myScore) pos++; // ties: existing players first
+        if (myRank <= 0 && pos < TopCount) myRank = pos + 1;
+        if (pos >= TopCount) return; // below the loaded Top 20: no row, rank stays as Play reports it
+        list.Insert(pos, new Entry
+        {
+            rank = pos + 1,
+            playerName = string.IsNullOrEmpty(TCPlayGames.DisplayName) ? "You" : TCPlayGames.DisplayName,
+            userId = me,
+            metres = myScore,
+            isLocalPlayer = true,
+            avatarUrl = TCPlayGames.AvatarUrl,
+            countryCode = localCountry
+        });
+        for (int i = pos + 1; i < list.Count; i++) { var e = list[i]; e.rank = i + 1; list[i] = e; }
+        while (list.Count > TopCount) list.RemoveAt(list.Count - 1);
     }
 #endif
 
