@@ -331,6 +331,81 @@ public static class TCLeaderboard
 
     public static string RangeLabel(Range r) => r == Range.Weekly ? "Weekly" : r == Range.Daily ? "Today's" : "All-Time";
 
+    /// <summary>True when Play has previously confirmed an all-time submit (or returned a submitted score).</summary>
+    public static bool HasConfirmedScore() => GetLastConfirmed() > 0;
+
+    public enum PublicProfileVisibility
+    {
+        /// Confirmed score, public load succeeded, and Play gave no public rank (missing PlayerScore or rank &lt;= 0 / -1).
+        LikelyPrivate,
+        /// Public load succeeded and Play returned a public rank (&gt; 0).
+        Public,
+        /// Not signed in, no confirmed score, or the load failed. Do not prompt.
+        Inconclusive
+    }
+
+    /// <summary>
+    /// Practical private-profile check. There is no supported API for profileVisible.
+    /// Loads the Public all-time collection and treats a hidden profile as: a confirmed
+    /// score plus a successful load with no PlayerScore, or a rank of 0 / -1.
+    /// </summary>
+    public static void CheckPublicProfileVisibility(Action<PublicProfileVisibility> callback)
+    {
+        if (callback == null) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!Configured || !TCPlayGames.IsSignedIn)
+        {
+            callback(PublicProfileVisibility.Inconclusive);
+            return;
+        }
+        try
+        {
+            PlayGamesPlatform.Instance.LoadScores(
+                LeaderboardId,
+                LeaderboardStart.TopScores,
+                TopCount,
+                LeaderboardCollection.Public,
+                LeaderboardTimeSpan.AllTime,
+                data =>
+                {
+                    if (data == null || !data.Valid)
+                    {
+                        PgsDiagnostics.Log("public profile check: load failed ("
+                                           + (data != null ? data.Status.ToString() : "unknown") + ")");
+                        callback(PublicProfileVisibility.Inconclusive);
+                        return;
+                    }
+                    bool hasPlayerInfo = data.PlayerScore != null;
+                    int rank = hasPlayerInfo ? data.PlayerScore.rank : 0;
+                    long raw = hasPlayerInfo && data.PlayerScore.value > 0 ? data.PlayerScore.value : 0;
+                    if (raw > 0) SetLastConfirmed(raw);
+                    if (!HasConfirmedScore() && raw <= 0)
+                    {
+                        PgsDiagnostics.Log("public profile check: no confirmed score (hasPlayerInfo="
+                                           + hasPlayerInfo + " rank=" + rank + ")");
+                        callback(PublicProfileVisibility.Inconclusive);
+                        return;
+                    }
+                    // A current-player score can exist on the public board with rank -1 when hidden as private.
+                    bool likelyPrivate = !hasPlayerInfo || rank <= 0;
+                    PgsDiagnostics.Log("public profile check hasPlayerInfo=" + hasPlayerInfo
+                                       + " rank=" + rank + " playerScore=" + (hasPlayerInfo ? data.PlayerScore.value.ToString() : "null")
+                                       + " likelyPrivate=" + likelyPrivate);
+                    callback(likelyPrivate
+                        ? PublicProfileVisibility.LikelyPrivate
+                        : PublicProfileVisibility.Public);
+                });
+        }
+        catch (Exception e)
+        {
+            PgsDiagnostics.Warn("public profile check exception: " + e.Message);
+            callback(PublicProfileVisibility.Inconclusive);
+        }
+#else
+        callback(PublicProfileVisibility.Inconclusive);
+#endif
+    }
+
     /// All-time Top 20 (used by the Top 20 overtaken check).
     public static void FetchTop20AndMyRank(Action<Result> callback) => FetchTop20AndMyRank(Range.AllTime, callback);
 

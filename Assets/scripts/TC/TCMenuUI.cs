@@ -53,6 +53,7 @@ public partial class TCMenuUI : MonoBehaviour
         // Note: Do not change text colors at runtime so baked scene text styling is preserved
         HookPreviewTap(previewImg);
         HookPreviewTap(skinPreviewImg);
+        StartCoroutine(MaybeShowPublicProfilePrompt());
     }
 
     IEnumerator PlaySplashAndEntrance()
@@ -156,7 +157,7 @@ public partial class TCMenuUI : MonoBehaviour
         }
 
         if (!Input.GetKeyDown(KeyCode.Escape)) return;
-        foreach (var cg in new[] { leaderboardPanel, dailyPanel, skinsPanel, shopPanel, settingsPanel })
+        foreach (var cg in new[] { publicProfilePanel, overtakenPanel, leaderboardPanel, dailyPanel, skinsPanel, shopPanel, settingsPanel })
             if (cg && cg.gameObject.activeSelf && cg.alpha > 0.5f) { TCUI.Hide(this, cg); return; }
     }
     IEnumerator Delay(float t, System.Action a) { yield return new WaitForSecondsRealtime(t); a(); }
