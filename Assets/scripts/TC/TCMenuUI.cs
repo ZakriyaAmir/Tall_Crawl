@@ -7,7 +7,8 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 /// Main menu: currencies, best score, 3D spider preview, Play, Skins, Shop, Daily reward, Settings, consent,
-/// Google Play Games sign-in + distance leaderboard (TCMenuUI.Leaderboard.cs).
+/// Google Play Games sign-in + cloud save, Supabase distance leaderboard (TCMenuUI.Leaderboard.cs) and the
+/// leaderboard profile: custom name + country (TCMenuUI.Profile.cs).
 public partial class TCMenuUI : MonoBehaviour
 {
     public static TCMenuUI Instance;
@@ -53,7 +54,7 @@ public partial class TCMenuUI : MonoBehaviour
         // Note: Do not change text colors at runtime so baked scene text styling is preserved
         HookPreviewTap(previewImg);
         HookPreviewTap(skinPreviewImg);
-        StartCoroutine(MaybeShowPublicProfilePrompt());
+        StartCoroutine(MaybeShowProfilePrompt()); // first launch: custom name + country for the leaderboard
     }
 
     IEnumerator PlaySplashAndEntrance()
@@ -106,7 +107,7 @@ public partial class TCMenuUI : MonoBehaviour
         TCTheme.MenuBackground(canvas.transform.Find("BG"));
     }
     void Co(IEnumerator e) { if (Application.isPlaying) StartCoroutine(e); }
-    void OnDestroy() { TCSave.Changed -= Refresh; TCPlayGames.Changed -= RefreshGpgsUI; UnityIAP.OnIAPInitialized -= RefreshShopPrices; if (rt) rt.Release(); }
+    void OnDestroy() { TCSave.Changed -= Refresh; TCPlayGames.Changed -= RefreshGpgsUI; LeaderboardProfile.Changed -= RefreshSettingsProfile; UnityIAP.OnIAPInitialized -= RefreshShopPrices; if (rt) rt.Release(); }
     static void StopMenuMusic()
     {
         var m = GameObject.Find("bgm");
@@ -157,7 +158,7 @@ public partial class TCMenuUI : MonoBehaviour
         }
 
         if (!Input.GetKeyDown(KeyCode.Escape)) return;
-        foreach (var cg in new[] { publicProfilePanel, overtakenPanel, leaderboardPanel, dailyPanel, skinsPanel, shopPanel, settingsPanel })
+        foreach (var cg in new[] { countryPanel, profilePanel, overtakenPanel, leaderboardPanel, dailyPanel, skinsPanel, shopPanel, settingsPanel })
             if (cg && cg.gameObject.activeSelf && cg.alpha > 0.5f) { TCUI.Hide(this, cg); return; }
     }
     IEnumerator Delay(float t, System.Action a) { yield return new WaitForSecondsRealtime(t); a(); }
@@ -1294,6 +1295,7 @@ public partial class TCMenuUI : MonoBehaviour
 #endif
         TCUI.Place((RectTransform)TCUI.Btn("Privacy", card, "PRIVACY POLICY", TCUI.Sky, () => { FeedCheat(TCCheatCode.Kind.Other); Application.OpenURL(TCAssets.I.privacyUrl); }, 42).transform, new Vector2(0.5f, 0.5f), new Vector2(0, -115), new Vector2(620, 105));
         BuildGpgsSettingsButton(card); // Sign in with Google Play (between PRIVACY POLICY and DONE)
+        BuildSettingsProfileButton(card); // PROFILE: change leaderboard name + country
         var tutBtn = card.Find("Tutorial");
         if (tutBtn) tutBtn.gameObject.SetActive(false);
         TCUI.Place((RectTransform)TCUI.Btn("Close", card, "DONE", TCUI.Mint, () => { FeedCheat(TCCheatCode.Kind.Other); TCUI.Hide(this, settingsPanel); }, 50).transform, new Vector2(0.5f, 0), new Vector2(0, 95), new Vector2(420, 115));

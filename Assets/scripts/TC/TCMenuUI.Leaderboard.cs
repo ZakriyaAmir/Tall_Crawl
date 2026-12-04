@@ -7,7 +7,9 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 
 /// <summary>
-/// Google Play Games UI on the main menu (ported from Wordwise Solitaire StoreUI.Leaderboard):
+/// Leaderboard UI on the main menu, served by Supabase (TCLeaderboard / SupabaseLeaderboard). Play Games is only used
+/// for sign-in, cloud save and the player's profile picture; rows show the custom name + country flag.
+/// (Originally ported from Wordwise Solitaire StoreUI.Leaderboard):
 ///  - Leaderboard button beside the BEST pill, opening a Top 20 worldwide panel that ranks ONLY best distance (m).
 ///    Layout matches Wordwise: my-rank card (avatar, name, worldwide rank, my best, sign-in button), RANK / PLAYER /
 ///    DISTANCE header, scrolling Top 20 rows tinted gold / silver / bronze / me, Refresh + Back.
@@ -36,8 +38,7 @@ public partial class TCMenuUI
     TCLeaderboard.Range lbRange = TCLeaderboard.Range.AllTime;
     readonly List<(CanvasGroup cg, TCLeaderboard.Range range)> lbTabs = new List<(CanvasGroup, TCLeaderboard.Range)>();
     int lbRequest;
-    string resolvedLocalCountry;
-    readonly Dictionary<string, Texture2D> flagCache = new Dictionary<string, Texture2D>();
+    static readonly Dictionary<string, Texture2D> avatarCache = new Dictionary<string, Texture2D>();
 
     static readonly Color RowGold = new Color32(255, 232, 145, 255), RowSilver = new Color32(236, 240, 246, 255),
         RowBronze = new Color32(246, 214, 184, 255), RowMe = new Color32(255, 240, 185, 255), RowDefault = new Color32(255, 252, 244, 255);
@@ -143,7 +144,7 @@ public partial class TCMenuUI
 
     void OnGpgsSettingsTapped()
     {
-        if (TCPlayGames.IsSignedIn) { Toast("Signed in as " + TCPlayGames.DisplayName); return; }
+        if (TCPlayGames.IsSignedIn) { Toast("Signed in to Google Play"); return; }
         SignInWithGooglePlay(null);
     }
 
@@ -153,7 +154,7 @@ public partial class TCMenuUI
         TCPlayGames.SignInInteractive((ok, info) =>
         {
             RefreshGpgsUI();
-            Toast(ok ? "Signed in as " + info : info);
+            Toast(ok ? "Signed in to Google Play" : info);
             if (ok) after?.Invoke();
         });
     }
@@ -179,8 +180,9 @@ public partial class TCMenuUI
         if (gpgsProfileRow) gpgsProfileRow.SetActive(signedIn);
         if (signedIn)
         {
-            string dn = string.IsNullOrEmpty(TCPlayGames.DisplayName) ? "Player" : TCPlayGames.DisplayName;
-            if (gpgsProfileName) gpgsProfileName.text = dn;
+            // Never show the Play Games account name: the player's own name lives in PROFILE.
+            string dn = LeaderboardProfile.HasName ? LeaderboardProfile.DisplayName : "Google Play Games";
+            if (gpgsProfileName) { gpgsProfileName.richText = false; gpgsProfileName.text = dn; }
             if (gpgsAvatarLetter) gpgsAvatarLetter.text = dn.Substring(0, 1).ToUpperInvariant();
             string url = TCPlayGames.AvatarUrl;
             if (!string.IsNullOrEmpty(url) && url != loadedAvatarUrl && gameObject.activeInHierarchy)
@@ -189,10 +191,24 @@ public partial class TCMenuUI
                 StartCoroutine(LoadGpgsAvatar(url));
             }
         }
-        if (gpgsSettingsText) gpgsSettingsText.text = signedIn ? "GOOGLE PLAY: " + TCPlayGames.DisplayName.ToUpperInvariant() : "SIGN IN WITH GOOGLE PLAY";
-        if (lbSignInBtn) lbSignInBtn.gameObject.SetActive(!signedIn);
-        if (lbMyName) lbMyName.text = signedIn ? TCPlayGames.DisplayName : "You";
+        if (!signedIn)
+        {
+            loadedAvatarUrl = null;
+            if (gpgsAvatarImg) gpgsAvatarImg.enabled = false;
+            if (lbMyAvatarImg) lbMyAvatarImg.enabled = false;
+        }
+        if (gpgsSettingsText) gpgsSettingsText.text = signedIn ? "GOOGLE PLAY: SIGNED IN" : "SIGN IN WITH GOOGLE PLAY";
+        // The card button now opens the name/country popup (the leaderboard no longer needs Play Games).
+        bool hasName = LeaderboardProfile.HasName;
+        if (lbSignInBtn)
+        {
+            lbSignInBtn.gameObject.SetActive(!hasName);
+            var t = lbSignInBtn.transform.Find("Text")?.GetComponent<TextMeshProUGUI>();
+            if (t) t.text = "SET NAME & COUNTRY";
+        }
+        if (lbMyName) { lbMyName.richText = false; lbMyName.text = hasName ? LeaderboardProfile.DisplayName : "You"; }
         if (lbAvatarLetter) lbAvatarLetter.text = (lbMyName && lbMyName.text.Length > 0 ? lbMyName.text.Substring(0, 1) : "?").ToUpperInvariant();
+        SetFlag(lbMyFlag, LeaderboardProfile.CountryCode);
     }
 
     IEnumerator WobbleGpgsButton()
@@ -257,8 +273,9 @@ public partial class TCMenuUI
             if (lbSignInBtn)
             {
                 lbSignInBtn.onClick.RemoveAllListeners();
-                lbSignInBtn.onClick.AddListener(() => { TCAudio.Click(); SignInWithGooglePlay(RefreshLeaderboard); });
+                lbSignInBtn.onClick.AddListener(() => { TCAudio.Click(); OpenProfilePanel(false, RefreshLeaderboard); });
             }
+            EnsureMyFlag(existingAv as RectTransform);
 
             lbTabs.Clear();
             BindLbTab(existingPanel, lbTabAllTimeBtn, "TabAllTime", TCLeaderboard.Range.AllTime);
@@ -297,8 +314,9 @@ public partial class TCMenuUI
         lbMyScore = TCUI.Label("MyScore", my.transform, "0 m", 46, TCUI.Accent, TextAlignmentOptions.MidlineRight);
         TCUI.Place(lbMyScore.rectTransform, new Vector2(1, 1), new Vector2(-150, -72), new Vector2(260, 90));
         lbMyScore.enableAutoSizing = true; lbMyScore.fontSizeMin = 26; lbMyScore.fontSizeMax = 46;
-        lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () => SignInWithGooglePlay(RefreshLeaderboard), 30, TCUI.Icon("play"));
+        lbSignInBtn = TCUI.Btn("GpgsSignInBtn", my.transform, "SET NAME & COUNTRY", TCUI.Mint, () => OpenProfilePanel(false, RefreshLeaderboard), 30);
         TCUI.Place((RectTransform)lbSignInBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(760, 76));
+        EnsureMyFlag(av.rectTransform);
 
         // Time span tabs
         lbTabs.Clear();
@@ -394,9 +412,29 @@ public partial class TCMenuUI
         }
     }
 
+    RawImage lbMyFlag;
+
+    /// Small flag badge on the bottom-right of my avatar in the rank card.
+    void EnsureMyFlag(RectTransform avatar)
+    {
+        if (lbMyFlag || !avatar || !avatar.parent) return;
+        var existing = avatar.parent.Find("MyFlag");
+        var rt = existing ? (RectTransform)existing : TCUI.Rect("MyFlag", avatar.parent);
+        if (!existing)
+        {
+            rt.anchorMin = avatar.anchorMin; rt.anchorMax = avatar.anchorMax; rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = avatar.anchoredPosition + new Vector2(avatar.sizeDelta.x * 0.38f, -avatar.sizeDelta.y * 0.38f);
+            rt.sizeDelta = new Vector2(54, 36);
+        }
+        lbMyFlag = TCUI.Add<RawImage>(rt.gameObject);
+        lbMyFlag.raycastTarget = false;
+        lbMyFlag.enabled = false;
+    }
+
     public void OpenLeaderboard()
     {
         if (!leaderboardPanel) return;
+        if (!LeaderboardProfile.HasName) { OpenProfilePanel(false, OpenLeaderboard); return; }
         lbRange = TCLeaderboard.Range.AllTime; // default view
         UpdateLbTabs();
         TCServices.Log("leaderboard_open", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
@@ -411,11 +449,10 @@ public partial class TCMenuUI
         var range = lbRange;
         string rankLabel = TCLeaderboard.RangeLabel(range) + " Rank: ";
         if (lbMyScore) lbMyScore.text = range == TCLeaderboard.Range.AllTime ? TCLeaderboard.FormatMetres(TCSave.Best) : "--";
-        if (lbMyRank) lbMyRank.text = rankLabel + (TCPlayGames.IsSignedIn ? "loading..." : "sign in required");
-        SetLbStatus(TCPlayGames.IsSignedIn ? "Fetching " + TCLeaderboard.RangeLabel(range).ToLowerInvariant() + " Top 20..." : "Sign in with Google Play to see the Top 20 climbers.");
+        if (lbMyRank) lbMyRank.text = rankLabel + "loading...";
+        SetLbStatus("Fetching " + TCLeaderboard.RangeLabel(range).ToLowerInvariant() + " Top 20...");
         ClearLbRows();
         int request = ++lbRequest;
-        if (!TCPlayGames.IsSignedIn) return;
 
         void Show(TCLeaderboard.Result res)
         {
@@ -426,18 +463,15 @@ public partial class TCMenuUI
                 : res.localPlayerMetres;
             if (lbMyScore) lbMyScore.text = showMetres > 0 ? TCLeaderboard.FormatMetres(showMetres) : "--";
             if (lbMyRank)
-                lbMyRank.text = rankLabel + (!res.isAuthenticated ? "sign in required"
-                    : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : showMetres > 0 ? "Top 20+" : "unranked");
+                lbMyRank.text = rankLabel + (!res.isAuthenticated ? "set your name to join"
+                    : res.localPlayerRank > 0 ? "#" + res.localPlayerRank : "unranked");
             ClearLbRows();
             if (!res.success || res.entries == null || res.entries.Count == 0)
             {
                 string empty = range == TCLeaderboard.Range.Weekly ? "No climbs this week yet. Be the first on the board!"
                     : range == TCLeaderboard.Range.Daily ? "No climbs today yet. Claim #1 now!"
                     : "No distances yet. Climb to claim #1!";
-                if (res.missingPublicRank && !string.IsNullOrEmpty(res.statusMessage))
-                    SetLbStatus(res.statusMessage);
-                else
-                    SetLbStatus(res.success || string.IsNullOrEmpty(res.statusMessage) ? empty : res.statusMessage);
+                SetLbStatus(res.success || string.IsNullOrEmpty(res.statusMessage) ? empty : res.statusMessage);
                 return;
             }
             SetLbStatus(string.IsNullOrEmpty(res.statusMessage) ? null : res.statusMessage);
@@ -490,20 +524,19 @@ public partial class TCMenuUI
         var lt = (av ? FindDeepChild(av, "Letter") : FindDeepChild(go.transform, "Letter"))?.GetComponent<TextMeshProUGUI>();
         var raw = (av ? FindDeepChild(av, "AvatarImg") : FindDeepChild(go.transform, "AvatarImg"))?.GetComponent<RawImage>();
         string init = !string.IsNullOrEmpty(e.playerName) ? e.playerName.Substring(0, 1).ToUpperInvariant() : "?";
-        if (lt) lt.text = init;
+        if (lt) { lt.richText = false; lt.text = init; lt.enabled = true; }
         if (raw)
         {
-            if (e.avatar != null)
+            // Play Games profile picture stored on the Supabase row; letter avatar (default) when there is none.
+            raw.enabled = false;
+            if (!string.IsNullOrEmpty(e.avatarUrl))
             {
-                raw.texture = e.avatar;
-                raw.enabled = true;
-                if (lt) lt.enabled = false;
-            }
-            else
-            {
-                raw.enabled = false;
-                if (lt) lt.enabled = true;
-                if (!string.IsNullOrEmpty(e.avatarUrl) && gameObject.activeInHierarchy)
+                if (avatarCache.TryGetValue(e.avatarUrl, out var cachedAv) && cachedAv)
+                {
+                    raw.texture = cachedAv; raw.enabled = true;
+                    if (lt) lt.enabled = false;
+                }
+                else if (gameObject.activeInHierarchy)
                     StartCoroutine(LoadRowAvatar(e.avatarUrl, raw, lt));
             }
         }
@@ -511,33 +544,27 @@ public partial class TCMenuUI
         var name = FindDeepChild(go.transform, "Name")?.GetComponent<TextMeshProUGUI>();
         if (name)
         {
+            name.richText = false;
             name.text = e.playerName;
             name.fontStyle = e.isLocalPlayer ? FontStyles.Bold | FontStyles.Underline : FontStyles.Bold;
         }
 
         var flagFallback = FindDeepChild(go.transform, "Flag")?.GetComponent<TextMeshProUGUI>();
         var flagImg = FindDeepChild(go.transform, "FlagImg")?.GetComponent<RawImage>();
+        string code = CountryCatalog.Normalize(e.countryCode);
+        // Neutral placeholder: the ISO2 code (or "-" when unknown) until the flagcdn.com PNG arrives.
+        if (flagFallback) { flagFallback.richText = false; flagFallback.text = code != "" ? code : "-"; flagFallback.enabled = true; }
         if (flagImg)
         {
             flagImg.enabled = false;
-            if (flagFallback) flagFallback.enabled = true;
-            string code = TCLeaderboard.IsValidCountryCode(e.countryCode) ? e.countryCode
-                : (e.isLocalPlayer ? (!string.IsNullOrEmpty(resolvedLocalCountry) ? resolvedLocalCountry : TCLeaderboard.GetLocalCountryCode()) : "");
-            if (TCLeaderboard.IsValidCountryCode(code))
+            if (code != "")
             {
-                string cc = code.ToLowerInvariant();
-                if (flagCache.TryGetValue(cc, out var cachedFlag) && cachedFlag != null)
+                CountryCatalog.LoadFlag(code, tex =>
                 {
-                    ApplyFlagTexture(cachedFlag, flagImg, flagFallback);
-                }
-                else if (gameObject.activeInHierarchy)
-                {
-                    StartCoroutine(LoadFlagImage(cc, flagImg, flagFallback));
-                }
-            }
-            else if (e.isLocalPlayer && gameObject.activeInHierarchy)
-            {
-                StartCoroutine(ResolveLocalCountryAndLoadFlag(flagImg, flagFallback));
+                    if (!flagImg || tex == null) return;
+                    flagImg.texture = tex; flagImg.color = Color.white; flagImg.enabled = true;
+                    if (flagFallback) flagFallback.enabled = false;
+                });
             }
         }
 
@@ -550,122 +577,24 @@ public partial class TCMenuUI
     {
         using (var req = UnityWebRequestTexture.GetTexture(url))
         {
+            req.timeout = 8;
             yield return req.SendWebRequest();
-            if (req.result == UnityWebRequest.Result.Success && target)
+            if (req.result == UnityWebRequest.Result.Success)
             {
-                target.texture = DownloadHandlerTexture.GetContent(req);
-                target.enabled = true;
-                if (fallbackLetter) fallbackLetter.enabled = false;
+                var tex = DownloadHandlerTexture.GetContent(req);
+                if (tex) avatarCache[url] = tex;
+                if (target && tex)
+                {
+                    target.texture = tex;
+                    target.enabled = true;
+                    if (fallbackLetter) fallbackLetter.enabled = false;
+                }
             }
             else
             {
                 Debug.LogWarning("[Leaderboard] Row avatar load failed (" + url + "): " + req.error);
             }
         }
-    }
-
-    [Serializable]
-    class CountryIsResponse { public string country; }
-
-    IEnumerator ResolveLocalCountryAndLoadFlag(RawImage target, TextMeshProUGUI fallback)
-    {
-        string cc = "";
-
-        using (var req = UnityWebRequest.Get("https://get.geojs.io/v1/ip/country"))
-        {
-            req.timeout = 6;
-            yield return req.SendWebRequest();
-            if (req.result == UnityWebRequest.Result.Success)
-            {
-                string cand = (req.downloadHandler.text ?? "").Trim();
-                if (TCLeaderboard.IsValidCountryCode(cand)) cc = cand;
-            }
-            else
-            {
-                Debug.LogWarning("[Leaderboard] geojs country lookup failed: " + req.error);
-            }
-        }
-
-        if (string.IsNullOrEmpty(cc))
-        {
-            using (var req = UnityWebRequest.Get("https://api.country.is/"))
-            {
-                req.timeout = 6;
-                yield return req.SendWebRequest();
-                if (req.result == UnityWebRequest.Result.Success)
-                {
-                    try
-                    {
-                        var parsed = JsonUtility.FromJson<CountryIsResponse>(req.downloadHandler.text ?? "");
-                        if (parsed != null && TCLeaderboard.IsValidCountryCode(parsed.country))
-                            cc = parsed.country.Trim();
-                    }
-                    catch { }
-                }
-                else
-                {
-                    Debug.LogWarning("[Leaderboard] country.is lookup failed: " + req.error);
-                }
-            }
-        }
-
-        if (TCLeaderboard.IsValidCountryCode(cc))
-        {
-            resolvedLocalCountry = cc.ToUpperInvariant();
-            TCLeaderboard.SetCachedCountryCode(resolvedLocalCountry);
-            yield return LoadFlagImage(resolvedLocalCountry.ToLowerInvariant(), target, fallback);
-        }
-    }
-
-    IEnumerator LoadFlagImage(string codeLower, RawImage target, TextMeshProUGUI fallback)
-    {
-        if (flagCache.TryGetValue(codeLower, out var cached) && cached != null)
-        {
-            ApplyFlagTexture(cached, target, fallback);
-            yield break;
-        }
-
-        string[] urls =
-        {
-            "https://flagcdn.com/w80/" + codeLower + ".png",
-            "https://flagsapi.com/" + codeLower.ToUpperInvariant() + "/flat/64.png"
-        };
-
-        for (int i = 0; i < urls.Length; i++)
-        {
-            string url = urls[i];
-            using (var req = UnityWebRequestTexture.GetTexture(url, true))
-            {
-                req.timeout = 8;
-                yield return req.SendWebRequest();
-                if (req.result == UnityWebRequest.Result.Success)
-                {
-                    var tex = DownloadHandlerTexture.GetContent(req);
-                    if (tex != null && !(tex.width == 8 && tex.height == 8))
-                    {
-                        flagCache[codeLower] = tex;
-                        ApplyFlagTexture(tex, target, fallback);
-                        yield break;
-                    }
-                    Debug.LogWarning("[Leaderboard] Flag decoded invalid placeholder (" + url + ")");
-                }
-                else
-                {
-                    Debug.LogWarning("[Leaderboard] Flag load failed (" + url + "): " + req.error);
-                }
-            }
-        }
-    }
-
-    static void ApplyFlagTexture(Texture2D tex, RawImage target, TextMeshProUGUI fallback)
-    {
-        if (target)
-        {
-            target.color = Color.white;
-            target.texture = tex;
-            target.enabled = true;
-        }
-        if (fallback) fallback.enabled = false;
     }
 
     static TextMeshProUGUI RowLabel(string n, Transform parent, string text, float size, Color c, TextAlignmentOptions align)

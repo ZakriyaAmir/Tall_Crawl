@@ -67,6 +67,8 @@ public static class TCCloudSave
         public List<FloatKV> floats = new List<FloatKV>();
         public List<StrKV> strings = new List<StrKV>();
         public TCIapLedger.State iap = new TCIapLedger.State();
+        /// Leaderboard identity + custom name/country (LeaderboardProfile.CloudState as JSON). Never the Play Games name.
+        public string lbProfile = "";
     }
 
     /// (success, message) after every sync/save attempt.
@@ -84,6 +86,7 @@ public static class TCCloudSave
         if (TCAutomation.IsAutomatedRun()) return;
         EnsureRunner();
         TCSave.Changed += () => MarkDirty();
+        LeaderboardProfile.Changed += () => MarkDirty(); // custom name/country go to Saved Games too
     }
 
     static void EnsureRunner()
@@ -141,6 +144,7 @@ public static class TCCloudSave
             savedAtUtcMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             playTimeSeconds = StoredPlayTime(),
             iap = TCIapLedger.Decode(TCIapLedger.Encode(TCIapLedger.Current)),
+            lbProfile = LeaderboardProfile.ExportJson(),
         };
         foreach (var k in AllIntKeys()) if (PlayerPrefs.HasKey(k)) d.ints.Add(new IntKV { k = k, v = PlayerPrefs.GetInt(k) });
         foreach (var k in FloatKeys) if (PlayerPrefs.HasKey(k)) d.floats.Add(new FloatKV { k = k, v = PlayerPrefs.GetFloat(k) });
@@ -158,6 +162,7 @@ public static class TCCloudSave
             foreach (var e in d.floats) if (!string.IsNullOrEmpty(e.k)) PlayerPrefs.SetFloat(e.k, e.v);
             foreach (var e in d.strings) if (!string.IsNullOrEmpty(e.k)) PlayerPrefs.SetString(e.k, e.v ?? "");
             TCIapLedger.Replace(d.iap);
+            LeaderboardProfile.ImportJson(d.lbProfile);
             if (OwnsRemoveAds(d.iap)) { PlayerPrefs.SetInt("tc_noads", 1); PlayerPrefs.SetInt("noAds", 1); }
             if (d.playTimeSeconds > StoredPlayTime()) PlayerPrefs.SetString(PlayTimeKey, d.playTimeSeconds.ToString());
             PlayerPrefs.Save();
@@ -218,6 +223,7 @@ public static class TCCloudSave
         if (addGems > 0) SetInt(r, "tc_gems", GetInt(r, "tc_gems", 3) + addGems);
         if (OwnsRemoveAds(r.iap)) { SetInt(r, "tc_noads", 1); SetInt(r, "noAds", 1); }
 
+        r.lbProfile = LeaderboardProfile.CombineJson(primary.lbProfile, secondary.lbProfile);
         r.savedAtUtcMs = Math.Max(primary.savedAtUtcMs, secondary.savedAtUtcMs);
         r.playTimeSeconds = Math.Max(primary.playTimeSeconds, secondary.playTimeSeconds);
         return r;
@@ -289,6 +295,8 @@ public static class TCCloudSave
                             int cmp = Compare(remote, local);
                             bool remotePrimary = IsEmpty(local) || cmp > 0 || (cmp == 0 && preferRemoteOnTie);
                             toWrite = remotePrimary ? Merge(remote, local) : Merge(local, remote);
+                            // One leaderboard row per player: the identity already in the cloud always wins.
+                            toWrite.lbProfile = LeaderboardProfile.CombineJson(remote.lbProfile, local.lbProfile);
                             if (!SameState(toWrite, local))
                             {
                                 Debug.Log("[CloudSave] applying merged cloud progress (remotePrimary=" + remotePrimary + ")");

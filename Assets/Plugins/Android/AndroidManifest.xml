@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sillycon.tallcrawl" android:versionCode="1" android:versionName="1.0">
   <!-- Daily local notifications (com.unity.mobile.notifications) are re-armed after a reboot. -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Approximate location, asked at runtime only to pre-fill the leaderboard country. Optional. -->
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <application android:label="@string/app_name" android:icon="@drawable/app_icon">
     <!-- The MessagingUnityPlayerActivity is a class that extends
          UnityPlayerActivity to work around a known issue when receiving

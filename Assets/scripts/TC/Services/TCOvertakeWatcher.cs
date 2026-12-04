@@ -77,7 +77,7 @@ public sealed class TCOvertakeWatcher : MonoBehaviour
         _nextPoll = Time.unscaledTime + 5f;
         try
         {
-            if (TCAutomation.IsAutomatedRun() || !TCPlayGames.IsSignedIn) return;
+            if (TCAutomation.IsAutomatedRun() || !LeaderboardProfile.HasName) return;
             if (!Due()) return;
             PlayerPrefs.SetString(LastCheckKey, DateTime.UtcNow.Ticks.ToString());
             PlayerPrefs.Save();
@@ -104,7 +104,7 @@ public sealed class TCOvertakeWatcher : MonoBehaviour
         _busy = false;
         try
         {
-            string me = TCPlayGames.UserId;
+            string me = LeaderboardProfile.PlayerId;
             if (!r.success || string.IsNullOrEmpty(me) || r.localPlayerRank <= 0 || r.entries == null) return;
 
             var prev = Load();
