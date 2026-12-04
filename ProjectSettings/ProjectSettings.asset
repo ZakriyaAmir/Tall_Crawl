@@ -631,7 +631,8 @@ PlayerSettings:
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
   cameraUsageDescription: 
-  locationUsageDescription: Your approximate location is used only to set your country flag on the leaderboard.
+  locationUsageDescription: Your approximate location is used only to set your country
+    flag on the leaderboard.
   microphoneUsageDescription: 
   bluetoothUsageDescription: 
   macOSTargetOSVersion: 12.0

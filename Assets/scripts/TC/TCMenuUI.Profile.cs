@@ -61,13 +61,23 @@ public partial class TCMenuUI
 
     // ---------------------------------------------------------------- Settings button
 
-    void BuildSettingsProfileButton(RectTransform card)
+    public void BuildSettingsProfileButton(RectTransform card)
     {
         if (!card) return;
-        bool existed = card.Find("ProfileBtn") != null;
-        var btn = TCUI.Btn("ProfileBtn", card, "PROFILE", TCUI.Tan, () => OpenProfilePanel(false, null), 36);
+        var existingTf = card.Find("ProfileBtn");
+        if (!existingTf && Application.isPlaying) return;
+
+        bool existed = existingTf != null;
+        var btn = existed ? existingTf.GetComponent<Button>() : TCUI.Btn("ProfileBtn", card, "PROFILE", TCUI.Tan, () => OpenProfilePanel(false, null), 36);
+        if (!btn) return;
+        if (existed)
+        {
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => OpenProfilePanel(false, null));
+        }
+
         var rt = (RectTransform)btn.transform;
-        if (!existed && TCUI.Fresh(btn))
+        if (!existed && !Application.isPlaying)
         {
             // Make room above DONE: grow the card and keep every centre-anchored row at the same distance from the top.
             const float grow = 130f;
@@ -84,14 +94,14 @@ public partial class TCMenuUI
             rt.anchoredPosition = new Vector2(0, 257);
         }
         settingsProfileText = btn.transform.Find("Text")?.GetComponent<TextMeshProUGUI>();
-        if (settingsProfileText)
+        if (settingsProfileText && !existed && !Application.isPlaying)
         {
             settingsProfileText.richText = false;
             var trt = settingsProfileText.rectTransform;
             trt.offsetMin = new Vector2(130, trt.offsetMin.y);
         }
         var flagRt = btn.transform.Find("ProfileFlag") as RectTransform;
-        if (!flagRt)
+        if (!flagRt && !Application.isPlaying)
         {
             flagRt = TCUI.Rect("ProfileFlag", btn.transform);
             flagRt.anchorMin = flagRt.anchorMax = new Vector2(0, 0.5f);
@@ -99,8 +109,13 @@ public partial class TCMenuUI
             flagRt.anchoredPosition = new Vector2(66, 0);
             flagRt.sizeDelta = new Vector2(78, 52);
         }
-        settingsProfileFlag = TCUI.Add<RawImage>(flagRt.gameObject);
-        settingsProfileFlag.raycastTarget = false;
+        if (flagRt)
+        {
+            settingsProfileFlag = flagRt.GetComponent<RawImage>();
+            if (!settingsProfileFlag && !Application.isPlaying)
+                settingsProfileFlag = flagRt.gameObject.AddComponent<RawImage>();
+            if (settingsProfileFlag) settingsProfileFlag.raycastTarget = false;
+        }
         LeaderboardProfile.Changed -= RefreshSettingsProfile;
         LeaderboardProfile.Changed += RefreshSettingsProfile;
         RefreshSettingsProfile();
