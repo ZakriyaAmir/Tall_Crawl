@@ -42,14 +42,14 @@ public static class TCCloudSave
         "tc_kills_bee", "tc_kills_wasp", "tc_kills_squirrel", "tc_knocks_bat", "tc_knocks_snake",
         "tc_tut", "tc_init", "tc_booted_before", "consent", "tc_noads", "noAds", "levelsCompleted", "firstTime",
     };
-    static readonly string[] MaxIntPrefixes = { "upg_", "skin_own_", "skin_ads_" };
+    static readonly string[] MaxIntPrefixes = { "upg_", "skin_own_", "skin_ads_", "charm_own_" };
     static readonly string[] PrimaryIntKeys =
     {
         "tc_coins", "tc_gems", "money", "TotalMoney", "skin_sel", "tc_daily_streak",
         "DisableSound", "DisableHaptic", "tc_music_off", "tc_menu_entrance_style",
     };
     static readonly string[] FloatKeys = { "tc_sens", "soundVolume", "musicVolume" };
-    static readonly string[] StringKeys = { "tc_daily_last" };
+    static readonly string[] StringKeys = { "tc_daily_last", "charm_eq_0", "charm_eq_1", "charm_eq_2", "charm_eq_3", "charm_eq_4", "charm_eq_5", "charm_eq_6" };
     const int UpgradeSlots = 10;
     const int MinSkinSlots = 40;
 
@@ -128,6 +128,9 @@ public static class TCCloudSave
         int skins = MinSkinSlots;
         try { var all = TCSkins.All; if (all != null) skins = Mathf.Max(skins, all.Length + 4); } catch { }
         for (int i = 0; i < skins; i++) { yield return "skin_own_" + i; yield return "skin_ads_" + i; }
+        CharmDef[] charms = null;
+        try { charms = TCCharms.All; } catch { }
+        if (charms != null) foreach (var c in charms) yield return "charm_own_" + c.id;
     }
 
     static bool IsMaxKey(string k)

@@ -144,6 +144,8 @@ public static class TCSkins
         }
     }
 
+    public static bool HasWings(SkinDef def) => false;
+
     /// Applies skin i to a spider (the "newSpider" object or the menu preview copy):
     /// hides the old realistic mesh and (re)builds the round cute spider in that skin.
     public static void Apply(GameObject spider, int i, bool enableTrail = true)

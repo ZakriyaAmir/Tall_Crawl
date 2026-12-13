@@ -77,6 +77,11 @@ public static class TCSave
     public static int SkinAdsWatched(int i) => PlayerPrefs.GetInt("skin_ads_" + i);
     public static void AddSkinAd(int i) { PlayerPrefs.SetInt("skin_ads_" + i, SkinAdsWatched(i) + 1); Fire(); }
 
+    public static bool CharmOwned(string id) => !string.IsNullOrEmpty(id) && PlayerPrefs.GetInt("charm_own_" + id) == 1;
+    public static void UnlockCharm(string id) { if (string.IsNullOrEmpty(id)) return; PlayerPrefs.SetInt("charm_own_" + id, 1); Fire(); }
+    public static string CharmEquipped(CharmCategory cat) => PlayerPrefs.GetString("charm_eq_" + (int)cat, "");
+    public static void SetCharmEquipped(CharmCategory cat, string id) { PlayerPrefs.SetString("charm_eq_" + (int)cat, id ?? ""); Fire(); }
+
     // Enemy Knock Progress for Milestone Skins:
     public static int BeesKilled { get => PlayerPrefs.GetInt("tc_kills_bee", 0); set { PlayerPrefs.SetInt("tc_kills_bee", value); Fire(); } }
     public static int WaspsKilled { get => PlayerPrefs.GetInt("tc_kills_wasp", 0); set { PlayerPrefs.SetInt("tc_kills_wasp", value); Fire(); } }

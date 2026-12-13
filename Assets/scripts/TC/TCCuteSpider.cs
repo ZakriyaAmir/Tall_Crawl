@@ -68,6 +68,7 @@ public partial class TCCuteSpider : MonoBehaviour
         root.localPosition = cs.hasRestRoot ? cs.restRoot : (center - up * Vector3.Dot(center, up) + up * Mathf.Min(Vector3.Dot(center, up), R * 0.2f));
         root.localRotation = Quaternion.LookRotation(fwd, up);
         cs.legs.Clear(); cs.legRest.Clear(); cs.eyeRest.Clear(); cs.spinnerets.Clear();
+        cs.charmFootMounts.Clear();
         cs.wingPivotL = null; cs.wingPivotR = null; cs.wingType = null;
 
         var bodyMat = Resources.Load<Material>("Skins/Skin_" + skin);
@@ -437,6 +438,12 @@ public partial class TCCuteSpider : MonoBehaviour
                 var lo = Part(PrimitiveType.Capsule, hip, midLower, new Vector3(thLower, lowerLen * 0.5f, thLower) * R, legMat).transform;
                 lo.localRotation = Quaternion.Euler(downAngle, 0, 0);
 
+                var footMount = new GameObject("foot_mount").transform;
+                footMount.SetParent(hip, false);
+                footMount.localPosition = kneePos + new Vector3(0, Mathf.Sin(downRad) * lowerLen * R, Mathf.Cos(downRad) * lowerLen * R);
+                footMount.localRotation = Quaternion.Euler(14f, 0f, 0f);
+                cs.charmFootMounts.Add(footMount);
+
                 cs.legs.Add(hip); cs.legRest.Add(hip.localRotation);
             }
         // Spikes along the back ridge (skin feature) directly seated on the sculpted abdomen
@@ -685,172 +692,6 @@ public partial class TCCuteSpider : MonoBehaviour
             }
         }
 
-        // Character wings on spider's back (Bee, Wasp, Bat)
-        if (def.name == "Bee")
-        {
-            var wingLMesh = MakeBeeWingMesh(true);
-            var wingRMesh = MakeBeeWingMesh(false);
-
-            var beeTex = Resources.Load<Texture2D>("Enemies/Bee_Wing");
-#if UNITY_EDITOR
-            if (!beeTex) beeTex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TC/Resources/Enemies/Bee_Wing.png");
-#endif
-            // Transparent alpha-blended material with translucent silver-grey membrane and cellular venation
-            var transShader = Shader.Find("TallCrawl/TCFadeEntity")
-                ?? Shader.Find("Unlit/Transparent")
-                ?? Shader.Find("Mobile/Particles/Alpha Blended")
-                ?? Shader.Find("Sprites/Default");
-            var beeWingMat = new Material(transShader);
-            if (beeTex) beeWingMat.mainTexture = beeTex;
-            beeWingMat.color = Color.white;
-
-            // Left Wing Pivot & Mesh (3x smaller than 7.6f, perched upright on abdomen)
-            var wingPivotL = new GameObject("bee_wing_pivot_L");
-            wingPivotL.transform.SetParent(abd, false);
-            wingPivotL.transform.localPosition = new Vector3(-0.18f, 0.42f, 0.16f);
-            wingPivotL.transform.localRotation = Quaternion.Euler(22f, -26f, 18f);
-            cs.wingPivotL = wingPivotL.transform;
-            cs.wingRestL = wingPivotL.transform.localRotation;
-            cs.wingType = "Bee";
-
-            var wingMeshL = new GameObject("wing_mesh_L");
-            wingMeshL.transform.SetParent(wingPivotL.transform, false);
-            wingMeshL.transform.localScale = Vector3.one * 2.5f; // 3x smaller!
-            var mfL = wingMeshL.AddComponent<MeshFilter>();
-            mfL.sharedMesh = wingLMesh;
-            var mrL = wingMeshL.AddComponent<MeshRenderer>();
-            mrL.sharedMaterial = beeWingMat;
-            mrL.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrL.receiveShadows = false;
-
-            // Right Wing Pivot & Mesh
-            var wingPivotR = new GameObject("bee_wing_pivot_R");
-            wingPivotR.transform.SetParent(abd, false);
-            wingPivotR.transform.localPosition = new Vector3(0.18f, 0.42f, 0.16f);
-            wingPivotR.transform.localRotation = Quaternion.Euler(22f, 26f, -18f);
-            cs.wingPivotR = wingPivotR.transform;
-            cs.wingRestR = wingPivotR.transform.localRotation;
-
-            var wingMeshR = new GameObject("wing_mesh_R");
-            wingMeshR.transform.SetParent(wingPivotR.transform, false);
-            wingMeshR.transform.localScale = Vector3.one * 2.5f; // 3x smaller!
-            var mfR = wingMeshR.AddComponent<MeshFilter>();
-            mfR.sharedMesh = wingRMesh;
-            var mrR = wingMeshR.AddComponent<MeshRenderer>();
-            mrR.sharedMaterial = beeWingMat;
-            mrR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrR.receiveShadows = false;
-        }
-        else if (def.name == "Wasp")
-        {
-            var wingLMesh = MakeWaspWingMesh(true);
-            var wingRMesh = MakeWaspWingMesh(false);
-
-            var waspTex = Resources.Load<Texture2D>("Enemies/Wasp_Wing");
-#if UNITY_EDITOR
-            if (!waspTex) waspTex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TC/Resources/Enemies/Wasp_Wing.png");
-#endif
-            // Transparent alpha-blended material with translucent smoky dark slate membrane and sharp costal edge
-            var transShader = Shader.Find("TallCrawl/TCFadeEntity")
-                ?? Shader.Find("Unlit/Transparent")
-                ?? Shader.Find("Mobile/Particles/Alpha Blended")
-                ?? Shader.Find("Sprites/Default");
-            var waspWingMat = new Material(transShader);
-            if (waspTex) waspWingMat.mainTexture = waspTex;
-            waspWingMat.color = Color.white;
-
-            // Left Wing Pivot & Mesh (3x smaller than 7.6f, long razor blade swept back along abdomen)
-            var wingPivotL = new GameObject("wasp_wing_pivot_L");
-            wingPivotL.transform.SetParent(abd, false);
-            wingPivotL.transform.localPosition = new Vector3(-0.20f, 0.40f, 0.14f);
-            wingPivotL.transform.localRotation = Quaternion.Euler(14f, -12f, 8f);
-            cs.wingPivotL = wingPivotL.transform;
-            cs.wingRestL = wingPivotL.transform.localRotation;
-            cs.wingType = "Wasp";
-
-            var wingMeshL = new GameObject("wing_mesh_L");
-            wingMeshL.transform.SetParent(wingPivotL.transform, false);
-            wingMeshL.transform.localScale = Vector3.one * 2.5f; // 3x smaller!
-            var mfL = wingMeshL.AddComponent<MeshFilter>();
-            mfL.sharedMesh = wingLMesh;
-            var mrL = wingMeshL.AddComponent<MeshRenderer>();
-            mrL.sharedMaterial = waspWingMat;
-            mrL.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrL.receiveShadows = false;
-
-            // Right Wing Pivot & Mesh
-            var wingPivotR = new GameObject("wasp_wing_pivot_R");
-            wingPivotR.transform.SetParent(abd, false);
-            wingPivotR.transform.localPosition = new Vector3(0.20f, 0.40f, 0.14f);
-            wingPivotR.transform.localRotation = Quaternion.Euler(14f, 12f, -8f);
-            cs.wingPivotR = wingPivotR.transform;
-            cs.wingRestR = wingPivotR.transform.localRotation;
-
-            var wingMeshR = new GameObject("wing_mesh_R");
-            wingMeshR.transform.SetParent(wingPivotR.transform, false);
-            wingMeshR.transform.localScale = Vector3.one * 2.5f; // 3x smaller!
-            var mfR = wingMeshR.AddComponent<MeshFilter>();
-            mfR.sharedMesh = wingRMesh;
-            var mrR = wingMeshR.AddComponent<MeshRenderer>();
-            mrR.sharedMaterial = waspWingMat;
-            mrR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrR.receiveShadows = false;
-        }
-        else if (def.name == "Bat")
-        {
-            // Guaranteed robust bat wing mesh (uses 3D model asset with automatic procedural fallback)
-            var wingLMesh = TCEnemy.GetBatMesh("WingL") ?? TCEnemy.MakeBatWingMesh(true);
-            var wingRMesh = TCEnemy.GetBatMesh("WingR") ?? TCEnemy.MakeBatWingMesh(false);
-
-            var batTex = Resources.Load<Texture2D>("Enemies/Bat_Texture");
-#if UNITY_EDITOR
-            if (!batTex) batTex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/TC/Resources/Enemies/Bat_Texture.png");
-#endif
-            var batWingMat = Flat(new Color(0.28f, 0.22f, 0.36f, 1f), null, 0.28f, 0.1f, 0.85f);
-            if (batTex) batWingMat.mainTexture = batTex;
-            if (batWingMat.HasProperty("_OutlineWidth")) batWingMat.SetFloat("_OutlineWidth", 1.4f);
-            if (batWingMat.HasProperty("_OutlineColor")) batWingMat.SetColor("_OutlineColor", new Color(0.38f, 0.14f, 0.52f, 1f));
-
-            // Left Wing Pivot & Mesh (anchored on upper dorsal back, parallel to body surface)
-            var wingPivotL = new GameObject("bat_wing_pivot_L");
-            wingPivotL.transform.SetParent(abd, false);
-            wingPivotL.transform.localPosition = new Vector3(0.1f, 0.44f, 0.35f);
-            wingPivotL.transform.localRotation = Quaternion.Euler(82f, -24f, 12f);
-            cs.wingPivotL = wingPivotL.transform;
-            cs.wingRestL = wingPivotL.transform.localRotation;
-            cs.wingType = "Bat";
-
-            var wingMeshL = new GameObject("wing_mesh_L");
-            wingMeshL.transform.SetParent(wingPivotL.transform, false);
-            wingMeshL.transform.localRotation = Quaternion.Euler(0f, 0f, -17.23f);
-            wingMeshL.transform.localScale = Vector3.one * 2.56f; // 1.6x bigger!
-            var mfL = wingMeshL.AddComponent<MeshFilter>();
-            mfL.sharedMesh = wingLMesh;
-            var mrL = wingMeshL.AddComponent<MeshRenderer>();
-            mrL.sharedMaterial = batWingMat;
-            mrL.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrL.receiveShadows = false;
-
-            // Right Wing Pivot & Mesh
-            var wingPivotR = new GameObject("bat_wing_pivot_R");
-            wingPivotR.transform.SetParent(abd, false);
-            wingPivotR.transform.localPosition = new Vector3(-0.1f, 0.44f, 0.35f);
-            wingPivotR.transform.localRotation = Quaternion.Euler(82f, 24f, -12f);
-            cs.wingPivotR = wingPivotR.transform;
-            cs.wingRestR = wingPivotR.transform.localRotation;
-
-            var wingMeshR = new GameObject("wing_mesh_R");
-            wingMeshR.transform.SetParent(wingPivotR.transform, false);
-            wingMeshR.transform.localRotation = Quaternion.Euler(0f, 0f, 17.23f);
-            wingMeshR.transform.localScale = Vector3.one * 2.56f; // 1.6x bigger!
-            var mfR = wingMeshR.AddComponent<MeshFilter>();
-            mfR.sharedMesh = wingRMesh;
-            var mrR = wingMeshR.AddComponent<MeshRenderer>();
-            mrR.sharedMaterial = batWingMat;
-            mrR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mrR.receiveShadows = false;
-        }
-
         cs.anim = spider.GetComponentInChildren<Animator>();
         cs.pi = spider.GetComponent<playerInteract>();
         var smr0 = smrs.Length > 0 ? smrs[0] : null;
@@ -872,6 +713,9 @@ public partial class TCCuteSpider : MonoBehaviour
                 cs.rainbowOriginalMats.Add(mr.material); // instantiate local instance so it doesn't affect shared cache
             }
         }
+
+        cs.SetupCharmMounts(bodyT, headT, abdObj.transform, R, hr, ab);
+        cs.ApplyCharms(cs.previewCharmId);
     }
 
     [System.NonSerialized] public float wave; // 0..1, menu wave (front leg up)
@@ -1329,6 +1173,7 @@ public partial class TCCuteSpider : MonoBehaviour
             }
         }
 
+        UpdateCharmsAnimation(t, dt);
         TickTouch(dt);
     }
 

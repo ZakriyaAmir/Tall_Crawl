@@ -159,7 +159,12 @@ public partial class TCMenuUI : MonoBehaviour
 
         if (!Input.GetKeyDown(KeyCode.Escape)) return;
         foreach (var cg in new[] { countryPanel, profilePanel, overtakenPanel, leaderboardPanel, dailyPanel, skinsPanel, shopPanel, settingsPanel })
-            if (cg && cg.gameObject.activeSelf && cg.alpha > 0.5f) { TCUI.Hide(this, cg); return; }
+            if (cg && cg.gameObject.activeSelf && cg.alpha > 0.5f)
+            {
+                if (cg == skinsPanel) { ApplyCharmPreview(null); ApplyPreview(TCSave.SelectedSkin); }
+                TCUI.Hide(this, cg);
+                return;
+            }
     }
     IEnumerator Delay(float t, System.Action a) { yield return new WaitForSecondsRealtime(t); a(); }
 
@@ -824,7 +829,7 @@ public partial class TCMenuUI : MonoBehaviour
         { var glow = TCUI.Img("Glow", safe, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.55f), TCUI.Circle); glow.raycastTarget = false;
           TCUI.Place(glow.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 310), new Vector2(820, 290)); if (TCUI.Fresh(glow)) glow.transform.SetSiblingIndex(play.transform.GetSiblingIndex() - 1); }
 
-        SmallBtn("Skins", "SKINS", TCUI.Tan, "shirt", new Vector2(-330, 110), () => { RefreshSkinGrid(); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
+        SmallBtn("Skins", "SKINS", TCUI.Tan, "shirt", new Vector2(-330, 110), () => { SetSkinsTab(false); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
         SmallBtn("Shop", "SHOP", TCUI.Tan, "bag", new Vector2(0, 110), () => { RefreshShopPrices(); TCUI.Show(this, shopPanel, pop: true, animateContents: false); });
         var daily = SmallBtn("Daily", "DAILY", TCUI.Sky, "gift", new Vector2(330, 110), OpenDaily);
         dailyBadge = TCUI.Img("Badge", daily.transform, TCUI.Amber, TCUI.Circle); TCUI.Place(dailyBadge.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(46, 46));
@@ -872,9 +877,9 @@ public partial class TCMenuUI : MonoBehaviour
     {
         skinsPanel = TCUI.Panel("Skins", safe, out var card, new Vector2(980, 1500), "SKINS");
         skinPreviewImg = TCUI.Add<RawImage>(TCUI.Rect("Preview", card).gameObject);
-        skinPreviewImg.texture = rt; skinPreviewImg.raycastTarget = false; TCUI.Place(skinPreviewImg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -330), new Vector2(460, 460));
-        skinPreviewImg.rectTransform.localScale = new Vector3(3f, 3f, 3f);
-        skinName = TCUI.Label("Name", card, "", 56, TCUI.Cocoa); TCUI.Place(skinName.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -580), new Vector2(800, 80));
+        skinPreviewImg.texture = rt; skinPreviewImg.raycastTarget = false; TCUI.Place(skinPreviewImg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -245), new Vector2(460, 460));
+        if (TCUI.Fresh(skinPreviewImg)) skinPreviewImg.rectTransform.localScale = new Vector3(1.95f, 1.95f, 1.95f);
+        skinName = TCUI.Label("Name", card, "", 48, TCUI.Cocoa); TCUI.Place(skinName.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -618), new Vector2(840, 60));
 
         // Locate existing hierarchy if already configured in scene/inspector
         if (!skinsListParent && card)
@@ -964,9 +969,10 @@ public partial class TCMenuUI : MonoBehaviour
         skinAction = TCUI.Btn("Action", card, "SELECT", TCUI.Mint, SkinAction, 52);
         TCUI.Place((RectTransform)skinAction.transform, new Vector2(0.5f, 0), new Vector2(-160, 100), new Vector2(460, 120));
         skinActionText = skinAction.GetComponentInChildren<TextMeshProUGUI>();
-        TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Grey, () => { ApplyPreview(TCSave.SelectedSkin); TCUI.Hide(this, skinsPanel); }, 44).transform, new Vector2(0.5f, 0), new Vector2(260, 100), new Vector2(260, 120));
+        TCUI.Place((RectTransform)TCUI.Btn("Close", card, "BACK", TCUI.Grey, () => { ApplyCharmPreview(null); ApplyPreview(TCSave.SelectedSkin); TCUI.Hide(this, skinsPanel); }, 44).transform, new Vector2(0.5f, 0), new Vector2(260, 100), new Vector2(260, 120));
         selectedCard = TCSave.SelectedSkin;
-        refreshers.Add(() => { if (skinsPanel.gameObject.activeSelf) RefreshSkinGrid(); });
+        BuildCharmsTab(card);
+        refreshers.Add(() => { if (skinsPanel.gameObject.activeSelf) { if (isCharmsTab) RefreshCharmsGrid(); else RefreshSkinGrid(); } });
         RefreshSkinGrid(); // grid showed every skin as equipped/unlocked until first tap
     }
     void RefreshSkinGrid()
@@ -1026,16 +1032,17 @@ public partial class TCMenuUI : MonoBehaviour
     }
     void SkinAction()
     {
+        if (isCharmsTab) { CharmAction(); return; }
         var db = skinDatabase ? skinDatabase : SpiderSkinDatabase.Instance;
         var skins = db != null && db.skins != null && db.skins.Length > 0 ? db.skins : TCSkins.All;
         if (selectedCard < 0 || selectedCard >= skins.Length) return;
         int i = selectedCard; var d = skins[i];
-        if (TCSave.SkinOwned(i)) { TCSave.SelectedSkin = i; Toast(d.name + " equipped!"); TCServices.Log("skin_equip", ("skin_id", i), ("skin_name", d.name)); }
+        if (TCSave.SkinOwned(i)) { EquipSelectedSkin(i, d); Toast(d.name + " equipped!"); TCServices.Log("skin_equip", ("skin_id", i), ("skin_name", d.name)); }
         else if (d.unlock == SkinUnlock.Coins)
         {
             if (TCSave.Coins >= d.amount)
             {
-                TCSave.Coins -= d.amount; TCSave.UnlockSkin(i); TCSave.SelectedSkin = i;
+                TCSave.Coins -= d.amount; TCSave.UnlockSkin(i); EquipSelectedSkin(i, d);
                 TCAudio.Play(TCAssets.I.purchase); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_buy", "skin", i);
             }
             else
@@ -1048,7 +1055,7 @@ public partial class TCMenuUI : MonoBehaviour
         {
             if (TCSave.Gems >= d.amount)
             {
-                TCSave.Gems -= d.amount; TCSave.UnlockSkin(i); TCSave.SelectedSkin = i;
+                TCSave.Gems -= d.amount; TCSave.UnlockSkin(i); EquipSelectedSkin(i, d);
                 TCAudio.Play(TCAssets.I.purchase); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_buy_gems", ("skin_id", i), ("gems", d.amount));
             }
             else
@@ -1057,8 +1064,14 @@ public partial class TCMenuUI : MonoBehaviour
                 if (skinAction) StartCoroutine(TCUI.Punch(skinAction.transform, 0.3f, 0.22f));
             }
         }
-        else if (d.unlock == SkinUnlock.Ads) TCServices.Rewarded(() => { TCSave.AddSkinAd(i); TCSkins.CheckAchievements(); if (TCSave.SkinOwned(i)) { TCSave.SelectedSkin = i; Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_ad_unlock", ("skin_id", i), ("skin_name", d.name)); } RefreshSkinGrid(); }, "skin");
+        else if (d.unlock == SkinUnlock.Ads) TCServices.Rewarded(() => { TCSave.AddSkinAd(i); TCSkins.CheckAchievements(); if (TCSave.SkinOwned(i)) { EquipSelectedSkin(i, d); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_ad_unlock", ("skin_id", i), ("skin_name", d.name)); } RefreshSkinGrid(); }, "skin");
         RefreshSkinGrid();
+    }
+
+    void EquipSelectedSkin(int i, SkinDef d)
+    {
+        TCSave.SelectedSkin = i;
+        ApplyPreview(i);
     }
 
     // ---------- Shop ----------
@@ -1402,6 +1415,7 @@ public partial class TCMenuUI : MonoBehaviour
     {
         var r = TCUI.Img("Toast", canvas.transform, TCUI.Cocoa); TCUI.Place(r.rectTransform, new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(760, 110));
         toastGroup = TCUI.Add<CanvasGroup>(r.gameObject); toastGroup.alpha = 0; toastGroup.blocksRaycasts = false;
+        TCUI.LiftOverlay(r.transform, 100);
         toastText = TCUI.Label("T", r.transform, "", 44, TCUI.Cream); TCUI.Stretch(toastText.rectTransform);
     }
     Coroutine toastCo;
@@ -1474,7 +1488,8 @@ public partial class TCMenuUI : MonoBehaviour
         CheatActivated = true;
         TCCheatCode.Grant();
         Refresh();
-        RefreshSkinGrid();
+        if (isCharmsTab) RefreshCharmsGrid();
+        else RefreshSkinGrid();
         Toast("Cheat code activated!", true);
     }
 

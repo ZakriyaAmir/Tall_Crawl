@@ -312,5 +312,6 @@ public partial class TCCuteSpider
     void OnDestroy()
     {
         if (touchSilk) Object.Destroy(touchSilk.gameObject);
+        DestroyWorldBubbles();
     }
 }

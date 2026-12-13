@@ -868,12 +868,25 @@ public static class CountryCatalog
     static readonly Dictionary<string, Texture2D> _flags = new Dictionary<string, Texture2D>();
     static readonly Dictionary<string, List<Action<Texture2D>>> _flagWaiters = new Dictionary<string, List<Action<Texture2D>>>();
 
-    /// Calls back with the flag texture (null when unknown / offline). Immediate when cached.
-    public static void LoadFlag(string code, Action<Texture2D> done)
+    /// Synchronous lookup from memory or persistent disk cache (returns null if not yet downloaded).
+    public static Texture2D TryGetCachedFlag(string code)
     {
         string cc = Normalize(code).ToLowerInvariant();
-        if (cc == "") { done?.Invoke(null); return; }
-        if (_flags.TryGetValue(cc, out var t) && t != null) { done?.Invoke(t); return; }
+        if (cc == "") return null;
+        if (_flags.TryGetValue(cc, out var t) && t != null) return t;
+        if (cc == "il")
+        {
+            var ps = TryGetCachedFlag("ps");
+            if (ps == null) return null;
+            var stained = ApplyKetchupStains(ps);
+            _flags["il"] = stained;
+            return stained;
+        }
+        return ReadFlagFromDisk(cc);
+    }
+
+    static Texture2D ReadFlagFromDisk(string cc)
+    {
         string path = Path.Combine(Application.persistentDataPath, "lb_flags", cc + ".png");
         try
         {
@@ -884,15 +897,128 @@ public static class CountryCatalog
                 {
                     tex.wrapMode = TextureWrapMode.Clamp;
                     _flags[cc] = tex;
-                    done?.Invoke(tex);
-                    return;
+                    return tex;
                 }
             }
         }
         catch { }
+        return null;
+    }
+
+    /// Builds a copy of the flag texture with stylized tomato-ketchup splatters (keeping source untouched).
+    static Texture2D ApplyKetchupStains(Texture2D src)
+    {
+        if (src == null || !src.isReadable) return src;
+        int w = src.width, h = src.height;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        var px = src.GetPixels();
+
+        // Irregular condiment splats (cx, cy, radius, seed, hasDrip)
+        (float cx, float cy, float r, float seed, bool drip)[] splats =
+        {
+            (0.56f, 0.56f, 0.145f, 1.3f, true),
+            (0.36f, 0.34f, 0.115f, 2.7f, true),
+            (0.75f, 0.30f, 0.095f, 4.1f, false),
+            (0.46f, 0.74f, 0.048f, 5.2f, false),
+            (0.69f, 0.72f, 0.042f, 6.4f, false),
+            (0.24f, 0.62f, 0.040f, 0.8f, false),
+            (0.84f, 0.56f, 0.036f, 3.5f, false),
+        };
+
+        Color baseRed = new Color(0.78f, 0.08f, 0.04f, 1f);
+        Color darkRim = new Color(0.52f, 0.03f, 0.02f, 1f);
+        Color glossRed = new Color(0.96f, 0.28f, 0.18f, 1f);
+        float aspect = w / (float)Mathf.Max(1, h);
+
+        for (int y = 0; y < h; y++)
+        {
+            float v = (y + 0.5f) / h;
+            for (int x = 0; x < w; x++)
+            {
+                float u = (x + 0.5f) / w;
+                float bestCov = 0f;
+                float glossAmt = 0f;
+                float rimAmt = 0f;
+
+                for (int s = 0; s < splats.Length; s++)
+                {
+                    var sp = splats[s];
+                    float dx = (u - sp.cx) * aspect;
+                    float dy = v - sp.cy;
+                    float ang = Mathf.Atan2(dy, dx);
+                    float wobble = 1f + 0.22f * Mathf.Sin(ang * 4f + sp.seed) + 0.14f * Mathf.Cos(ang * 7f - sp.seed * 1.7f);
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    float effR = sp.r * wobble;
+                    float cov = Mathf.Clamp01((effR - dist) * 28f);
+
+                    if (sp.drip && Mathf.Abs(dx) < sp.r * 0.28f && dy < 0f && dy > -sp.r * 1.95f)
+                    {
+                        float dripWidth = sp.r * 0.26f * (1f - Mathf.Clamp01(-dy / (sp.r * 2.1f)) * 0.45f);
+                        float dCov = Mathf.Clamp01((dripWidth - Mathf.Abs(dx)) * 32f);
+                        cov = Mathf.Max(cov, dCov);
+                    }
+
+                    if (cov > bestCov)
+                    {
+                        bestCov = cov;
+                        float edge = Mathf.Clamp01(1f - (effR - dist) / Mathf.Max(0.01f, effR * 0.35f));
+                        rimAmt = Mathf.Max(rimAmt, edge * cov);
+                        float hdx = dx + sp.r * 0.25f;
+                        float hdy = dy - sp.r * 0.25f;
+                        float hl = Mathf.Clamp01(1f - Mathf.Sqrt(hdx * hdx + hdy * hdy) / Mathf.Max(0.01f, sp.r * 0.45f));
+                        glossAmt = Mathf.Max(glossAmt, hl * cov);
+                    }
+                }
+
+                if (bestCov > 0.001f)
+                {
+                    Color stain = Color.Lerp(baseRed, darkRim, rimAmt * 0.55f);
+                    stain = Color.Lerp(stain, glossRed, glossAmt * 0.65f);
+                    int idx = y * w + x;
+                    px[idx] = Color.Lerp(px[idx], stain, bestCov * 0.92f);
+                    px[idx].a = 1f;
+                }
+            }
+        }
+
+        tex.SetPixels(px);
+        tex.Apply(false, false);
+        return tex;
+    }
+
+    /// Calls back with the flag texture (null when unknown / offline). Immediate when cached.
+    public static void LoadFlag(string code, Action<Texture2D> done)
+    {
+        string cc = Normalize(code).ToLowerInvariant();
+        if (cc == "") { done?.Invoke(null); return; }
+        if (_flags.TryGetValue(cc, out var t) && t != null) { done?.Invoke(t); return; }
+
+        if (cc == "il")
+        {
+            LoadFlag("ps", psTex =>
+            {
+                if (psTex == null) { done?.Invoke(null); return; }
+                if (!_flags.TryGetValue("il", out var ilTex) || ilTex == null)
+                {
+                    ilTex = ApplyKetchupStains(psTex);
+                    _flags["il"] = ilTex;
+                }
+                done?.Invoke(ilTex);
+            });
+            return;
+        }
+
+        var disk = ReadFlagFromDisk(cc);
+        if (disk != null) { done?.Invoke(disk); return; }
+
         if (_flagWaiters.TryGetValue(cc, out var list)) { if (done != null) list.Add(done); return; }
         _flagWaiters[cc] = new List<Action<Texture2D>>();
         if (done != null) _flagWaiters[cc].Add(done);
+        string path = Path.Combine(Application.persistentDataPath, "lb_flags", cc + ".png");
         SupabaseLeaderboard.Runner.Ensure().StartCoroutine(DownloadFlag(cc, path));
     }
 
