@@ -11,4 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/gameplay.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 057c81f752e8d4635ad0f65dbc63454a,
+      type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 6921d99308881408fb379a8e24f132a6,
+      type: 2}
+  m_UseUCBPForAssetBundles: 0

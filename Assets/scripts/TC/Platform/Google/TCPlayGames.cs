@@ -341,20 +341,20 @@ public static class TCPlayGames
     }
 }
 
+#endif
+
 /// Batch-mode / capture / playtest runs must never touch Play Games, cloud saves or notification prompts.
 public static class TCAutomation
 {
     public static bool IsAutomatedRun()
     {
-        if (Application.isBatchMode) return true;
+        if (UnityEngine.Application.isBatchMode) return true;
         try
         {
-            foreach (var a in Environment.GetCommandLineArgs())
+            foreach (var a in System.Environment.GetCommandLineArgs())
                 if (a == "-tccapture" || a == "-tcplaytest" || a == "-tcselftest") return true;
         }
         catch { }
         return false;
     }
 }
-
-#endif
