@@ -1,8 +1,6 @@
 <dependencies>
-  <packages>
-  </packages>
-  <files>
-  </files>
+  <packages />
+  <files />
   <settings>
     <setting name="androidAbis" value="arm64-v8a" />
     <setting name="bundleId" value="com.sillycon.tallcrawl" />
@@ -12,6 +10,8 @@
     <setting name="localMavenRepoDir" value="Assets/GeneratedLocalRepo" />
     <setting name="patchAndroidManifest" value="True" />
     <setting name="projectExportEnabled" value="False" />
+    <setting name="useFullCustomMavenRepoPathWhenExport" value="True" />
+    <setting name="useFullCustomMavenRepoPathWhenNotExport" value="False" />
     <setting name="useJetifier" value="True" />
   </settings>
 </dependencies>

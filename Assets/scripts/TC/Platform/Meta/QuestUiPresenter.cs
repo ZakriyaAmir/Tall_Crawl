@@ -4,17 +4,22 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Moves overlay canvases onto the VR rig. Menus are a readable panel. The gameplay HUD is a
-/// larger transparent layer so the score and currencies sit at the edges and the trunk shows through.
+/// Places all canvases cleanly in 3D WorldSpace (never glued to the player's head):
+/// - MainMenu: fixed at one world position in front of initial eye pose; player can look around freely.
+/// - Gameplay: anchored to QuestViewRig's orbit frame around the trunk, not HMD head rotation.
 /// </summary>
+[DefaultExecutionOrder(110)]
 public sealed class QuestUiPresenter : MonoBehaviour
 {
-    const float MenuDistance = 1.9f;
-    const float MenuWidth = 1.12f;
+    const float MenuDistance = 1.95f;
+    const float MenuWidth = 1.18f;
     const float HudDistance = 2.45f;
     const float HudWidth = 1.7f;
 
     Transform _anchor;
+    Transform _menuOrigin;
+    bool _menuAnchorLocked;
+    float _menuLockTimer;
 
     void OnEnable()
     {
@@ -29,41 +34,92 @@ public sealed class QuestUiPresenter : MonoBehaviour
     void OnScene(Scene scene, LoadSceneMode mode)
     {
         _anchor = null;
+        _menuOrigin = null;
+        _menuAnchorLocked = false;
+        _menuLockTimer = 0f;
     }
 
     void LateUpdate()
     {
         var cam = Camera.main;
         if (cam == null) return;
-        EnsureAnchor(cam);
+
+        bool isGameplay = player.Instance != null;
+        if (!isGameplay) EnsureMenuCameraTracking(cam);
+
+        EnsureAnchor(cam, isGameplay);
         var canvases = FindObjectsOfType<Canvas>(true);
         for (int i = 0; i < canvases.Length; i++)
             Present(canvases[i], cam);
-        PositionAnchor(cam);
+
+        if (isGameplay)
+            PositionGameplayAnchor(cam);
     }
 
-    void EnsureAnchor(Camera cam)
+    void EnsureMenuCameraTracking(Camera cam)
     {
-        if (_anchor != null) return;
-        var go = new GameObject("QuestUiAnchor");
-        _anchor = go.transform;
-        PositionAnchor(cam);
+        if (_menuOrigin == null && cam.transform.parent == null)
+        {
+            _menuOrigin = new GameObject("QuestMenuOrigin").transform;
+            _menuOrigin.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            cam.transform.SetParent(_menuOrigin, false);
+            cam.transform.localPosition = Vector3.zero;
+            cam.transform.localRotation = Quaternion.identity;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 500f;
+            cam.stereoTargetEye = StereoTargetEyeMask.Both;
+        }
+        QuestViewRig.EnsureHeadTracking(cam);
     }
 
-    void PositionAnchor(Camera cam)
+    void EnsureAnchor(Camera cam, bool isGameplay)
+    {
+        if (_anchor == null)
+        {
+            var go = new GameObject("QuestUiAnchor");
+            _anchor = go.transform;
+            if (isGameplay) PositionGameplayAnchor(cam);
+            else PositionInitialMenuAnchor(cam);
+        }
+        if (!isGameplay && !_menuAnchorLocked)
+        {
+            _menuLockTimer += Time.unscaledDeltaTime;
+            PositionInitialMenuAnchor(cam);
+            if (cam.transform.localPosition.y > 0.25f || cam.transform.localRotation != Quaternion.identity || _menuLockTimer > 0.35f)
+                _menuAnchorLocked = true;
+        }
+    }
+
+    void PositionInitialMenuAnchor(Camera cam)
     {
         if (_anchor == null || cam == null) return;
-        // Yaw-only follow, slightly below eye level, so the panel stays comfortable while the head looks at the trunk.
+        float eyeY = cam.transform.position.y > 0.25f ? cam.transform.position.y : 1.35f;
         Vector3 flat = cam.transform.forward;
         flat.y = 0f;
         if (flat.sqrMagnitude < 1e-4f) flat = Vector3.forward;
+        _anchor.SetPositionAndRotation(new Vector3(cam.transform.position.x, eyeY - 0.08f, cam.transform.position.z), Quaternion.LookRotation(flat.normalized, Vector3.up));
+    }
+
+    void PositionGameplayAnchor(Camera cam)
+    {
+        if (_anchor == null || cam == null) return;
+        // Anchor to QuestViewRig's orbit frame (play area facing the trunk), NOT HMD head orientation!
+        var viewRig = GetComponent<QuestViewRig>();
+        Transform space = (viewRig != null && viewRig.RigTransform != null)
+            ? viewRig.RigTransform
+            : (cam.transform.parent != null ? cam.transform.parent : cam.transform);
+
+        Vector3 flat = space.forward;
+        flat.y = 0f;
+        if (flat.sqrMagnitude < 1e-4f) flat = Vector3.forward;
         flat.Normalize();
-        _anchor.SetPositionAndRotation(cam.transform.position + Vector3.down * 0.08f, Quaternion.LookRotation(flat, Vector3.up));
+        _anchor.SetPositionAndRotation(space.position + Vector3.up * 0.25f, Quaternion.LookRotation(flat, Vector3.up));
     }
 
     void Present(Canvas canvas, Camera cam)
     {
-        if (canvas == null || canvas.name == "QuestPointer") return;
+        if (canvas == null || !canvas.isRootCanvas || canvas.name == "QuestPointer") return;
         bool hud = canvas.name == "TC_GameUI";
         bool menu = canvas.name == "TC_MenuUI" || canvas.name.StartsWith("TC_");
         if (!hud && !menu) return;
@@ -72,16 +128,16 @@ public sealed class QuestUiPresenter : MonoBehaviour
         var scaler = canvas.GetComponent<CanvasScaler>();
         Vector2 size = scaler != null ? scaler.referenceResolution : new Vector2(1080f, 1920f);
         if (size.x < 10f) size = new Vector2(1080f, 1920f);
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = cam;
+        if (canvas.renderMode != RenderMode.WorldSpace) canvas.renderMode = RenderMode.WorldSpace;
+        if (canvas.worldCamera != cam) canvas.worldCamera = cam;
         rt.sizeDelta = size;
         float width = hud ? HudWidth : MenuWidth;
         float distance = hud ? HudDistance : MenuDistance;
         float scale = width / size.x;
         rt.localScale = Vector3.one * scale;
-        rt.SetParent(_anchor, false);
+        if (rt.parent != _anchor) rt.SetParent(_anchor, false);
         rt.localRotation = Quaternion.identity;
-        rt.localPosition = new Vector3(0f, hud ? 0.05f : -0.12f, distance);
+        rt.localPosition = new Vector3(0f, hud ? 0.05f : -0.10f, distance);
         var raycaster = canvas.GetComponent<GraphicRaycaster>();
         if (raycaster != null) raycaster.blockingObjects = GraphicRaycaster.BlockingObjects.None;
     }

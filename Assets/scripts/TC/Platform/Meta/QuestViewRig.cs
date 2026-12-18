@@ -2,10 +2,12 @@
 using System;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 
 /// <summary>
 /// Puts the VR head where the phone camera sits: outside the trunk, looking back at the spider.
-/// Head tracking is the camera's local pose. The rig carries the gameplay orbit.
+/// Head tracking is the camera's local pose via bound TrackedPoseDriver. The rig carries the gameplay orbit.
 /// </summary>
 [DefaultExecutionOrder(100)]
 public sealed class QuestViewRig : MonoBehaviour
@@ -19,6 +21,12 @@ public sealed class QuestViewRig : MonoBehaviour
     bool _detached;
     bool _passthroughCleared;
 
+    static InputAction _hmdPosAction;
+    static InputAction _hmdRotAction;
+    static InputAction _hmdStateAction;
+
+    public Transform RigTransform => _rig;
+
     void LateUpdate()
     {
         var body = player.Instance != null ? player.Instance.p1 : null;
@@ -26,11 +34,52 @@ public sealed class QuestViewRig : MonoBehaviour
         if (body == null || cam == null) return;
         _cam = cam;
         EnsureRig(cam, body);
+        EnsureHeadTracking(cam);
         Vector3 worldPos = body.TransformPoint(MobileLocalPos);
         Quaternion worldRot = body.rotation * MobileLocalRot;
         _rig.SetPositionAndRotation(worldPos, worldRot);
         PrepareCamera(cam);
         if (!_passthroughCleared) _passthroughCleared = DisablePassthrough();
+    }
+
+    public static void EnsureHeadTracking(Camera cam)
+    {
+        if (cam == null) return;
+        if (!FindFirstObjectByType<OVRManager>())
+        {
+            var ovrGo = new GameObject("QuestOVRManager");
+            var ovr = ovrGo.AddComponent<OVRManager>();
+            ovr.trackingOriginType = OVRManager.TrackingOrigin.FloorLevel;
+        }
+
+        var tpd = cam.GetComponent<TrackedPoseDriver>();
+        if (tpd == null) tpd = cam.gameObject.AddComponent<TrackedPoseDriver>();
+
+        tpd.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
+        tpd.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
+
+        if (_hmdPosAction == null)
+        {
+            _hmdPosAction = new InputAction("XR_HMD_Pos", InputActionType.Value, "<XRHMD>/centerEyePosition", expectedControlType: "Vector3");
+            _hmdPosAction.Enable();
+        }
+        if (_hmdRotAction == null)
+        {
+            _hmdRotAction = new InputAction("XR_HMD_Rot", InputActionType.Value, "<XRHMD>/centerEyeRotation", expectedControlType: "Quaternion");
+            _hmdRotAction.Enable();
+        }
+        if (_hmdStateAction == null)
+        {
+            _hmdStateAction = new InputAction("XR_HMD_State", InputActionType.Value, "<XRHMD>/trackingState", expectedControlType: "Integer");
+            _hmdStateAction.Enable();
+        }
+
+        if (tpd.positionInput.action == null)
+            tpd.positionInput = new InputActionProperty(_hmdPosAction);
+        if (tpd.rotationInput.action == null)
+            tpd.rotationInput = new InputActionProperty(_hmdRotAction);
+        if (tpd.trackingStateInput.action == null)
+            tpd.trackingStateInput = new InputActionProperty(_hmdStateAction);
     }
 
     void EnsureRig(Camera cam, Transform body)

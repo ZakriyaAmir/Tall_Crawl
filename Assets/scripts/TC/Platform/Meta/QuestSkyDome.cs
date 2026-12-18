@@ -9,24 +9,33 @@ public sealed class QuestSkyDome : MonoBehaviour
 {
     const float Radius = 40f;
     Transform _dome;
+    bool _failed;
 
     void LateUpdate()
     {
+        if (_failed) return;
         var cam = Camera.main;
         if (cam == null) return;
-        if (_dome == null) _dome = Build();
+        if (_dome == null)
+        {
+            _dome = Build();
+            if (_dome == null) { _failed = true; return; }
+        }
         _dome.position = cam.transform.position;
         _dome.rotation = Quaternion.identity;
     }
 
     static Transform Build()
     {
+        var resMat = Resources.Load<Material>("Quest/QuestSkyDomeMat");
+        Shader shader = resMat ? resMat.shader : (Shader.Find("TallCrawl/QuestSkyDome") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default"));
+        if (shader == null) return null;
+
         var go = new GameObject("QuestSkyDome");
         var meshFilter = go.AddComponent<MeshFilter>();
         meshFilter.sharedMesh = Sphere(28, 18);
         var renderer = go.AddComponent<MeshRenderer>();
-        var shader = Shader.Find("TallCrawl/QuestSkyDome");
-        var mat = new Material(shader != null ? shader : Shader.Find("Unlit/Color"));
+        var mat = resMat ? new Material(resMat) : new Material(shader);
         mat.color = new Color(0.55f, 0.78f, 0.95f, 1f);
         renderer.sharedMaterial = mat;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

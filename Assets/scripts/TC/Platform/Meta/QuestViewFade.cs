@@ -18,9 +18,14 @@ public sealed class QuestViewFade : MonoBehaviour
         if (cam == null) return;
         if (_mat == null)
         {
-            var shader = Shader.Find("Hidden/TallCrawl/QuestViewFade");
-            if (shader == null) return;
-            _mat = new Material(shader);
+            var resMat = Resources.Load<Material>("Quest/QuestViewFadeMat");
+            if (resMat != null) _mat = new Material(resMat);
+            else
+            {
+                var shader = Shader.Find("Hidden/TallCrawl/QuestViewFade");
+                if (shader == null) return;
+                _mat = new Material(shader);
+            }
         }
         if (_hooked == cam) return;
         if (_hooked != null && _buffer != null) _hooked.RemoveCommandBuffer(CameraEvent.AfterEverything, _buffer);

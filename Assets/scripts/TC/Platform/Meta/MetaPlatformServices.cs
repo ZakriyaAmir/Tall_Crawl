@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Oculus.Platform;
 using Oculus.Platform.Models;
 using UnityEngine;
+using Application = UnityEngine.Application;
 
 /// <summary>
 /// Meta Quest store services: Horizon entitlement, add-on IAP, no-op ads, and analytics.

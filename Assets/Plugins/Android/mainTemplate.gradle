@@ -4,25 +4,11 @@ apply from: '../shared/keepUnitySymbols.gradle'
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-// Android Resolver Dependencies Start
-// Android Resolver Dependencies End
 **DEPS**}
 
-// Android Resolver Exclusions Start
 android {
     namespace "com.unity3d.player"
     ndkVersion "**NDKVERSION**"
-  packaging {
-      exclude ('/lib/armeabi/*' + '*')
-      exclude ('/lib/armeabi-v7a/*' + '*')
-      exclude ('/lib/mips/*' + '*')
-      exclude ('/lib/mips64/*' + '*')
-      exclude ('/lib/x86/*' + '*')
-      exclude ('/lib/x86_64/*' + '*')
-  }
-}
-// Android Resolver Exclusions End
-android {
     ndkPath "**NDKPATH**"
 
     compileSdkVersion **APIVERSION**
@@ -34,6 +20,7 @@ android {
     }
 
     defaultConfig {
+**DEFAULT_CONFIG_SETUP**
         minSdk **MINSDK**
         targetSdk **TARGETSDK**
         ndk {

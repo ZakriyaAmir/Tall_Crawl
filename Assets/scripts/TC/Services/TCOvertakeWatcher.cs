@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
 using Unity.Notifications.Android;
 #endif
 
@@ -172,7 +172,7 @@ public sealed class TCOvertakeWatcher : MonoBehaviour
 
     static void Notify(string title, string body)
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
         try
         {
             if (!AndroidNotificationCenter.Initialize()) return;

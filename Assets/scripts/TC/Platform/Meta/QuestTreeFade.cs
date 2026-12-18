@@ -33,16 +33,18 @@ public sealed class QuestTreeFade : MonoBehaviour
     void Ensure()
     {
         if (_top != null) return;
-        var shader = Shader.Find("TallCrawl/QuestHeightFog");
-        _topMat = MakeMat(shader, true);
-        _bottomMat = MakeMat(shader, false);
+        var resMat = Resources.Load<Material>("Quest/QuestHeightFogMat");
+        var shader = resMat ? resMat.shader : (Shader.Find("TallCrawl/QuestHeightFog") ?? Shader.Find("Unlit/Transparent") ?? Shader.Find("Sprites/Default"));
+        if (shader == null) return;
+        _topMat = MakeMat(resMat, shader, true);
+        _bottomMat = MakeMat(resMat, shader, false);
         _top = Shell("QuestFadeTop", _topMat);
         _bottom = Shell("QuestFadeBottom", _bottomMat);
     }
 
-    static Material MakeMat(Shader shader, bool fadeUp)
+    static Material MakeMat(Material resMat, Shader shader, bool fadeUp)
     {
-        var mat = new Material(shader != null ? shader : Shader.Find("Unlit/Transparent"));
+        var mat = resMat ? new Material(resMat) : new Material(shader);
         mat.color = new Color(0.62f, 0.8f, 0.95f, 1f);
         if (mat.HasProperty("_FadeUp")) mat.SetFloat("_FadeUp", fadeUp ? 1f : 0f);
         return mat;
