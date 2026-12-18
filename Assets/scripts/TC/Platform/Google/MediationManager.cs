@@ -595,4 +595,11 @@ public class MediationManager : MonoBehaviour
     //}
 }
 */
+
+#else
+using UnityEngine;
+public class MediationManager : MonoBehaviour
+{
+    public static MediationManager instance;
+}
 #endif

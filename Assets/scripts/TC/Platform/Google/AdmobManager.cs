@@ -479,4 +479,12 @@ public class AdmobManager : MonoBehaviour
     }
 }
 
+
+#else
+using UnityEngine;
+public class AdmobManager : MonoBehaviour
+{
+    public static AdmobManager Instance { get; private set; }
+    void Awake() { Instance = this; }
+}
 #endif
