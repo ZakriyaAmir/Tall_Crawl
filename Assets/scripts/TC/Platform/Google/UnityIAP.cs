@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using Firebase.Analytics;
 using System;
 using System.Collections.Generic;
@@ -404,3 +405,4 @@ public class UnityIAP : MonoBehaviour, IStoreListener
         GeneralFunctionl(inAppProductIdIndex);
     }
 }
+#endif

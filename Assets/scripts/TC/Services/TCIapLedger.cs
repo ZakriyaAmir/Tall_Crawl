@@ -93,7 +93,7 @@ public static class TCIapLedger
         Replace(s);
         PlayerPrefs.Save();
         Debug.Log("[IAP] ledger recorded " + productId + " tx=" + id + " coins+" + coins + " gems+" + gems);
-        TCCloudSave.SaveNow(); // purchases are pushed to Saved Games right away
+        if (PlatformServices.Account != null) PlatformServices.Account.SaveCloudNow();
     }
 
     /// Union of two ledgers (transactions by id, owned by product id).

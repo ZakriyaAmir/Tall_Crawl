@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -405,3 +406,5 @@ public static class TCCloudSave
         void Flush() { long w = (long)_acc; if (w > 0) { _acc -= w; AddPlayTime(w); } }
     }
 }
+
+#endif

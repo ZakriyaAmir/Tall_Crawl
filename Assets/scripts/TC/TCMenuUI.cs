@@ -33,10 +33,17 @@ public partial class TCMenuUI : MonoBehaviour
         TCServices.ApplyMaxDeviceRefreshRate(); Time.timeScale = 1; TCSave.Apply();
         try { BuildPreview(); } catch (System.Exception e) { Debug.LogException(e); }
         try { BuildUI(); } catch (System.Exception e) { Debug.LogException(e); }
-        UnityIAP.OnIAPInitialized += RefreshShopPrices;
+        var iap = PlatformServices.Iap;
+        if (iap != null)
+        {
+            iap.Initialized -= RefreshShopPrices;
+            iap.Initialized += RefreshShopPrices;
+            if (iap.IsInitialized) RefreshShopPrices();
+        }
         TCSave.Changed += Refresh;
         try { Refresh(); } catch (System.Exception e) { Debug.LogException(e); }
-        TCPlayGames.Changed += RefreshGpgsUI;
+        var account = PlatformServices.Account;
+        if (account != null) account.Changed += RefreshGpgsUI;
         try { RefreshGpgsUI(); } catch (System.Exception e) { Debug.LogException(e); }
         StartCoroutine(PlaySplashAndEntrance());
         try { TCSkins.CheckAchievements(); } catch (System.Exception e) { Debug.LogException(e); }
@@ -107,7 +114,14 @@ public partial class TCMenuUI : MonoBehaviour
         TCTheme.MenuBackground(canvas.transform.Find("BG"));
     }
     void Co(IEnumerator e) { if (Application.isPlaying) StartCoroutine(e); }
-    void OnDestroy() { TCSave.Changed -= Refresh; TCPlayGames.Changed -= RefreshGpgsUI; LeaderboardProfile.Changed -= RefreshSettingsProfile; UnityIAP.OnIAPInitialized -= RefreshShopPrices; if (rt) rt.Release(); }
+    void OnDestroy()
+    {
+        TCSave.Changed -= Refresh;
+        if (PlatformServices.Account != null) PlatformServices.Account.Changed -= RefreshGpgsUI;
+        LeaderboardProfile.Changed -= RefreshSettingsProfile;
+        if (PlatformServices.Iap != null) PlatformServices.Iap.Initialized -= RefreshShopPrices;
+        if (rt) rt.Release();
+    }
     static void StopMenuMusic()
     {
         var m = GameObject.Find("bgm");
@@ -171,7 +185,7 @@ public partial class TCMenuUI : MonoBehaviour
     IEnumerator OpenDailyWhenReady()
     {
         yield return new WaitForSecondsRealtime(4.2f);
-        while (TCPlayGames.StartupSignInInProgress)
+        while (PlatformServices.Account != null && PlatformServices.Account.StartupSignInInProgress)
             yield return null;
         OpenDaily();
     }
@@ -1025,7 +1039,11 @@ public partial class TCMenuUI : MonoBehaviour
                 if (own) skinActionText.text = TCSave.SelectedSkin == selectedCard ? "EQUIPPED" : "SELECT";
                 else if (d.unlock == SkinUnlock.Coins) { skinActionText.text = "BUY " + d.amount; skinAction.interactable = true; }
                 else if (d.unlock == SkinUnlock.Gems) { skinActionText.text = "BUY " + d.amount + " GEMS"; skinAction.interactable = true; }
-                else if (d.unlock == SkinUnlock.Ads) skinActionText.text = "WATCH AD (" + TCSave.SkinAdsWatched(selectedCard) + "/" + d.amount + ")";
+                else if (d.unlock == SkinUnlock.Ads)
+                {
+                    if (!TCServices.AdsSupported) { skinActionText.text = "ADS UNAVAILABLE"; skinAction.interactable = false; }
+                    else skinActionText.text = "WATCH AD (" + TCSave.SkinAdsWatched(selectedCard) + "/" + d.amount + ")";
+                }
                 else { skinActionText.text = d.UnlockText; skinAction.interactable = false; }
             }
         }
@@ -1064,7 +1082,11 @@ public partial class TCMenuUI : MonoBehaviour
                 if (skinAction) StartCoroutine(TCUI.Punch(skinAction.transform, 0.3f, 0.22f));
             }
         }
-        else if (d.unlock == SkinUnlock.Ads) TCServices.Rewarded(() => { TCSave.AddSkinAd(i); TCSkins.CheckAchievements(); if (TCSave.SkinOwned(i)) { EquipSelectedSkin(i, d); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_ad_unlock", ("skin_id", i), ("skin_name", d.name)); } RefreshSkinGrid(); }, "skin");
+        else if (d.unlock == SkinUnlock.Ads)
+        {
+            if (!TCServices.AdsSupported) { Toast("Ads are not available here"); return; }
+            TCServices.Rewarded(() => { TCSave.AddSkinAd(i); TCSkins.CheckAchievements(); if (TCSave.SkinOwned(i)) { EquipSelectedSkin(i, d); Toast("Unlocked " + d.name + "!"); TCServices.Log("skin_ad_unlock", ("skin_id", i), ("skin_name", d.name)); } RefreshSkinGrid(); }, "skin");
+        }
         RefreshSkinGrid();
     }
 
@@ -1148,9 +1170,9 @@ public partial class TCMenuUI : MonoBehaviour
         }
 
         // Gems Section
-        for (int g = 0; g < UnityIAP.GemProductIDs.Length; g++)
+        for (int g = 0; g < StoreCatalog.GemIds.Length; g++)
         {
-            int pack = g, gems = UnityIAP.GemPackAmounts[g];
+            int pack = g, gems = StoreCatalog.GemAmounts[g];
             var gb = card.Find("Gems" + g)?.GetComponent<Button>();
             if (!gb) continue;
 
@@ -1180,6 +1202,7 @@ public partial class TCMenuUI : MonoBehaviour
                 int adCoins = TCConfig.I.adCoinReward;
                 TCServices.Rewarded(() => { TCSave.Coins += adCoins; Toast("+" + adCoins + " coins"); TCServices.Log("free_coins_claimed", "coins", adCoins); }, "shop_coins");
             });
+            if (!TCServices.AdsSupported) free.gameObject.SetActive(false);
         }
 
         // Bottom Actions (Restore & Close)
@@ -1207,7 +1230,7 @@ public partial class TCMenuUI : MonoBehaviour
         if (!card) return;
 
         // Gems 0..3
-        for (int g = 0; g < UnityIAP.GemProductIDs.Length; g++)
+        for (int g = 0; g < StoreCatalog.GemIds.Length; g++)
         {
             var gb = card.Find("Gems" + g);
             if (!gb) continue;
@@ -1215,7 +1238,7 @@ public partial class TCMenuUI : MonoBehaviour
             if (!pt) pt = gb.Find("PriceText")?.GetComponent<TextMeshProUGUI>();
             if (pt)
             {
-                var lp = UnityIAP.Instance ? UnityIAP.Instance.LocalizedPrice(UnityIAP.GemProductIDs[g]) : null;
+                var lp = PlatformServices.Iap != null ? PlatformServices.Iap.LocalizedPrice(StoreCatalog.GemIds[g]) : null;
                 pt.text = !string.IsNullOrEmpty(lp) ? lp : (g < gemFallbackPrices.Length ? gemFallbackPrices[g] : pt.text);
             }
         }
@@ -1229,8 +1252,8 @@ public partial class TCMenuUI : MonoBehaviour
             if (!pt) pt = pb.Find("PriceText")?.GetComponent<TextMeshProUGUI>();
             if (pt)
             {
-                var lp = (UnityIAP.Instance != null && UnityIAP.Instance.kProductIDs != null && p < UnityIAP.Instance.kProductIDs.Length)
-                    ? UnityIAP.Instance.LocalizedPrice(UnityIAP.Instance.kProductIDs[p]) : null;
+                var lp = (PlatformServices.Iap != null && p < StoreCatalog.CoreIds.Length)
+                    ? PlatformServices.Iap.LocalizedPrice(StoreCatalog.CoreIds[p]) : null;
                 pt.text = !string.IsNullOrEmpty(lp) ? lp : (p < packFallbackPrices.Length ? packFallbackPrices[p] : pt.text);
             }
         }
@@ -1248,7 +1271,7 @@ public partial class TCMenuUI : MonoBehaviour
             {
                 try
                 {
-                    UnityIAP.Instance?.RestorePurchases();
+                    if (PlatformServices.Iap != null) PlatformServices.Iap.RestorePurchases();
                 }
                 catch (System.Exception ex)
                 {
@@ -1307,8 +1330,9 @@ public partial class TCMenuUI : MonoBehaviour
         else cheatHint = card.Find("CheatHint").GetComponent<TextMeshProUGUI>();
 #endif
         TCUI.Place((RectTransform)TCUI.Btn("Privacy", card, "PRIVACY POLICY", TCUI.Sky, () => { FeedCheat(TCCheatCode.Kind.Other); Application.OpenURL(TCAssets.I.privacyUrl); }, 42).transform, new Vector2(0.5f, 0.5f), new Vector2(0, -115), new Vector2(620, 105));
-        BuildGpgsSettingsButton(card); // Sign in with Google Play (between PRIVACY POLICY and DONE)
+        BuildGpgsSettingsButton(card); // Store account sign-in (between PRIVACY POLICY and DONE)
         BuildSettingsProfileButton(card); // PROFILE: change leaderboard name + country
+        if (TCSettingsExtras.BuildMenu != null) TCSettingsExtras.BuildMenu(card);
         var tutBtn = card.Find("Tutorial");
         if (tutBtn) tutBtn.gameObject.SetActive(false);
         TCUI.Place((RectTransform)TCUI.Btn("Close", card, "DONE", TCUI.Mint, () => { FeedCheat(TCCheatCode.Kind.Other); TCUI.Hide(this, settingsPanel); }, 50).transform, new Vector2(0.5f, 0), new Vector2(0, 95), new Vector2(420, 115));

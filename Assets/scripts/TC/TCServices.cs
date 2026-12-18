@@ -1,133 +1,29 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-#if !UNITY_EDITOR
-using Firebase;
-using Firebase.Analytics;
-using Firebase.Extensions;
-#endif
 
-/// Safe wrappers around the existing Ads / IAP / Firebase managers, so gameplay never throws
-/// when a manager is missing (e.g. starting the gameplay scene directly in the editor).
+/// Safe wrappers around store ads, IAP, and analytics (see PlatformServices).
+/// Gameplay calls this class. Haptics and the display refresh-rate boost stay here because they are device features, not store features.
 public static class TCServices
 {
-#if !UNITY_EDITOR
-    // Events logged before CheckAndFixDependenciesAsync finishes are queued. Calling LogEvent during
-    // that check throws "Don't call other Firebase functions while CheckDependencies is running."
-    static bool _analyticsStarted, _analyticsReady, _analyticsFailed;
-    static readonly List<(string name, Parameter[] args)> _analyticsQueue = new List<(string, Parameter[])>();
-    static readonly object _analyticsGate = new object();
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void BootAnalytics()
+    public static bool AdsSupported
     {
-        EnsureAnalytics();
-    }
-
-    static void EnsureAnalytics()
-    {
-        lock (_analyticsGate)
+        get
         {
-            if (_analyticsStarted) return;
-            _analyticsStarted = true;
-        }
-        try
-        {
-            FirebaseBootstrap.ReadyTask.ContinueWithOnMainThread(task =>
-            {
-                try
-                {
-                    if (task.IsFaulted || task.IsCanceled || task.Result != DependencyStatus.Available)
-                    {
-                        _analyticsFailed = true;
-                        lock (_analyticsGate) _analyticsQueue.Clear();
-                        var why = task.IsFaulted && task.Exception != null
-                            ? task.Exception.GetBaseException().Message
-                            : (task.IsCanceled ? "canceled" : task.Result.ToString());
-                        Debug.LogWarning("[TCAnalytics] Firebase unavailable (" + why + "); events will be dropped.");
-                        return;
-                    }
-                    if (FirebaseApp.DefaultInstance == null)
-                    {
-                        _analyticsFailed = true;
-                        lock (_analyticsGate) _analyticsQueue.Clear();
-                        Debug.LogWarning("[TCAnalytics] no default FirebaseApp.");
-                        return;
-                    }
-                    FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
-                    List<(string name, Parameter[] args)> pending;
-                    lock (_analyticsGate)
-                    {
-                        _analyticsReady = true;
-                        pending = new List<(string, Parameter[])>(_analyticsQueue);
-                        _analyticsQueue.Clear();
-                    }
-                    foreach (var e in pending) SendAnalytics(e.name, e.args);
-                    Debug.Log("[TCAnalytics] collection enabled; flushed " + pending.Count + " queued event(s).");
-                }
-                catch (Exception e)
-                {
-                    _analyticsFailed = true;
-                    Debug.LogWarning("[TCAnalytics] init failed: " + e.Message);
-                }
-            });
-        }
-        catch (Exception e)
-        {
-            _analyticsFailed = true;
-            Debug.LogWarning("[TCAnalytics] init failed: " + e.Message);
+            if (Application.isEditor) return true;
+            var ads = PlatformServices.Ads;
+            return ads == null || ads.SupportsAds;
         }
     }
-
-    static void SendAnalytics(string evt, Parameter[] list)
-    {
-        try
-        {
-            if (list == null || list.Length == 0) FirebaseAnalytics.LogEvent(evt);
-            else FirebaseAnalytics.LogEvent(evt, list);
-        }
-        catch (Exception) { }
-    }
-
-    static void EnqueueAnalytics(string evt, Parameter[] list)
-    {
-        EnsureAnalytics();
-        bool sendNow = false;
-        lock (_analyticsGate)
-        {
-            if (_analyticsFailed) return;
-            if (_analyticsReady) sendNow = true;
-            else _analyticsQueue.Add((evt, list));
-        }
-        if (sendNow) SendAnalytics(evt, list);
-    }
-
-    static Parameter[] ToAnalyticsParams((string key, object value)[] parameters)
-    {
-        if (parameters == null || parameters.Length == 0) return null;
-        var list = new Parameter[parameters.Length];
-        for (int i = 0; i < parameters.Length; i++)
-        {
-            string k = parameters[i].key;
-            object v = parameters[i].value;
-            if (v is long l) list[i] = new Parameter(k, l);
-            else if (v is int iv) list[i] = new Parameter(k, (long)iv);
-            else if (v is double d) list[i] = new Parameter(k, d);
-            else if (v is float f) list[i] = new Parameter(k, (double)f);
-            else if (v is bool b) list[i] = new Parameter(k, b ? 1L : 0L);
-            else list[i] = new Parameter(k, v != null ? v.ToString() : "");
-        }
-        return list;
-    }
-#endif
 
     public static void Log(string evt, string param = null, long value = 0)
     {
 #if !UNITY_EDITOR
         try
         {
-            if (param == null) EnqueueAnalytics(evt, null);
-            else EnqueueAnalytics(evt, new[] { new Parameter(param, value) });
+            var analytics = PlatformServices.Analytics;
+            if (analytics == null) return;
+            if (param == null) analytics.Log(evt, null);
+            else analytics.Log(evt, new[] { (param, (object)value) });
         }
         catch (Exception) { }
 #endif
@@ -138,8 +34,10 @@ public static class TCServices
 #if !UNITY_EDITOR
         try
         {
-            if (string.IsNullOrEmpty(param)) EnqueueAnalytics(evt, null);
-            else EnqueueAnalytics(evt, new[] { new Parameter(param, value ?? "") });
+            var analytics = PlatformServices.Analytics;
+            if (analytics == null) return;
+            if (string.IsNullOrEmpty(param)) analytics.Log(evt, null);
+            else analytics.Log(evt, new[] { (param, (object)(value ?? "")) });
         }
         catch (Exception) { }
 #endif
@@ -150,7 +48,9 @@ public static class TCServices
 #if !UNITY_EDITOR
         try
         {
-            EnqueueAnalytics(evt, ToAnalyticsParams(parameters));
+            var analytics = PlatformServices.Analytics;
+            if (analytics == null) return;
+            analytics.Log(evt, parameters);
         }
         catch (Exception) { }
 #endif
@@ -165,47 +65,49 @@ public static class TCServices
     {
         if (!HasInternet()) return false;
         if (Application.isEditor) return true; // Editor mock: always ready when internet is reachable
-        try
-        {
-            if (AdsManager.Instance != null)
-                return AdsManager.Instance.IsRewardedAdAvailable();
-        }
-        catch (Exception) { }
-        return false;
+        var ads = PlatformServices.Ads;
+        if (ads == null || !ads.SupportsAds) return false;
+        try { return ads.IsRewardedReady(); }
+        catch (Exception) { return false; }
     }
 
     /// Rewarded ads always play, even when NoAds is on (NoAds only hides banner + interstitial).
-    /// On device this shows the official Google AdMob test rewarded unit full-screen and grants
-    /// the reward only from AdmobManager's OnUserEarnedReward callback once the ad is closed. In the Editor
-    /// there is no visible panel: we log and grant so revive / x2 stay testable.
+    /// On device the active store shows the ad and grants the reward from its own callback.
+    /// In the Editor there is no visible panel: we log and grant so revive / x2 stay testable.
+    /// Stores that do not allow ads skip the placement and do not grant the reward.
     public static void Rewarded(Action onReward, string placement, Action onUnavailable = null)
     {
         Log("rewarded_request", "placement_" + placement, 1);
         if (Application.isEditor)
         {
             Debug.Log("[TCServices] Rewarded '" + placement + "' — editor: grant (no ad panel). NoAds=" + TCSave.NoAds);
-            onReward?.Invoke();
+            if (onReward != null) onReward();
+            return;
+        }
+        var ads = PlatformServices.Ads;
+        if (ads == null || !ads.SupportsAds)
+        {
+            Debug.Log("[TCServices] Rewarded '" + placement + "' skipped — ads are not available on this store");
+            if (onUnavailable != null) onUnavailable();
             return;
         }
         try
         {
-            if (AdsManager.Instance != null && AdsManager.Instance.RunRewardedAd(onReward))
+            if (ads.ShowRewarded(onReward))
             {
-                Debug.Log("[TCServices] Rewarded '" + placement + "' — showing AdMob test rewarded ad");
+                Debug.Log("[TCServices] Rewarded '" + placement + "' — showing rewarded ad");
                 return;
             }
         }
         catch (Exception e) { Debug.LogWarning("[TCServices] Rewarded show failed: " + e.Message); }
-        // Do not fall back to a custom overlay, and do not grant if the ad did not play.
         Debug.LogWarning("[TCServices] Rewarded '" + placement + "' not ready — reward not granted");
         if (onUnavailable != null)
         {
             onUnavailable();
         }
-        else
+        else if (TCMenuUI.Instance != null)
         {
-            if (TCMenuUI.Instance != null)
-                TCMenuUI.Instance.ShowToast("Ad is loading, please try again in a moment!");
+            TCMenuUI.Instance.ShowToast("Ad is loading, please try again in a moment!");
         }
     }
 
@@ -217,13 +119,12 @@ public static class TCServices
             Debug.Log("[TCServices] Interstitial — editor: skip (no ad panel)");
             return;
         }
+        var ads = PlatformServices.Ads;
+        if (ads == null || !ads.SupportsAds) return;
         try
         {
-            if (AdsManager.Instance != null)
-            {
-                AdsManager.Instance.RunInterstitialAd();
-                Log("interstitial_shown");
-            }
+            ads.ShowInterstitial();
+            Log("interstitial_shown");
         }
         catch (Exception e) { Debug.LogWarning("[TCServices] Interstitial failed: " + e.Message); }
     }
@@ -231,33 +132,33 @@ public static class TCServices
     public static void Banner(bool show)
     {
         if (TCSave.NoAds) show = false;
+        var ads = PlatformServices.Ads;
+        if (ads != null && !ads.SupportsAds && !Application.isEditor) show = false;
         TCSafeArea.BannerVisible = show;
         if (Application.isEditor) return;
+        if (ads == null || !ads.SupportsAds) return;
         try
         {
-            if (AdsManager.Instance != null)
-            {
-                if (show) AdsManager.Instance.RunBannerAd();
-                else AdsManager.Instance.HideBanner();
-            }
+            if (show) ads.ShowBanner();
+            else ads.HideBanner();
         }
         catch (Exception e) { Debug.LogWarning("[TCServices] Banner failed: " + e.Message); }
     }
 
-    /// productIndex maps to UnityIAP.kProductIDs (dummy IDs, see README).
+    /// productIndex maps to StoreCatalog.CoreIds (coins, no-ads, premium).
     public static void Buy(int productIndex, Action onSuccess)
     {
-        if (UnityIAP.Instance == null) { Debug.Log("IAP not initialised – granting in editor"); if (Application.isEditor) onSuccess?.Invoke(); return; }
-        UnityIAP.Instance.onPurchaseComplete = onSuccess;
-        UnityIAP.Instance.GeneralFunctionl(productIndex);
+        var iap = PlatformServices.Iap;
+        if (iap == null) { Debug.Log("IAP not initialised – granting in editor"); if (Application.isEditor && onSuccess != null) onSuccess(); return; }
+        iap.BuyCore(productIndex, onSuccess);
     }
 
-    /// Standalone gem pack purchase (pack index into UnityIAP.GemProductIDs, 10 gems per USD).
+    /// Standalone gem pack purchase (pack index into StoreCatalog.GemIds).
     public static void BuyGems(int pack, Action onSuccess)
     {
-        if (UnityIAP.Instance == null) { Debug.Log("IAP not initialised – granting in editor"); if (Application.isEditor) onSuccess?.Invoke(); return; }
-        UnityIAP.Instance.onPurchaseComplete = onSuccess;
-        UnityIAP.Instance.BuyGemPack(pack);
+        var iap = PlatformServices.Iap;
+        if (iap == null) { Debug.Log("IAP not initialised – granting in editor"); if (Application.isEditor && onSuccess != null) onSuccess(); return; }
+        iap.BuyGemPack(pack, onSuccess);
     }
 
 #if UNITY_IOS && !UNITY_EDITOR

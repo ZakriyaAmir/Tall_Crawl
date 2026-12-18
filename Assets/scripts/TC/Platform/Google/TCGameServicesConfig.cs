@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 /// <summary>
 /// Google Play Games Services IDs for Tall Crawl (package com.sillycon.tallcrawl).
 ///
@@ -21,3 +22,5 @@ public static class TCGameServicesConfig
     /// Saved Games snapshot that holds all progress + purchase state. Saved Games must be ON in Play Console.
     public const string SnapshotName = "tall_crawl_save_v1";
 }
+
+#endif

@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 /*using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -594,3 +595,4 @@ public class MediationManager : MonoBehaviour
     //}
 }
 */
+#endif

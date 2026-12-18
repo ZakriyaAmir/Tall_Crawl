@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using System.Threading.Tasks;
 using Firebase;
@@ -35,3 +36,5 @@ public static class FirebaseBootstrap
         }
     }
 }
+
+#endif

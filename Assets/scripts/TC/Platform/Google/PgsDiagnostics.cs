@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using UnityEngine;
 
@@ -140,3 +141,5 @@ public static class PgsDiagnostics
 #endif
     }
 }
+
+#endif

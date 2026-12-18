@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -356,3 +357,4 @@ public class AdsManager : MonoBehaviour
 #endif
     }
 }
+#endif

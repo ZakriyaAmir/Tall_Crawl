@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
@@ -477,3 +478,5 @@ public class AdmobManager : MonoBehaviour
         _isBannerLoading = false;
     }
 }
+
+#endif

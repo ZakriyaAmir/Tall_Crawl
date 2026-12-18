@@ -47,13 +47,24 @@ public static class TCLeaderboard
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot()
     {
-        // Only the Play Games profile picture goes to the leaderboard row (never the account name); signed out = default avatar.
-        LeaderboardProfile.AvatarUrlProvider = () => TCPlayGames.IsSignedIn ? TCPlayGames.AvatarUrl : null;
-        TCPlayGames.Changed -= LeaderboardProfile.RefreshAvatar;
-        TCPlayGames.Changed += LeaderboardProfile.RefreshAvatar;
+        // Only the store profile picture goes to the leaderboard row (never the account name); signed out = default avatar.
+        LeaderboardProfile.AvatarUrlProvider = () =>
+        {
+            var account = PlatformServices.Account;
+            return account != null && account.IsSignedIn ? account.AvatarUrl : null;
+        };
+        PlatformServices.WhenReady(HookStoreAvatar);
         // Name/country saved or identity restored from cloud save: make sure the best is on that row.
         LeaderboardProfile.Changed -= OnProfileChanged;
         LeaderboardProfile.Changed += OnProfileChanged;
+    }
+
+    static void HookStoreAvatar()
+    {
+        var account = PlatformServices.Account;
+        if (account == null) return;
+        account.Changed -= LeaderboardProfile.RefreshAvatar;
+        account.Changed += LeaderboardProfile.RefreshAvatar;
     }
 
     static void OnProfileChanged()

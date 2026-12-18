@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using System;
@@ -403,3 +404,5 @@ public sealed class PushNotificationService : MonoBehaviour
     }
 #endif
 }
+
+#endif

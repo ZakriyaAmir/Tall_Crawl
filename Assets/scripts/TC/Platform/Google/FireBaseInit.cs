@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -45,3 +46,5 @@ public class FireBaseInit : MonoBehaviour
         Debug.Log("FireBase Log Sent: " + logString);
     }
 }
+
+#endif

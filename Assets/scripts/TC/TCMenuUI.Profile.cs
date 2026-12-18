@@ -38,7 +38,7 @@ public partial class TCMenuUI
         while (!splashFinished) yield return null;
         // Give Play Games sign-in + cloud save a chance to restore a name saved on another device / before reinstall.
         float t0 = Time.realtimeSinceStartup;
-        while ((TCPlayGames.StartupSignInInProgress || TCCloudSave.IsBusy) && Time.realtimeSinceStartup - t0 < 12f)
+        while (PlatformServices.Account != null && (PlatformServices.Account.StartupSignInInProgress || PlatformServices.Account.CloudSaveBusy) && Time.realtimeSinceStartup - t0 < 12f)
             yield return null;
         yield return new WaitForSecondsRealtime(0.4f);
         while (!this || SceneManager.GetActiveScene().name != "MainMenu") yield return null;
