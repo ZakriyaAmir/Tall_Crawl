@@ -239,6 +239,26 @@ public class player : MonoBehaviour
             TCTimeDilation.TriggerCooldown();
         }
 
+        // Store controller (Quest) feeds the same turn / jump / slow-mo paths. Touch is skipped only while that source asks.
+        TCSteerInput.TickFrame();
+        if (TCSteerInput.IsActive)
+        {
+            if (steerAllowed && Mathf.Abs(TCSteerInput.TurnAxis) > 0.01f)
+            {
+                targetYaw -= TCSteerInput.TurnAxis * C.keyboardTurnSpeed * TCSave.Sensitivity * dt;
+                OnTurned?.Invoke();
+            }
+            if (jumpAllowed && TCSteerInput.ConsumeJump()) jump();
+            if (TCSteerInput.ConsumeSlowMo()
+                && slowmoAllowed
+                && playerInteract.CooldownInventory > 0
+                && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive))
+            {
+                TCTimeDilation.TriggerCooldown();
+            }
+            if (TCSteerInput.SuppressTouch) return;
+        }
+
         // Touch, falling back to mouse in the editor
         bool down, held, up; Vector2 p;
         if (Input.touchCount > 0)

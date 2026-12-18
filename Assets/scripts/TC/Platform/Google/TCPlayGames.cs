@@ -1,3 +1,4 @@
+#if !TALLCRAWL_META
 using System;
 using System.Collections;
 using UnityEngine;
@@ -355,3 +356,5 @@ public static class TCAutomation
         return false;
     }
 }
+
+#endif

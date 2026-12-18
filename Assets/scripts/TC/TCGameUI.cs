@@ -1977,6 +1977,7 @@ public class TCGameUI : MonoBehaviour
         Toggle(card, "Sound", -174, () => TCSave.Sound, v => TCSave.Sound = v);
         Toggle(card, "Music", -294, () => TCSave.Music, v => { TCSave.Music = v; gm.SetMusic(v); });
         Toggle(card, "Vibration", -414, () => TCSave.Vibration, v => TCSave.Vibration = v);
+        if (TCSettingsExtras.BuildPause != null) TCSettingsExtras.BuildPause(card);
     }
     public static void Toggle(RectTransform card, string label, float y, System.Func<bool> get, System.Action<bool> set, float width = 600)
     {

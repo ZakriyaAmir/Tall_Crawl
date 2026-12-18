@@ -85,7 +85,8 @@ public partial class TCMenuUI
         }
         else if (!Application.isPlaying)
         {
-            gpgsSettingsBtn = TCUI.Btn("GooglePlay", card, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, OnGpgsSettingsTapped, 34, TCUI.Icon("play"));
+            string signInLabel = PlatformServices.Account != null ? PlatformServices.Account.SignInButtonLabel : "SIGN IN";
+            gpgsSettingsBtn = TCUI.Btn("GooglePlay", card, signInLabel, TCUI.Mint, OnGpgsSettingsTapped, 34, TCUI.Icon("play"));
             TCUI.Place((RectTransform)gpgsSettingsBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -235), new Vector2(620, 90));
             gpgsSettingsText = gpgsSettingsBtn.transform.Find("Text")?.GetComponent<TextMeshProUGUI>();
         }
@@ -124,7 +125,8 @@ public partial class TCMenuUI
             gpgsProfileName = TCUI.Label("Name", profRt, "Player", 34, TCUI.Ink, TextAlignmentOptions.Left);
             TCUI.Place(gpgsProfileName.rectTransform, new Vector2(0, 0.5f), new Vector2(265, 14), new Vector2(330, 42));
 
-            var sub = TCUI.Label("Sub", profRt, "Signed in with Google Play", 22, TCUI.Brown, TextAlignmentOptions.Left);
+            string signedInSub = PlatformServices.Account != null ? PlatformServices.Account.SignedInSubtitle : "Signed in";
+            var sub = TCUI.Label("Sub", profRt, signedInSub, 22, TCUI.Brown, TextAlignmentOptions.Left);
             TCUI.Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(265, -18), new Vector2(330, 28));
 
             var signOutBtn = TCUI.Btn("SignOut", profRt, "SIGN OUT", TCUI.Coral, OnGpgsSignOutTapped, 24);
@@ -135,56 +137,72 @@ public partial class TCMenuUI
 
     void OnGpgsSignOutTapped()
     {
-        TCPlayGames.SignOut();
+        var account = PlatformServices.Account;
+        if (account != null) account.SignOut();
         loadedAvatarUrl = null;
         if (gpgsAvatarImg) gpgsAvatarImg.enabled = false;
         RefreshGpgsUI();
-        Toast("Signed out of Google Play");
+        Toast(account != null ? account.ToastSignedOut : "Signed out");
     }
 
     void OnGpgsSettingsTapped()
     {
-        if (TCPlayGames.IsSignedIn) { Toast("Signed in to Google Play"); return; }
+        var account = PlatformServices.Account;
+        if (account != null && account.IsSignedIn) { Toast(account.ToastAlreadySignedIn); return; }
         SignInWithGooglePlay(null);
     }
 
     void SignInWithGooglePlay(System.Action after)
     {
-        Toast("Connecting to Google Play...");
-        TCPlayGames.SignInInteractive((ok, info) =>
+        var account = PlatformServices.Account;
+        Toast(account != null ? account.ToastConnecting : "Connecting...");
+        if (account == null) { Toast("Sign-in is not available"); return; }
+        account.SignInInteractive((ok, info) =>
         {
             RefreshGpgsUI();
-            Toast(ok ? "Signed in to Google Play" : info);
-            if (ok) after?.Invoke();
+            Toast(ok ? account.ToastSignedIn : info);
+            if (ok && after != null) after();
         });
     }
 
     void RefreshGpgsUI()
     {
-        bool signedIn = TCPlayGames.IsSignedIn;
-        if (gpgsSettingsBtn)
+        var account = PlatformServices.Account;
+        bool supportsSignIn = account == null || account.SupportsAccountSignIn;
+        bool signedIn = account != null && account.IsSignedIn;
+        if (!supportsSignIn)
         {
-            gpgsSettingsBtn.gameObject.SetActive(!signedIn);
-            TCTheme.SetShine(gpgsSettingsBtn, !signedIn);
-            if (!signedIn && Application.isPlaying && gameObject.activeInHierarchy)
-            {
-                if (gpgsWobbleCo == null) gpgsWobbleCo = StartCoroutine(WobbleGpgsButton());
-            }
-            else
-            {
-                if (gpgsWobbleCo != null) { StopCoroutine(gpgsWobbleCo); gpgsWobbleCo = null; }
-                gpgsSettingsBtn.transform.localRotation = Quaternion.identity;
-                gpgsSettingsBtn.transform.localScale = Vector3.one;
-            }
+            if (gpgsSettingsBtn) gpgsSettingsBtn.gameObject.SetActive(false);
+            if (gpgsProfileRow) gpgsProfileRow.SetActive(false);
+            if (gpgsWobbleCo != null) { StopCoroutine(gpgsWobbleCo); gpgsWobbleCo = null; }
+            signedIn = false;
         }
-        if (gpgsProfileRow) gpgsProfileRow.SetActive(signedIn);
+        else
+        {
+            if (gpgsSettingsBtn)
+            {
+                gpgsSettingsBtn.gameObject.SetActive(!signedIn);
+                TCTheme.SetShine(gpgsSettingsBtn, !signedIn);
+                if (!signedIn && Application.isPlaying && gameObject.activeInHierarchy)
+                {
+                    if (gpgsWobbleCo == null) gpgsWobbleCo = StartCoroutine(WobbleGpgsButton());
+                }
+                else
+                {
+                    if (gpgsWobbleCo != null) { StopCoroutine(gpgsWobbleCo); gpgsWobbleCo = null; }
+                    gpgsSettingsBtn.transform.localRotation = Quaternion.identity;
+                    gpgsSettingsBtn.transform.localScale = Vector3.one;
+                }
+            }
+            if (gpgsProfileRow) gpgsProfileRow.SetActive(signedIn);
+        }
         if (signedIn)
         {
             // Never show the Play Games account name: the player's own name lives in PROFILE.
-            string dn = LeaderboardProfile.HasName ? LeaderboardProfile.DisplayName : "Google Play Games";
+            string dn = LeaderboardProfile.HasName ? LeaderboardProfile.DisplayName : "Player";
             if (gpgsProfileName) { gpgsProfileName.richText = false; gpgsProfileName.text = dn; }
             if (gpgsAvatarLetter) gpgsAvatarLetter.text = dn.Substring(0, 1).ToUpperInvariant();
-            string url = TCPlayGames.AvatarUrl;
+            string url = account != null ? account.AvatarUrl : null;
             if (!string.IsNullOrEmpty(url) && url != loadedAvatarUrl && gameObject.activeInHierarchy)
             {
                 loadedAvatarUrl = url;
@@ -197,7 +215,7 @@ public partial class TCMenuUI
             if (gpgsAvatarImg) gpgsAvatarImg.enabled = false;
             if (lbMyAvatarImg) lbMyAvatarImg.enabled = false;
         }
-        if (gpgsSettingsText) gpgsSettingsText.text = signedIn ? "GOOGLE PLAY: SIGNED IN" : "SIGN IN WITH GOOGLE PLAY";
+        if (gpgsSettingsText && account != null) gpgsSettingsText.text = signedIn ? account.SignedInButtonLabel : account.SignInButtonLabel;
         // The card button now opens the name/country popup (the leaderboard no longer needs Play Games).
         bool hasName = LeaderboardProfile.HasName;
         if (lbSignInBtn)
@@ -213,7 +231,7 @@ public partial class TCMenuUI
 
     IEnumerator WobbleGpgsButton()
     {
-        while (!TCPlayGames.IsSignedIn && gpgsSettingsBtn)
+        while (PlatformServices.Account != null && !PlatformServices.Account.IsSignedIn && gpgsSettingsBtn)
         {
             if (gpgsSettingsBtn.gameObject.activeInHierarchy)
             {
@@ -437,8 +455,9 @@ public partial class TCMenuUI
         if (!LeaderboardProfile.HasName) { OpenProfilePanel(false, OpenLeaderboard); return; }
         lbRange = TCLeaderboard.Range.AllTime; // default view
         UpdateLbTabs();
-        TCServices.Log("leaderboard_open", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
-        TCServices.Log("menu_leaderboard", "signed_in", TCPlayGames.IsSignedIn ? 1 : 0);
+        int signedFlag = PlatformServices.Account != null && PlatformServices.Account.IsSignedIn ? 1 : 0;
+        TCServices.Log("leaderboard_open", "signed_in", signedFlag);
+        TCServices.Log("menu_leaderboard", "signed_in", signedFlag);
         TCUI.Show(this, leaderboardPanel, pop: true, animateContents: false);
         RefreshLeaderboard();
     }

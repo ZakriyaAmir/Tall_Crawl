@@ -788,7 +788,7 @@ public class gameManager : MonoBehaviour
         }
         // Google Play Games: submit ONLY this run's distance so Daily/Weekly reflect actual runs, while All-Time keeps the highest.
         if (metres > 0) TCLeaderboard.SubmitRunDistance(metres, isNewBest);
-        TCCloudSave.SaveNow();
+        if (PlatformServices.Account != null) PlatformServices.Account.SaveCloudNow();
         return RunReward;
     }
 
@@ -814,7 +814,9 @@ public class gameManager : MonoBehaviour
     public void Home() { MaybeInterstitial(); Time.timeScale = 1; SceneManager.LoadScene("MainMenu"); }
     void MaybeInterstitial()
     {
-        bool isTest = (AdsManager.Instance != null && AdsManager.Instance.testMode);
+        var ads = PlatformServices.Ads;
+        if (ads != null && !ads.SupportsAds) return;
+        bool isTest = ads != null && ads.TestMode;
         int n = Mathf.Max(1, TCConfig.I != null ? TCConfig.I.interstitialEveryNRuns : 3);
         bool shouldShow = isTest || (TCSave.Runs > 0 && TCSave.Runs % n == 0);
         if (shouldShow) TCServices.Interstitial();
