@@ -251,7 +251,11 @@ public class TCTrack : MonoBehaviour
         // Recycle everything far below the player (iterate backwards, no allocations)
         // Keep trunk chunks buffered much further below (14m) during Web Boost to prevent any bottom pop-out
         bool webSwinging = TCWebBonus.Instance != null && TCWebBonus.Instance.IsSwinging;
+#if TALLCRAWL_META
+        float cut = webSwinging ? (py - 14.0f) : (py - 7.0f);
+#else
         float cut = webSwinging ? (py - 14.0f) : (py - 3.5f);
+#endif
         for (int i = live.Count - 1; i >= 0; i--)
         {
             var p = live[i];

@@ -243,6 +243,9 @@ public partial class TCMenuUI : MonoBehaviour
         Transform stageParent = null;
         if (previewCam)
         {
+#if TALLCRAWL_META
+            previewCam.stereoTargetEye = StereoTargetEyeMask.None;
+#endif
             previewCam.clearFlags = CameraClearFlags.SolidColor;
             previewCam.backgroundColor = new Color(0, 0, 0, 0);
             previewCam.targetTexture = rt;

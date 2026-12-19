@@ -815,15 +815,54 @@ public class TCGameUI : MonoBehaviour
         var img = flyingCoinPool.Count > 0 ? flyingCoinPool.Dequeue() : null;
         if (!img)
         {
+#if TALLCRAWL_META
+            img = TCUI.Img("FlyCoin", safe.parent, Color.white, TCUI.Icon("coin"));
+#else
             img = TCUI.Img("FlyCoin", fxRoot, Color.white, TCUI.Icon("coin"));
+#endif
             img.rectTransform.sizeDelta = new Vector2(56, 56);
             img.raycastTarget = false;
         }
 
         img.gameObject.SetActive(true);
+#if TALLCRAWL_META
+        StartCoroutine(FlyCoinWorldRoutine(img, worldPos));
+#else
         Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
         StartCoroutine(FlyCoinRoutine(img, screenPos));
+#endif
     }
+
+#if TALLCRAWL_META
+    IEnumerator FlyCoinWorldRoutine(Image coinImg, Vector3 worldStart)
+    {
+        var rt = coinImg.rectTransform;
+        Vector3 midOffset = new Vector3(Random.Range(-0.18f, 0.18f), Random.Range(0.12f, 0.30f), 0f);
+        float duration = 0.52f;
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / duration;
+            Vector3 target = coinIconTarget ? coinIconTarget.position : worldStart + Vector3.up * 0.5f;
+            Vector3 control = (worldStart + target) * 0.5f + midOffset;
+            float u = 1f - t;
+            rt.position = u * u * worldStart + 2f * u * t * control + t * t * target;
+
+            float scale = t < 0.25f ? Mathf.Lerp(0.5f, 1.25f, t / 0.25f) : Mathf.Lerp(1.25f, 0.6f, (t - 0.25f) / 0.75f);
+            rt.localScale = Vector3.one * scale;
+            Quaternion baseRot = coinIconTarget ? coinIconTarget.rotation : Quaternion.identity;
+            rt.rotation = baseRot * Quaternion.Euler(0, 0, t * 540f);
+            yield return null;
+        }
+
+        if (coinIconTarget && coinIconTarget.parent && coinPunchCo == null)
+        {
+            coinPunchCo = StartCoroutine(CoinPunch(coinIconTarget.parent));
+        }
+
+        coinImg.gameObject.SetActive(false);
+        flyingCoinPool.Enqueue(coinImg);
+    }
+#endif
 
     IEnumerator FlyCoinRoutine(Image coinImg, Vector3 screenStart)
     {
@@ -2311,6 +2350,9 @@ public class TCGameUI : MonoBehaviour
         countDownGroup.blocksRaycasts = false;
         var bg = TCUI.Img("Dim", countDownRoot, new Color(TCUI.Ink.r, TCUI.Ink.g, TCUI.Ink.b, 0.38f));
         TCUI.Stretch(bg.rectTransform); bg.raycastTarget = false;
+#if TALLCRAWL_META
+        bg.gameObject.SetActive(false);
+#endif
         // polish3: crimson medallion behind a big cream number (cream ring, deep-brown drop)
         var medal = TCUI.Img("Medal", countDownRoot, TCUI.Crimson, TCUI.Circle);
         TCUI.Place(medal.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330, 330));

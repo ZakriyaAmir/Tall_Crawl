@@ -237,6 +237,11 @@ public sealed class QuestUiPointer : MonoBehaviour
             ExecuteEvents.Execute(_pressedGo, _pointer, ExecuteEvents.pointerDownHandler);
         }
 
+        if (triggerDown && _hoveredGo == null && menusActive)
+        {
+            TryTapMenuSpider(origin, dir);
+        }
+
         if (trigger && _dragSlider != null)
         {
             UpdateSliderFromRay(_dragSlider, origin, dir);
@@ -274,6 +279,36 @@ public sealed class QuestUiPointer : MonoBehaviour
         }
 
         if (menusActive) HandleThumbstickAndButtonNav();
+    }
+
+    static void TryTapMenuSpider(Vector3 origin, Vector3 dir)
+    {
+        if (player.Instance != null) return;
+        if (Physics.Raycast(origin, dir, out RaycastHit hit, 10f))
+        {
+            var sp = hit.collider.GetComponentInParent<TCCuteSpider>();
+            if (sp != null)
+            {
+                sp.PlayRandomTouch();
+                return;
+            }
+        }
+        // Fallback if the menu preview spider has no collider attached
+        var spiders = FindObjectsOfType<TCCuteSpider>();
+        for (int i = 0; i < spiders.Length; i++)
+        {
+            var sp = spiders[i];
+            if (sp == null || !sp.gameObject.activeInHierarchy) continue;
+            Vector3 toSp = sp.transform.position - origin;
+            float along = Vector3.Dot(toSp, dir);
+            if (along < 0.1f || along > 8f) continue;
+            float distSq = (toSp - dir * along).sqrMagnitude;
+            if (distSq <= 0.35f * 0.35f)
+            {
+                sp.PlayRandomTouch();
+                return;
+            }
+        }
     }
 
     static void UpdateSliderFromRay(Slider slider, Vector3 origin, Vector3 dir)

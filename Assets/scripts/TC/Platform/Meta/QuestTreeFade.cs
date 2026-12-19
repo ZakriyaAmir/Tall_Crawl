@@ -14,13 +14,13 @@ using UnityEngine;
 public sealed class QuestTreeFade : MonoBehaviour
 {
     // Relative to spider Y:
-    // Bottom: opaque down to 10% below spider (-0.35m), fully transparent by -2.80m (before despawn at -3.5m).
-    const float BotFullOffset = -0.35f;
-    const float BotZeroOffset = -2.80f;
+    // Bottom: 50% shorter fade span (-2.10m opaque -> -4.15m transparent, 2.05m span).
+    const float BotFullOffset = -2.10f;
+    const float BotZeroOffset = -4.15f;
 
-    // Top: opaque up to 50% of 12m spawn range (+6.00m), fully transparent by +10.80m (before spawn at +12m..+16m).
-    const float TopFullOffset = 6.00f;
-    const float TopZeroOffset = 10.80f;
+    // Top: 50% shorter fade span (+3.90m opaque -> +5.46m transparent, 1.56m span).
+    const float TopFullOffset = 3.90f;
+    const float TopZeroOffset = 5.46f;
 
     static readonly int BotZeroId = Shader.PropertyToID("_QuestFadeBotZeroY");
     static readonly int BotFullId = Shader.PropertyToID("_QuestFadeBotFullY");
@@ -30,9 +30,11 @@ public sealed class QuestTreeFade : MonoBehaviour
     struct RendererState
     {
         public Renderer renderer;
+        public MeshFilter meshFilter;
         public Material[] originalMats;
         public Material[] fadeMats;
         public float halfHeight;
+        public bool isTrunk;
         public bool hasFadeMat;
         public bool usingFadeMats;
         public bool wasHidden;
@@ -44,6 +46,7 @@ public sealed class QuestTreeFade : MonoBehaviour
     Shader _preBakedFadeShader;
 
     readonly Dictionary<Material, Material> _fadeMatCache = new Dictionary<Material, Material>();
+    readonly Dictionary<Mesh, Mesh> _caplessMeshCache = new Dictionary<Mesh, Mesh>();
     readonly Dictionary<int, RendererState> _states = new Dictionary<int, RendererState>(512);
     readonly List<int> _keyList = new List<int>(512);
     readonly List<Renderer> _tmpRenderers = new List<Renderer>(128);
@@ -120,6 +123,16 @@ public sealed class QuestTreeFade : MonoBehaviour
                 yMin = b.min.y;
                 yMax = b.max.y;
             }
+            else if (st.meshFilter != null && st.meshFilter.sharedMesh != null)
+            {
+                // Use live mesh bounds (critical for procedural world-space meshes like TCSnake's Body,
+                // whose transform stays at (0,0,0) while its vertices move down the trunk!).
+                var mb = st.meshFilter.sharedMesh.bounds;
+                float cy = r.transform.TransformPoint(mb.center).y;
+                float extY = Mathf.Abs(r.transform.lossyScale.y) * mb.extents.y;
+                yMin = cy - extY;
+                yMax = cy + extY;
+            }
             else
             {
                 float cy = r.transform.position.y;
@@ -151,6 +164,27 @@ public sealed class QuestTreeFade : MonoBehaviour
                 continue;
             }
 
+            // Detect runtime material swaps on pooled objects (e.g. TCCoinString assigning sharedOrangeMaterial
+            // to the first coin of a coin string) and re-cache so the swapped material is never overwritten!
+            var curMats = r.sharedMaterials;
+            if (curMats != null && curMats.Length == st.originalMats.Length)
+            {
+                bool externallySwapped = false;
+                for (int m = 0; m < curMats.Length; m++)
+                {
+                    if (curMats[m] != st.originalMats[m] && curMats[m] != st.fadeMats[m])
+                    {
+                        externallySwapped = true;
+                        break;
+                    }
+                }
+                if (externallySwapped)
+                {
+                    RebuildStateMaterials(ref st, curMats);
+                    st.usingFadeMats = false;
+                }
+            }
+
             // 2. Completely inside opaque playable zone: keep 100% original untouched materials.
             bool needsFade = yMin < botFull || yMax > topFull;
             if (!needsFade)
@@ -180,6 +214,72 @@ public sealed class QuestTreeFade : MonoBehaviour
         }
     }
 
+    void RebuildStateMaterials(ref RendererState st, Material[] curMats)
+    {
+        var fade = new Material[curMats.Length];
+        bool hasFade = false;
+        for (int m = 0; m < curMats.Length; m++)
+        {
+            var mat = curMats[m];
+            var converted = GetOrCreateFadeMaterial(mat, st.isTrunk);
+            if (converted != null && converted != mat)
+            {
+                fade[m] = converted;
+                hasFade = true;
+            }
+            else
+            {
+                fade[m] = mat;
+            }
+        }
+        st.originalMats = (Material[])curMats.Clone();
+        st.fadeMats = fade;
+        st.hasFadeMat = hasFade;
+    }
+
+    Mesh GetOrCreateCaplessMesh(Mesh src)
+    {
+        if (src == null) return null;
+        if (_caplessMeshCache.TryGetValue(src, out var cached) && cached != null)
+            return cached;
+
+        var verts = src.vertices;
+        var tris = src.triangles;
+        var b = src.bounds;
+        const float eps = 0.01f;
+
+        var keptTris = new List<int>(tris.Length);
+        for (int i = 0; i < tris.Length; i += 3)
+        {
+            int i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
+            Vector3 v0 = verts[i0], v1 = verts[i1], v2 = verts[i2];
+            Vector3 fn = Vector3.Cross(v1 - v0, v2 - v0);
+            float len = fn.magnitude;
+            float ny = len > 1e-6f ? Mathf.Abs(fn.y / len) : 0f;
+
+            bool allTop = Mathf.Abs(v0.y - b.max.y) < eps && Mathf.Abs(v1.y - b.max.y) < eps && Mathf.Abs(v2.y - b.max.y) < eps;
+            bool allBot = Mathf.Abs(v0.y - b.min.y) < eps && Mathf.Abs(v1.y - b.min.y) < eps && Mathf.Abs(v2.y - b.min.y) < eps;
+            if (allTop || allBot || ny > 0.9f) continue;
+
+            keptTris.Add(i0);
+            keptTris.Add(i1);
+            keptTris.Add(i2);
+        }
+
+        if (keptTris.Count == tris.Length || keptTris.Count == 0)
+        {
+            _caplessMeshCache[src] = src;
+            return src;
+        }
+
+        var copy = Instantiate(src);
+        copy.name = src.name + "_QuestCapless";
+        copy.triangles = keptTris.ToArray();
+        copy.RecalculateBounds();
+        _caplessMeshCache[src] = copy;
+        return copy;
+    }
+
     void RegisterHierarchy(Transform root, bool isTrunk)
     {
         if (root == null) return;
@@ -192,37 +292,29 @@ public sealed class QuestTreeFade : MonoBehaviour
             int id = r.GetInstanceID();
             if (_states.ContainsKey(id)) continue;
 
+            var mf = r.GetComponent<MeshFilter>();
+            if (isTrunk && mf != null && mf.sharedMesh != null)
+            {
+                var capless = GetOrCreateCaplessMesh(mf.sharedMesh);
+                if (capless != null && capless != mf.sharedMesh)
+                    mf.sharedMesh = capless;
+            }
+
             var orig = r.sharedMaterials;
             if (orig == null || orig.Length == 0) continue;
 
-            var fade = new Material[orig.Length];
-            bool hasFade = false;
-            for (int m = 0; m < orig.Length; m++)
-            {
-                var mat = orig[m];
-                var converted = GetOrCreateFadeMaterial(mat, isTrunk);
-                if (converted != null && converted != mat)
-                {
-                    fade[m] = converted;
-                    hasFade = true;
-                }
-                else
-                {
-                    fade[m] = mat;
-                }
-            }
-
             float halfH = r.enabled ? Mathf.Max(0.25f, r.bounds.extents.y) : 1.0f;
-            _states[id] = new RendererState
+            var st = new RendererState
             {
                 renderer = r,
-                originalMats = (Material[])orig.Clone(),
-                fadeMats = fade,
+                meshFilter = mf,
                 halfHeight = halfH,
-                hasFadeMat = hasFade,
+                isTrunk = isTrunk,
                 usingFadeMats = false,
                 wasHidden = !r.enabled
             };
+            RebuildStateMaterials(ref st, orig);
+            _states[id] = st;
         }
     }
 
@@ -316,6 +408,11 @@ public sealed class QuestTreeFade : MonoBehaviour
             if (kv.Value != null) Destroy(kv.Value);
         }
         _fadeMatCache.Clear();
+        foreach (var kv in _caplessMeshCache)
+        {
+            if (kv.Value != null && kv.Value != kv.Key) Destroy(kv.Value);
+        }
+        _caplessMeshCache.Clear();
     }
 }
 #endif

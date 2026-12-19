@@ -12,8 +12,9 @@ using UnityEngine.InputSystem.XR;
 [DefaultExecutionOrder(100)]
 public sealed class QuestViewRig : MonoBehaviour
 {
-    // Scene Main Camera local pose on the player (gameplay.unity).
-    static readonly Vector3 MobileLocalPos = new Vector3(0f, -1.15f, 3.25f);
+    // Scene Main Camera local pose on the player (gameplay.unity), shifted down 0.49m (~15% of 3.25m)
+    // so the spider appears 15% higher and aligns with the tilted 26.6 deg rig gaze.
+    static readonly Vector3 MobileLocalPos = new Vector3(0f, -1.64f, 3.25f);
     static readonly Quaternion MobileLocalRot = new Quaternion(0f, -0.9730986f, -0.23038925f, 0f);
 
     Transform _rig;

@@ -14,11 +14,21 @@ public class TCSpeedLines : MonoBehaviour
         cam = pl && pl.maincam ? pl.maincam : Camera.main;
         if (!cam) { enabled = false; return; }
         var root = new GameObject("TC_SpeedLines").transform;
+#if TALLCRAWL_META
+        Transform anchor = (pl != null && pl.p1 != null) ? pl.p1 : transform;
+        root.SetParent(anchor, false);
+        root.localPosition = Vector3.zero;
+        root.localRotation = Quaternion.identity;
+        var ls = anchor.lossyScale;
+        root.localScale = new Vector3(1f / Mathf.Max(0.01f, ls.x), 1f / Mathf.Max(0.01f, ls.y), 1f / Mathf.Max(0.01f, ls.z));
+        float halfH = 1.6f, halfW = 1.6f;
+#else
         root.SetParent(cam.transform, false);
         root.localPosition = new Vector3(0, 0, 2.6f);
         var ls = cam.transform.lossyScale; root.localScale = new Vector3(1f / Mathf.Max(0.01f, ls.x), 1f / Mathf.Max(0.01f, ls.y), 1f / Mathf.Max(0.01f, ls.z)); // camera rig is scaled
         root.localPosition = new Vector3(0, 0, 2.6f / Mathf.Max(0.01f, ls.z));
         float halfH = 2.6f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), halfW = halfH * Mathf.Max(0.45f, cam.aspect);
+#endif
 
         lines = TCFxLib.PS(root, "Streaks", "Spark", Vector3.zero, 120);
         {

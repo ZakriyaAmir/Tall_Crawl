@@ -1,8 +1,14 @@
 Shader "Hidden/TallCrawl/QuestViewFade"
 {
+    Properties
+    {
+        _FreezeAmount ("Freeze Amount", Range(0, 1)) = 0
+        _HurtAmount ("Hurt Amount", Range(0, 1)) = 0
+        _HealAmount ("Heal Amount", Range(0, 1)) = 0
+    }
     SubShader
     {
-        Tags { "Queue"="Overlay" }
+        Tags { "Queue"="Overlay" "RenderType"="Transparent" "IgnoreProjector"="True" }
         ZTest Always
         ZWrite Off
         Cull Off
@@ -15,26 +21,49 @@ Shader "Hidden/TallCrawl/QuestViewFade"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            struct v2f { float4 pos : SV_POSITION; };
+            float _FreezeAmount;
+            float _HurtAmount;
+            float _HealAmount;
 
-            v2f vert(uint id : SV_VertexID)
+            struct appdata
             {
-                float2 uv = float2((id << 1) & 2, id & 2);
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            v2f vert(appdata v)
+            {
                 v2f o;
-                o.pos = float4(uv * 2.0 - 1.0, 0.0, 1.0);
-                #if UNITY_UV_STARTS_AT_TOP
-                o.pos.y = -o.pos.y;
-                #endif
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.uv = v.uv;
                 return o;
             }
 
             fixed4 frag(v2f i) : SV_Target
             {
-                float y = i.pos.y / _ScreenParams.y;
-                float top = smoothstep(0.70, 0.96, y);
-                float bottom = smoothstep(0.30, 0.04, y);
-                float a = saturate(max(top, bottom));
-                return fixed4(0.58, 0.78, 0.94, a * 0.94);
+                float2 centered = i.uv * 2.0 - 1.0;
+                float r = length(centered);
+                float vignette = smoothstep(0.38, 1.15, r);
+
+                float freezeA = saturate(vignette * _FreezeAmount * 0.65);
+                float hurtA = saturate(vignette * _HurtAmount * 0.75);
+                float healA = saturate(vignette * _HealAmount * 0.70);
+
+                fixed3 freezeCol = fixed3(0.52, 0.84, 1.0);
+                fixed3 hurtCol = fixed3(0.95, 0.10, 0.10);
+                fixed3 healCol = fixed3(0.20, 0.92, 0.35);
+
+                float outA = max(freezeA, max(hurtA, healA));
+                if (outA < 0.002) discard;
+
+                fixed3 outCol = (freezeCol * freezeA + hurtCol * hurtA + healCol * healA) / max(0.0001, freezeA + hurtA + healA);
+                return fixed4(outCol, outA);
             }
             ENDCG
         }
