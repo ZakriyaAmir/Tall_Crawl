@@ -74,7 +74,7 @@ public sealed class QuestViewFade : MonoBehaviour
             _quad.transform.SetParent(cam.transform, false);
             _quad.transform.localPosition = new Vector3(0f, 0f, 0.25f);
             _quad.transform.localRotation = Quaternion.identity;
-            _quad.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+            _quad.transform.localScale = new Vector3(2.4f, 2.4f, 1f);
             _mr = _quad.GetComponent<MeshRenderer>();
             _mr.sharedMaterial = _mat;
             _mr.sortingOrder = 32766;

@@ -42,8 +42,12 @@ public sealed class QuestTreeFade : MonoBehaviour
 
     Material _stdTemplateMat;
     Material _preBakedTemplateMat;
+    Material _fxTemplateMat;
+    Material _addTemplateMat;
     Shader _stdFadeShader;
     Shader _preBakedFadeShader;
+    Shader _fxFadeShader;
+    Shader _addFadeShader;
 
     readonly Dictionary<Material, Material> _fadeMatCache = new Dictionary<Material, Material>();
     readonly Dictionary<Mesh, Mesh> _caplessMeshCache = new Dictionary<Mesh, Mesh>();
@@ -68,6 +72,16 @@ public sealed class QuestTreeFade : MonoBehaviour
         {
             _preBakedTemplateMat = Resources.Load<Material>("Quest/QuestPreBakedFadeMat");
             _preBakedFadeShader = _preBakedTemplateMat != null ? _preBakedTemplateMat.shader : Shader.Find("TallCrawl/QuestPreBakedFade");
+        }
+        if (_fxFadeShader == null)
+        {
+            _fxTemplateMat = Resources.Load<Material>("Quest/QuestFxParticleFadeMat");
+            _fxFadeShader = _fxTemplateMat != null ? _fxTemplateMat.shader : Shader.Find("TallCrawl/QuestFxParticleFade");
+        }
+        if (_addFadeShader == null)
+        {
+            _addTemplateMat = Resources.Load<Material>("Quest/QuestAdditiveFadeMat");
+            _addFadeShader = _addTemplateMat != null ? _addTemplateMat.shader : Shader.Find("TallCrawl/QuestAdditiveFade");
         }
     }
 
@@ -288,7 +302,7 @@ public sealed class QuestTreeFade : MonoBehaviour
         for (int i = 0; i < _tmpRenderers.Count; i++)
         {
             var r = _tmpRenderers[i];
-            if (r == null || r is ParticleSystemRenderer) continue;
+            if (r == null) continue;
             int id = r.GetInstanceID();
             if (_states.ContainsKey(id)) continue;
 
@@ -323,10 +337,9 @@ public sealed class QuestTreeFade : MonoBehaviour
         if (orig == null || orig.shader == null) return orig;
         string sn = orig.shader.name;
 
-        // Leave existing transparent/particle/FX shaders untouched.
+        // Leave unrelated transparent/film/UI shaders untouched.
         if (sn == "TallCrawl/TCFadeEntity" || sn == "TallCrawl/TCSoapBubble"
-            || sn.StartsWith("Particles/") || sn.StartsWith("Sprites/")
-            || sn.StartsWith("Legacy Shaders/Particles/") || sn == "TallCrawl/FX Particle")
+            || sn.StartsWith("Particles/") || sn.StartsWith("Sprites/"))
             return orig;
 
         if (_fadeMatCache.TryGetValue(orig, out var cached) && cached != null)
@@ -381,6 +394,20 @@ public sealed class QuestTreeFade : MonoBehaviour
             mat.shader = _preBakedFadeShader;
             mat.name = orig.name + "_QuestPreBakedYFade";
             mat.renderQueue = 2998;
+        }
+        else if (sn == "TallCrawl/FX Particle" && _fxFadeShader != null)
+        {
+            mat = new Material(orig);
+            mat.shader = _fxFadeShader;
+            mat.name = orig.name + "_QuestFxYFade";
+            mat.renderQueue = 3000;
+        }
+        else if (sn == "Legacy Shaders/Particles/Additive" && _addFadeShader != null)
+        {
+            mat = new Material(orig);
+            mat.shader = _addFadeShader;
+            mat.name = orig.name + "_QuestAddYFade";
+            mat.renderQueue = 3000;
         }
 
         if (mat != null)

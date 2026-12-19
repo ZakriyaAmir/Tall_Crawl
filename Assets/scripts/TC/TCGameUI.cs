@@ -135,6 +135,11 @@ public class TCGameUI : MonoBehaviour
         frozenOverlay.alpha = 0f;
         frozenOverlay.interactable = false;
         frozenOverlay.blocksRaycasts = false;
+#if TALLCRAWL_META
+        // On Meta Quest, freeze, hurt, and health overlays are rendered full-FOV around both eyes by QuestViewFade.
+        fr.gameObject.SetActive(false);
+        fz.gameObject.SetActive(false);
+#endif
         // polish3 palette theme: styles anything not already themed in the baked scene (never overrides editor edits)
         TCTheme.ThemeTree(canvas.transform);
     }

@@ -245,10 +245,17 @@ public partial class TCMenuUI : MonoBehaviour
         {
 #if TALLCRAWL_META
             previewCam.stereoTargetEye = StereoTargetEyeMask.None;
-#endif
             previewCam.clearFlags = CameraClearFlags.SolidColor;
             previewCam.backgroundColor = new Color(0, 0, 0, 0);
             previewCam.targetTexture = rt;
+            previewCam.aspect = 1f;
+            previewCam.fieldOfView = 41.8f;
+            previewCam.ResetProjectionMatrix();
+#else
+            previewCam.clearFlags = CameraClearFlags.SolidColor;
+            previewCam.backgroundColor = new Color(0, 0, 0, 0);
+            previewCam.targetTexture = rt;
+#endif
             stageParent = previewCam.transform.parent;
         }
 
