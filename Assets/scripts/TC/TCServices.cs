@@ -256,7 +256,9 @@ public static class TCServices
 
     public static void Haptic()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if TALLCRAWL_META && !UNITY_EDITOR
+        if (TCSave.Vibration) QuestHaptics.PlayStrongPulse();
+#elif UNITY_ANDROID && !UNITY_EDITOR
         // Use non-blocking light haptic on Android rather than synchronous Handheld.Vibrate()
         PlayAndroidLightHaptic();
 #elif UNITY_IOS && !UNITY_EDITOR
@@ -272,7 +274,9 @@ public static class TCServices
     {
         if (!TCSave.Vibration) return;
 
-#if UNITY_IOS && !UNITY_EDITOR
+#if TALLCRAWL_META && !UNITY_EDITOR
+        QuestHaptics.PlayLightPulse();
+#elif UNITY_IOS && !UNITY_EDITOR
         try
         {
             _TC_PlayLightHaptic();

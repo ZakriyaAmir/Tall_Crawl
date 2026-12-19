@@ -13,8 +13,15 @@ using CommonUsages = UnityEngine.XR.CommonUsages;
 /// </summary>
 public sealed class QuestHaptics : MonoBehaviour
 {
+    public static QuestHaptics Instance;
+    const float Intensity = 2f;
     Coroutine _active;
     bool _wasSlowMo;
+
+    void Awake()
+    {
+        Instance = this;
+    }
 
     void OnEnable()
     {
@@ -25,6 +32,23 @@ public sealed class QuestHaptics : MonoBehaviour
     {
         playerInteract.OnEvent -= OnGameEvent;
         StopVibration();
+        if (Instance == this) Instance = null;
+    }
+
+    /// Short controller tick for events that previously only reached the phone vibrator.
+    public static void PlayLightPulse()
+    {
+        if (Instance == null || !TCSave.Vibration) return;
+        if (Instance._active != null) return;
+        Instance.Play(Instance.LightPattern());
+    }
+
+    /// Stronger controller pulse for Haptic() callers such as hits and high-score celebrations.
+    public static void PlayStrongPulse()
+    {
+        if (Instance == null || !TCSave.Vibration) return;
+        if (Instance._active != null) return;
+        Instance.Play(Instance.StrongPattern());
     }
 
     void Update()
@@ -75,7 +99,18 @@ public sealed class QuestHaptics : MonoBehaviour
         _active = null;
     }
 
-    // 3x boosted amplitudes (clamped to OpenXR 1.0 max) and longer durations for crisp physical feedback.
+    IEnumerator LightPattern()
+    {
+        yield return Pulse(0.90f, 0.70f, 0.08f);
+    }
+
+    IEnumerator StrongPattern()
+    {
+        yield return Pulse(0.85f, 1.00f, 0.16f);
+    }
+
+    // Amplitudes are doubled in Pulse (clamped to the OpenXR 1.0 max) and durations are doubled
+    // so the Touch controllers stay rumbling long enough to feel.
     IEnumerator ChilliSmashPattern()
     {
         yield return Pulse(0.95f, 1.00f, 0.14f);
@@ -125,11 +160,13 @@ public sealed class QuestHaptics : MonoBehaviour
 
     static IEnumerator Pulse(float frequency, float amplitude, float duration)
     {
+        amplitude = Mathf.Clamp01(amplitude * Intensity);
+        duration *= Intensity;
         float end = Time.realtimeSinceStartup + duration;
         while (Time.realtimeSinceStartup < end)
         {
             float remaining = Mathf.Max(0.02f, end - Time.realtimeSinceStartup);
-            SetVibration(frequency, Mathf.Clamp01(amplitude), remaining);
+            SetVibration(frequency, amplitude, remaining);
             yield return null;
         }
         StopVibration();
