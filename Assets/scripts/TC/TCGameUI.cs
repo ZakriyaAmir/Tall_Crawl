@@ -48,8 +48,6 @@ public class TCGameUI : MonoBehaviour
     bool isTutorialRun;
     bool tutorialBannerTransitioning;
     float scoreTextBaseSize = 72f;
-    bool scoreTextBaseWrap = true;
-    bool scoreTextBaseAutoSize;
     Vector4 scoreTextBaseMargin;
     public bool IsTutorialRun => isTutorialRun;
 
@@ -161,9 +159,8 @@ public class TCGameUI : MonoBehaviour
         scoreText = TCUI.Label("Score", pill.transform, "0M", 72, TCUI.Cocoa); TCUI.Stretch(scoreText.rectTransform);
         if (scoreText)
         {
-            scoreTextBaseSize = scoreText.fontSize;
-            scoreTextBaseWrap = scoreText.enableWordWrapping;
-            scoreTextBaseAutoSize = scoreText.enableAutoSizing;
+            FitHudValue(scoreText, 28f);
+            scoreTextBaseSize = scoreText.fontSizeMax > 1f ? scoreText.fontSizeMax : scoreText.fontSize;
             scoreTextBaseMargin = scoreText.margin;
             if (isTutorialRun && Application.isPlaying) ApplyScoreBannerTutorialStyle();
         }
@@ -171,6 +168,7 @@ public class TCGameUI : MonoBehaviour
         var ci = TCUI.Img("Icon", cp.transform, Color.white, TCUI.Icon("coin")); TCUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(46, 0), new Vector2(68, 68));
         coinIconTarget = ci.rectTransform;
         coinText = TCUI.Label("Value", cp.transform, "0", 50, TCUI.Cocoa, TextAlignmentOptions.Right); TCUI.Stretch(coinText.rectTransform, 82, 22, 0, 0);
+        FitHudValue(coinText, 22f);
 
         // Combo & bonus calculation pill panel directly centered below Coins panel with breathing room
         var comboPill = top.Find("CoinComboPill");
@@ -2196,10 +2194,22 @@ public class TCGameUI : MonoBehaviour
     void ApplyScoreBannerDistanceStyle()
     {
         if (!scoreText) return;
-        scoreText.enableAutoSizing = scoreTextBaseAutoSize;
-        scoreText.fontSize = scoreTextBaseSize;
-        scoreText.enableWordWrapping = scoreTextBaseWrap;
+        FitHudValue(scoreText, 28f);
+        scoreText.fontSizeMax = scoreTextBaseSize;
         scoreText.margin = scoreTextBaseMargin;
+    }
+
+    /// Keep HUD counters on one line and shrink the font when the value grows.
+    static void FitHudValue(TextMeshProUGUI t, float minSize)
+    {
+        if (!t) return;
+        float max = t.enableAutoSizing && t.fontSizeMax > 1f ? t.fontSizeMax : t.fontSize;
+        if (max < minSize) max = minSize;
+        t.enableWordWrapping = false;
+        t.overflowMode = TextOverflowModes.Overflow;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = minSize;
+        t.fontSizeMax = max;
     }
 
     IEnumerator TransitionScoreBannerFromTutorial()
