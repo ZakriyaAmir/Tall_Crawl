@@ -1,6 +1,8 @@
 #if TALLCRAWL_META
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using CommonUsages = UnityEngine.XR.CommonUsages;
 
 /// <summary>
 /// Quest controller steering. Stick uses the thumbstick. Motion uses controller yaw
@@ -21,8 +23,52 @@ public sealed class QuestSteerInput : MonoBehaviour
     float _smoothed;
     bool _prevA;
     bool _prevB;
-    InputDevice _device;
+    UnityEngine.XR.InputDevice _device;
     bool _haveDevice;
+
+    static InputAction _stickAction;
+    static InputAction _aAction;
+    static InputAction _bAction;
+    static InputAction _anyBtnAction;
+    static InputAction _menuAction;
+
+    static void EnsureActions()
+    {
+        if (_anyBtnAction != null) return;
+        _stickAction = new InputAction("QS_Stick", InputActionType.Value, "<XRController>/thumbstick", expectedControlType: "Vector2");
+        _stickAction.Enable();
+        _aAction = new InputAction("QS_A", InputActionType.Button, "<XRController>/primaryButton");
+        _aAction.Enable();
+        _bAction = new InputAction("QS_B", InputActionType.Button, "<XRController>/secondaryButton");
+        _bAction.Enable();
+
+        _anyBtnAction = new InputAction("QS_Any", InputActionType.Button);
+        _anyBtnAction.AddBinding("<XRController>/primaryButton");
+        _anyBtnAction.AddBinding("<XRController>/secondaryButton");
+        _anyBtnAction.AddBinding("<XRController>/triggerPressed");
+        _anyBtnAction.AddBinding("<XRController>/gripPressed");
+        _anyBtnAction.AddBinding("<XRController>/thumbstickClicked");
+        _anyBtnAction.Enable();
+
+        _menuAction = new InputAction("QS_Menu", InputActionType.Button, "<XRController>{LeftHand}/menuButton");
+        _menuAction.Enable();
+    }
+
+    public static bool MenuButtonDownThisFrame()
+    {
+        EnsureActions();
+        if (_menuAction != null && _menuAction.WasPressedThisFrame()) return true;
+        if (OVRInput.GetDown(OVRInput.Button.Start)) return true;
+        return false;
+    }
+
+    public static bool AnyButtonDownThisFrame()
+    {
+        EnsureActions();
+        if (_anyBtnAction != null && _anyBtnAction.WasPressedThisFrame()) return true;
+        if (OVRInput.GetDown(OVRInput.Button.Any)) return true;
+        return false;
+    }
 
     void OnEnable()
     {
@@ -43,21 +89,27 @@ public sealed class QuestSteerInput : MonoBehaviour
 
     void Update()
     {
-        if (!AcquireDevice())
+        EnsureActions();
+        bool hasDevice = AcquireDevice();
+        float axis = TCSteerInput.MotionMode ? (hasDevice ? MotionAxis() : 0f) : StickAxis();
+        bool a = _aAction != null && _aAction.IsPressed();
+        bool b = _bAction != null && _bAction.IsPressed();
+        if (!a && hasDevice) _device.TryGetFeatureValue(CommonUsages.primaryButton, out a);
+        if (!b && hasDevice) _device.TryGetFeatureValue(CommonUsages.secondaryButton, out b);
+        if (!a) a = OVRInput.Get(OVRInput.Button.One);
+        if (!b) b = OVRInput.Get(OVRInput.Button.Two);
+        if (player.Instance != null && player.Instance.IsInputBlocked)
         {
-            TCSteerInput.Submit(false, false, 0f, false, false);
+            _prevA = a;
+            _prevB = b;
+            TCSteerInput.Submit(hasDevice || _stickAction != null, hasDevice || _stickAction != null, 0f, false, false);
             return;
         }
-
-        float axis = TCSteerInput.MotionMode ? MotionAxis() : StickAxis();
-        bool a = false, b = false;
-        _device.TryGetFeatureValue(CommonUsages.primaryButton, out a);
-        _device.TryGetFeatureValue(CommonUsages.secondaryButton, out b);
         bool jump = a && !_prevA;
         bool slow = b && !_prevB;
         _prevA = a;
         _prevB = b;
-        TCSteerInput.Submit(true, true, axis, jump, slow);
+        TCSteerInput.Submit(hasDevice || _stickAction != null, hasDevice || _stickAction != null, axis, jump, slow);
     }
 
     bool AcquireDevice()
@@ -73,8 +125,11 @@ public sealed class QuestSteerInput : MonoBehaviour
 
     float StickAxis()
     {
-        Vector2 stick;
-        if (!_device.TryGetFeatureValue(CommonUsages.primary2DAxis, out stick)) return 0f;
+        Vector2 stick = _stickAction != null ? _stickAction.ReadValue<Vector2>() : Vector2.zero;
+        if (stick.sqrMagnitude < 0.01f && _haveDevice && _device.isValid)
+            _device.TryGetFeatureValue(CommonUsages.primary2DAxis, out stick);
+        if (stick.sqrMagnitude < 0.01f)
+            stick = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick);
         if (Mathf.Abs(stick.x) < StickDeadzone) return 0f;
         float sign = Mathf.Sign(stick.x);
         return Mathf.Clamp(sign * (Mathf.Abs(stick.x) - StickDeadzone) / (1f - StickDeadzone), -1f, 1f);

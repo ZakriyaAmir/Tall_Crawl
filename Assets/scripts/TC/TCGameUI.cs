@@ -93,7 +93,11 @@ public class TCGameUI : MonoBehaviour
         {
             gm.SetTutorialMidday();
         }
+#if TALLCRAWL_META
+        hintText.text = "PRESS ANY BUTTON TO CLIMB";
+#else
         hintText.text = "TOUCH TO CLIMB";
+#endif
         playerInteract.OnEvent += OnGameEvent;
         player.OnTurned += () => turnedOnce = true;
         player.OnJumped += () => jumpedOnce = true;
@@ -204,6 +208,9 @@ public class TCGameUI : MonoBehaviour
         var pause = TCUI.Btn("Pause", top, "", TCUI.Butter, ShowPause, 40, TCUI.Icon("pause"));
         // Perfectly balanced on the top-right header row alongside Coins, ScorePill, and Hearts
         TCUI.Place((RectTransform)pause.transform, new Vector2(1, 0.5f), new Vector2(-54, 10), new Vector2(96, 96));
+#if TALLCRAWL_META
+        pause.gameObject.SetActive(false);
+#endif
         BuildWebHud(top);
         BuildCountdown();
 
@@ -391,6 +398,9 @@ public class TCGameUI : MonoBehaviour
             if (!IsPausedOrDead)
             {
                 bool fingerDown = (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) || Input.GetMouseButtonDown(0);
+#if TALLCRAWL_META
+                if (!fingerDown && QuestSteerInput.AnyButtonDownThisFrame()) fingerDown = true;
+#endif
                 if (fingerDown) StartRun();
             }
         }
@@ -399,7 +409,11 @@ public class TCGameUI : MonoBehaviour
             startOverlay.blocksRaycasts = false;
             startOverlay.interactable = false;
         }
-        if (Input.GetKeyDown(KeyCode.Escape) && !resuming) // Android back: pause / resume
+        bool pausePressed = Input.GetKeyDown(KeyCode.Escape);
+#if TALLCRAWL_META
+        if (!pausePressed && QuestSteerInput.MenuButtonDownThisFrame()) pausePressed = true;
+#endif
+        if (pausePressed && !resuming) // Android back / Quest menu button: pause / resume
         {
             if (pausePanel.gameObject.activeSelf) HidePause(); else ShowPause();
         }
@@ -979,7 +993,11 @@ public class TCGameUI : MonoBehaviour
         startOverlay.blocksRaycasts = false;
         var hit = root.GetComponent<Image>(); if (hit) hit.raycastTarget = false;
         var b = root.GetComponent<Button>(); if (b) b.enabled = false;
+#if TALLCRAWL_META
+        hintText = TCUI.Label("Hint", root, "PRESS ANY BUTTON TO CLIMB", 72, TCUI.Cream);
+#else
         hintText = TCUI.Label("Hint", root, "TOUCH TO CLIMB", 72, TCUI.Cream);
+#endif
         TCUI.Outline(hintText, 0.25f);
         hintText.raycastTarget = false;
         TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(1000, 260));
@@ -1092,6 +1110,8 @@ public class TCGameUI : MonoBehaviour
     public void StartRun()
     {
         if (started) return; started = true;
+        TCSteerInput.ConsumeJump();
+        TCSteerInput.ConsumeSlowMo();
         startOverlay.blocksRaycasts = false;
         var b = startOverlay.GetComponentInChildren<Button>(); if (b) b.enabled = false;
         var hit = startOverlay.GetComponent<Image>(); if (hit) hit.raycastTarget = false;

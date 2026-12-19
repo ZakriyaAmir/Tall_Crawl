@@ -35,8 +35,12 @@ public sealed class QuestUiPointer : MonoBehaviour
     GameObject _hoveredGo;
     GameObject _pressedGo;
     ScrollRect _dragScroll;
+    Slider _dragSlider;
     Vector2 _dragLastLocal;
     PointerEventData _pointer;
+    TouchScreenKeyboard _activeKeyboard;
+    TMPro.TMP_InputField _activeTmpInput;
+    InputField _activeLegacyInput;
 
     struct HitCandidate
     {
@@ -53,6 +57,7 @@ public sealed class QuestUiPointer : MonoBehaviour
     {
         _rayMat = new Material(Shader.Find("Sprites/Default"));
         _rayMat.color = Color.white;
+        _rayMat.renderQueue = 4500;
 
         var go = new GameObject("QuestPointer");
         go.transform.SetParent(transform, false);
@@ -61,6 +66,7 @@ public sealed class QuestUiPointer : MonoBehaviour
         _line.startWidth = 0.007f;
         _line.endWidth = 0.003f;
         _line.sharedMaterial = _rayMat;
+        _line.sortingOrder = 32767;
         _line.startColor = new Color(1f, 0.92f, 0.62f, 0.95f);
         _line.endColor = new Color(1f, 0.92f, 0.62f, 0.35f);
         _line.useWorldSpace = true;
@@ -79,12 +85,12 @@ public sealed class QuestUiPointer : MonoBehaviour
     static void EnsureControllerActions()
     {
         if (_posR != null) return;
-        _posL = NewAct("XR_L_Pos", "<XRController>{LeftHand}/devicePosition", "Vector3");
-        _rotL = NewAct("XR_L_Rot", "<XRController>{LeftHand}/deviceRotation", "Quaternion");
+        _posL = NewAct("XR_L_Pos", "<XRController>{LeftHand}/pointerPosition", "Vector3");
+        _rotL = NewAct("XR_L_Rot", "<XRController>{LeftHand}/pointerRotation", "Quaternion");
         _trigL = NewAct("XR_L_Trig", "<XRController>{LeftHand}/triggerPressed", "Button");
         _stickL = NewAct("XR_L_Stick", "<XRController>{LeftHand}/thumbstick", "Vector2");
-        _posR = NewAct("XR_R_Pos", "<XRController>{RightHand}/devicePosition", "Vector3");
-        _rotR = NewAct("XR_R_Rot", "<XRController>{RightHand}/deviceRotation", "Quaternion");
+        _posR = NewAct("XR_R_Pos", "<XRController>{RightHand}/pointerPosition", "Vector3");
+        _rotR = NewAct("XR_R_Rot", "<XRController>{RightHand}/pointerRotation", "Quaternion");
         _trigR = NewAct("XR_R_Trig", "<XRController>{RightHand}/triggerPressed", "Button");
         _stickR = NewAct("XR_R_Stick", "<XRController>{RightHand}/thumbstick", "Vector2");
         _btnA = NewAct("XR_R_A", "<XRController>{RightHand}/primaryButton", "Button");
@@ -111,6 +117,7 @@ public sealed class QuestUiPointer : MonoBehaviour
             var m = new Material(_rayMat);
             m.color = tint;
             mr.sharedMaterial = m;
+            mr.sortingOrder = 32767;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
         }
@@ -120,10 +127,20 @@ public sealed class QuestUiPointer : MonoBehaviour
 
     void Update()
     {
+        SyncActiveKeyboard();
         var cam = Camera.main;
         Transform space = cam != null && cam.transform.parent != null ? cam.transform.parent : transform;
 
         bool menusActive = MenusOwnInput();
+        if (!menusActive)
+        {
+            if (_line) _line.enabled = false;
+            if (_reticle) _reticle.gameObject.SetActive(false);
+            if (_leftHandDot) _leftHandDot.gameObject.SetActive(false);
+            if (_rightHandDot) _rightHandDot.gameObject.SetActive(false);
+            ClearHoverPress();
+            return;
+        }
         UpdateHandVisuals(space);
 
         // Switch active controller automatically when trigger is pressed on either hand
@@ -155,7 +172,7 @@ public sealed class QuestUiPointer : MonoBehaviour
         }
 
         if (_line) _line.enabled = true;
-        float beamLen = hasHit ? Mathf.Clamp(bestHit.distance, 0.1f, 8f) : (hasPlane ? Mathf.Clamp(Vector3.Distance(origin, planePoint), 0.1f, 8f) : 2.5f);
+        float beamLen = hasHit ? Mathf.Clamp(bestHit.distance - 0.015f, 0.05f, 8f) : (hasPlane ? Mathf.Clamp(Vector3.Distance(origin, planePoint) - 0.015f, 0.05f, 8f) : 2.5f);
         Vector3 end = origin + dir * beamLen;
 
         if (_line)
@@ -197,20 +214,34 @@ public sealed class QuestUiPointer : MonoBehaviour
         if (triggerDown && _hoveredGo != null)
         {
             _pressedGo = _hoveredGo;
-            _dragScroll = _hoveredGo.GetComponentInParent<ScrollRect>();
-            if (_dragScroll != null)
+            _dragSlider = _hoveredGo.GetComponentInParent<Slider>();
+            if (_dragSlider != null && !_dragSlider.interactable) _dragSlider = null;
+            if (_dragSlider != null)
             {
-                var srt = _dragScroll.transform as RectTransform;
-                if (srt != null)
+                _dragScroll = null;
+                UpdateSliderFromRay(_dragSlider, origin, dir);
+            }
+            else
+            {
+                _dragScroll = _hoveredGo.GetComponentInParent<ScrollRect>();
+                if (_dragScroll != null)
                 {
-                    Vector3 lp = srt.InverseTransformPoint(end);
-                    _dragLastLocal = new Vector2(lp.x, lp.y);
+                    var srt = _dragScroll.transform as RectTransform;
+                    if (srt != null)
+                    {
+                        Vector3 lp = srt.InverseTransformPoint(end);
+                        _dragLastLocal = new Vector2(lp.x, lp.y);
+                    }
                 }
             }
             ExecuteEvents.Execute(_pressedGo, _pointer, ExecuteEvents.pointerDownHandler);
         }
 
-        if (trigger && _dragScroll != null && hasPlane)
+        if (trigger && _dragSlider != null)
+        {
+            UpdateSliderFromRay(_dragSlider, origin, dir);
+        }
+        else if (trigger && _dragScroll != null && hasPlane)
         {
             var srt = _dragScroll.transform as RectTransform;
             if (srt != null && _dragScroll.content != null)
@@ -230,13 +261,52 @@ public sealed class QuestUiPointer : MonoBehaviour
         if (triggerUp && _pressedGo != null)
         {
             ExecuteEvents.Execute(_pressedGo, _pointer, ExecuteEvents.pointerUpHandler);
-            if (_hoveredGo == _pressedGo)
+            if (_hoveredGo == _pressedGo && _dragSlider == null)
                 Click(_pressedGo);
             _pressedGo = null;
             _dragScroll = null;
+            _dragSlider = null;
+        }
+        else if (triggerUp)
+        {
+            _dragScroll = null;
+            _dragSlider = null;
         }
 
         if (menusActive) HandleThumbstickAndButtonNav();
+    }
+
+    static void UpdateSliderFromRay(Slider slider, Vector3 origin, Vector3 dir)
+    {
+        if (slider == null) return;
+        var rt = (slider.fillRect != null && slider.fillRect.parent is RectTransform fillArea)
+            ? fillArea
+            : slider.transform as RectTransform;
+        if (rt == null) return;
+
+        var plane = new Plane(rt.forward, rt.position);
+        var ray = new Ray(origin, dir);
+        if (!plane.Raycast(ray, out float enter) || enter <= 0f) return;
+
+        Vector3 local = rt.InverseTransformPoint(ray.GetPoint(enter));
+        Rect rect = rt.rect;
+        float t = 0f;
+        switch (slider.direction)
+        {
+            case Slider.Direction.LeftToRight:
+                t = Mathf.InverseLerp(rect.xMin, rect.xMax, local.x);
+                break;
+            case Slider.Direction.RightToLeft:
+                t = Mathf.InverseLerp(rect.xMax, rect.xMin, local.x);
+                break;
+            case Slider.Direction.BottomToTop:
+                t = Mathf.InverseLerp(rect.yMin, rect.yMax, local.y);
+                break;
+            case Slider.Direction.TopToBottom:
+                t = Mathf.InverseLerp(rect.yMax, rect.yMin, local.y);
+                break;
+        }
+        slider.normalizedValue = Mathf.Clamp01(t);
     }
 
     void SetVisualsActive(bool active)
@@ -525,6 +595,51 @@ public sealed class QuestUiPointer : MonoBehaviour
         }
         if (_pointer != null)
             ExecuteEvents.ExecuteHierarchy(hit, _pointer, ExecuteEvents.pointerClickHandler);
+
+        var tmpInput = hit.GetComponentInParent<TMPro.TMP_InputField>();
+        if (tmpInput != null && tmpInput.IsActive() && tmpInput.interactable)
+        {
+            tmpInput.Select();
+            tmpInput.ActivateInputField();
+            _activeTmpInput = tmpInput;
+            _activeLegacyInput = null;
+            TouchScreenKeyboard.hideInput = false;
+            _activeKeyboard = TouchScreenKeyboard.Open(tmpInput.text ?? "", TouchScreenKeyboardType.Default, false, tmpInput.multiLine, false, false, "", tmpInput.characterLimit);
+            return;
+        }
+        var legacyInput = hit.GetComponentInParent<InputField>();
+        if (legacyInput != null && legacyInput.IsActive() && legacyInput.interactable)
+        {
+            legacyInput.Select();
+            legacyInput.ActivateInputField();
+            _activeLegacyInput = legacyInput;
+            _activeTmpInput = null;
+            TouchScreenKeyboard.hideInput = false;
+            _activeKeyboard = TouchScreenKeyboard.Open(legacyInput.text ?? "", TouchScreenKeyboardType.Default, false, legacyInput.multiLine, false, false, "", legacyInput.characterLimit);
+        }
+    }
+
+    void SyncActiveKeyboard()
+    {
+        if (_activeKeyboard == null) return;
+        if (_activeTmpInput != null && _activeTmpInput.text != _activeKeyboard.text)
+        {
+            _activeTmpInput.text = _activeKeyboard.text;
+            _activeTmpInput.ForceLabelUpdate();
+        }
+        else if (_activeLegacyInput != null && _activeLegacyInput.text != _activeKeyboard.text)
+        {
+            _activeLegacyInput.text = _activeKeyboard.text;
+        }
+
+        if (_activeKeyboard.status != TouchScreenKeyboard.Status.Visible)
+        {
+            if (_activeTmpInput != null) _activeTmpInput.DeactivateInputField();
+            if (_activeLegacyInput != null) _activeLegacyInput.DeactivateInputField();
+            _activeKeyboard = null;
+            _activeTmpInput = null;
+            _activeLegacyInput = null;
+        }
     }
 
     static bool MenusOwnInput()

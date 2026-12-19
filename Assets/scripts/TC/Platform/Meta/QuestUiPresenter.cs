@@ -98,7 +98,7 @@ public sealed class QuestUiPresenter : MonoBehaviour
         Vector3 flat = cam.transform.forward;
         flat.y = 0f;
         if (flat.sqrMagnitude < 1e-4f) flat = Vector3.forward;
-        _anchor.SetPositionAndRotation(new Vector3(cam.transform.position.x, eyeY - 0.08f, cam.transform.position.z), Quaternion.LookRotation(flat.normalized, Vector3.up));
+        _anchor.SetPositionAndRotation(new Vector3(cam.transform.position.x, eyeY, cam.transform.position.z), Quaternion.LookRotation(flat.normalized, Vector3.up));
     }
 
     void PositionGameplayAnchor(Camera cam)
@@ -114,7 +114,8 @@ public sealed class QuestUiPresenter : MonoBehaviour
         flat.y = 0f;
         if (flat.sqrMagnitude < 1e-4f) flat = Vector3.forward;
         flat.Normalize();
-        _anchor.SetPositionAndRotation(space.position + Vector3.up * 0.25f, Quaternion.LookRotation(flat, Vector3.up));
+        float eyeY = cam.transform.position.y;
+        _anchor.SetPositionAndRotation(new Vector3(space.position.x, eyeY, space.position.z), Quaternion.LookRotation(flat, Vector3.up));
     }
 
     void Present(Canvas canvas, Camera cam)
@@ -137,7 +138,7 @@ public sealed class QuestUiPresenter : MonoBehaviour
         rt.localScale = Vector3.one * scale;
         if (rt.parent != _anchor) rt.SetParent(_anchor, false);
         rt.localRotation = Quaternion.identity;
-        rt.localPosition = new Vector3(0f, hud ? 0.05f : -0.10f, distance);
+        rt.localPosition = new Vector3(0f, 0f, distance);
         var raycaster = canvas.GetComponent<GraphicRaycaster>();
         if (raycaster != null) raycaster.blockingObjects = GraphicRaycaster.BlockingObjects.None;
     }
