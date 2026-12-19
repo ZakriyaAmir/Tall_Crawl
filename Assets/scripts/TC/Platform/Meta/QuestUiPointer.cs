@@ -226,10 +226,13 @@ public sealed class QuestUiPointer : MonoBehaviour
                 _dragScroll = _hoveredGo.GetComponentInParent<ScrollRect>();
                 if (_dragScroll != null)
                 {
-                    var srt = _dragScroll.transform as RectTransform;
+                    var srt = _dragScroll.viewport != null ? _dragScroll.viewport : _dragScroll.transform as RectTransform;
                     if (srt != null)
                     {
-                        Vector3 lp = srt.InverseTransformPoint(end);
+                        var scrollPlane = new Plane(-srt.forward, srt.position);
+                        var scrollRay = new Ray(origin, dir);
+                        Vector3 hitPt = scrollPlane.Raycast(scrollRay, out float sEnter) && sEnter > 0f ? scrollRay.GetPoint(sEnter) : end;
+                        Vector3 lp = srt.InverseTransformPoint(hitPt);
                         _dragLastLocal = new Vector2(lp.x, lp.y);
                     }
                 }
@@ -246,19 +249,29 @@ public sealed class QuestUiPointer : MonoBehaviour
         {
             UpdateSliderFromRay(_dragSlider, origin, dir);
         }
-        else if (trigger && _dragScroll != null && hasPlane)
+        else if (trigger && _dragScroll != null)
         {
-            var srt = _dragScroll.transform as RectTransform;
+            var srt = _dragScroll.viewport != null ? _dragScroll.viewport : _dragScroll.transform as RectTransform;
             if (srt != null && _dragScroll.content != null)
             {
-                Vector3 lp = srt.InverseTransformPoint(end);
-                Vector2 cur = new Vector2(lp.x, lp.y);
-                float dy = cur.y - _dragLastLocal.y;
-                _dragLastLocal = cur;
-                if (Mathf.Abs(dy) > 0.5f && _dragScroll.vertical)
+                var scrollPlane = new Plane(-srt.forward, srt.position);
+                var scrollRay = new Ray(origin, dir);
+                if (scrollPlane.Raycast(scrollRay, out float sEnter) && sEnter > 0f)
                 {
-                    float ch = Mathf.Max(1f, _dragScroll.content.rect.height - srt.rect.height);
-                    _dragScroll.verticalNormalizedPosition = Mathf.Clamp01(_dragScroll.verticalNormalizedPosition - dy / ch);
+                    Vector3 lp = srt.InverseTransformPoint(scrollRay.GetPoint(sEnter));
+                    Vector2 cur = new Vector2(lp.x, lp.y);
+                    Vector2 delta = cur - _dragLastLocal;
+                    _dragLastLocal = cur;
+                    if (_dragScroll.vertical && Mathf.Abs(delta.y) > 0.25f)
+                    {
+                        float ch = Mathf.Max(1f, _dragScroll.content.rect.height - srt.rect.height);
+                        _dragScroll.verticalNormalizedPosition = Mathf.Clamp01(_dragScroll.verticalNormalizedPosition - delta.y / ch);
+                    }
+                    if (_dragScroll.horizontal && Mathf.Abs(delta.x) > 0.25f)
+                    {
+                        float cw = Mathf.Max(1f, _dragScroll.content.rect.width - srt.rect.width);
+                        _dragScroll.horizontalNormalizedPosition = Mathf.Clamp01(_dragScroll.horizontalNormalizedPosition - delta.x / cw);
+                    }
                 }
             }
         }
@@ -499,6 +512,60 @@ public sealed class QuestUiPointer : MonoBehaviour
                     go = sel.gameObject,
                     sortingOrder = order,
                     drawOrder = sel.transform.GetSiblingIndex(),
+                    distance = enter,
+                    worldPos = hitWorld,
+                    canvas = canvas
+                });
+            }
+
+            // Also include non-Selectable spider preview tap surfaces (TCPreviewTap)
+            var taps = canvas.GetComponentsInChildren<TCPreviewTap>(false);
+            for (int i = 0; i < taps.Length; i++)
+            {
+                var tap = taps[i];
+                if (tap == null || !tap.isActiveAndEnabled) continue;
+                if (!IsCanvasGroupInteractive(tap.transform)) continue;
+
+                var rt = tap.transform as RectTransform;
+                if (rt == null) continue;
+                Vector3 lp = rt.InverseTransformPoint(hitWorld);
+                if (!rt.rect.Contains(new Vector2(lp.x, lp.y))) continue;
+                if (!IsInsideMasks(rt, hitWorld)) continue;
+
+                var ownCanvas = tap.GetComponentInParent<Canvas>();
+                int order = ownCanvas != null ? ownCanvas.sortingOrder : canvas.sortingOrder;
+                _candidates.Add(new HitCandidate
+                {
+                    go = tap.gameObject,
+                    sortingOrder = order,
+                    drawOrder = tap.transform.GetSiblingIndex(),
+                    distance = enter,
+                    worldPos = hitWorld,
+                    canvas = canvas
+                });
+            }
+
+            // Allow dragging anywhere inside a ScrollRect viewport (not just over child Selectables)
+            var scrolls = canvas.GetComponentsInChildren<ScrollRect>(false);
+            for (int i = 0; i < scrolls.Length; i++)
+            {
+                var sr = scrolls[i];
+                if (sr == null || !sr.isActiveAndEnabled) continue;
+                if (!IsCanvasGroupInteractive(sr.transform)) continue;
+
+                var rt = sr.viewport != null ? sr.viewport : sr.transform as RectTransform;
+                if (rt == null) continue;
+                Vector3 lp = rt.InverseTransformPoint(hitWorld);
+                if (!rt.rect.Contains(new Vector2(lp.x, lp.y))) continue;
+                if (!IsInsideMasks(rt, hitWorld)) continue;
+
+                var ownCanvas = sr.GetComponentInParent<Canvas>();
+                int order = ownCanvas != null ? ownCanvas.sortingOrder : canvas.sortingOrder;
+                _candidates.Add(new HitCandidate
+                {
+                    go = sr.gameObject,
+                    sortingOrder = order,
+                    drawOrder = sr.transform.GetSiblingIndex(),
                     distance = enter,
                     worldPos = hitWorld,
                     canvas = canvas

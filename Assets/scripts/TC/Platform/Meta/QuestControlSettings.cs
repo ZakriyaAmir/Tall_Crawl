@@ -9,7 +9,7 @@ public static class QuestControlSettings
     public static void Register()
     {
         TCSettingsExtras.BuildMenu = BuildMenu;
-        TCSettingsExtras.BuildPause = BuildPause;
+        TCSettingsExtras.BuildPause = null;
         TCSteerInput.ModeChanged += RefreshLabels;
     }
 

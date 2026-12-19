@@ -14,7 +14,7 @@ public sealed class QuestUiPresenter : MonoBehaviour
     const float MenuDistance = 1.95f;
     const float MenuWidth = 1.18f;
     const float HudDistance = 2.45f;
-    const float HudWidth = 1.7f;
+    const float HudWidth = 2.45f;
 
     Transform _anchor;
     Transform _menuOrigin;

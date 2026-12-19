@@ -17,6 +17,7 @@ public static class QuestRuntime
         go.AddComponent<QuestUiPresenter>();
         go.AddComponent<QuestSteerInput>();
         go.AddComponent<QuestUiPointer>();
+        go.AddComponent<QuestHaptics>();
     }
 }
 #endif
