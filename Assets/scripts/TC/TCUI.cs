@@ -464,17 +464,72 @@ public static class TCUI
         if (!c) c = root.gameObject.AddComponent<Canvas>();
         c.overrideSorting = true;
         c.sortingOrder = order;
-        if (root.Find("Card")) Add<TCPanelFit>(root.gameObject); // polish4: shrink-to-fit on short / notched / banner screens
+        if (root.Find("Card"))
+        {
+            var fit = Add<TCPanelFit>(root.gameObject); // polish4: shrink-to-fit on short / notched / banner screens
+            fit.overlayOrder = order;
+        }
         if (!root.GetComponent<UnityEngine.UI.GraphicRaycaster>())
             root.gameObject.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        RefreshModalRaycasts(root);
+    }
+
+    public static bool IsModal(CanvasGroup cg) => cg && cg.transform.Find("Card") && cg.transform.Find("Dim");
+    public static bool IsModalVisible(CanvasGroup cg) => IsModal(cg) && cg.gameObject.activeInHierarchy;
+
+    /// Topmost open overlay panel under a canvas (Daily, Settings, Profile, ...).
+    public static CanvasGroup TopModal(Transform root)
+    {
+        if (!root) return null;
+        CanvasGroup best = null; int bestOrder = int.MinValue, bestSib = int.MinValue;
+        foreach (var cg in root.GetComponentsInChildren<CanvasGroup>(false))
+        {
+            if (!IsModalVisible(cg)) continue;
+            var c = cg.GetComponent<Canvas>();
+            var fit = cg.GetComponent<TCPanelFit>();
+            int order = fit ? fit.overlayOrder : (c && c.overrideSorting ? c.sortingOrder : 80);
+            int sib = cg.transform.GetSiblingIndex();
+            if (best == null || order > bestOrder || (order == bestOrder && sib >= bestSib))
+            { best = cg; bestOrder = order; bestSib = sib; }
+        }
+        return best;
+    }
+
+    /// True when a modal is open and this transform is not part of that top panel.
+    public static bool BlockedByModal(Transform t)
+    {
+        if (!t) return false;
+        var canvas = t.GetComponentInParent<Canvas>();
+        if (!canvas) return false;
+        var root = canvas.rootCanvas ? canvas.rootCanvas.transform : canvas.transform;
+        var modal = TopModal(root);
+        return modal && t != modal.transform && !t.IsChildOf(modal.transform);
+    }
+
+    /// Root canvas raycasts would still hit Play / menu buttons under an open panel.
+    public static void RefreshModalRaycasts(Transform any)
+    {
+        if (!any) return;
+        var canvas = any.GetComponentInParent<Canvas>();
+        if (!canvas) canvas = any.GetComponent<Canvas>();
+        if (!canvas) return;
+        var root = canvas.rootCanvas ? canvas.rootCanvas : canvas;
+        var ray = root.GetComponent<GraphicRaycaster>();
+        if (ray) ray.enabled = TopModal(root.transform) == null;
     }
 
     // ---------- Transitions ----------
     public static void Show(MonoBehaviour host, CanvasGroup cg, bool pop = true, bool animateContents = true)
     {
         hiding.Remove(cg);
-        LiftOverlay(cg.transform, 80);
+        int order = 80;
+        var fit = cg.GetComponent<TCPanelFit>();
+        var existing = cg.GetComponent<Canvas>();
+        if (fit && fit.overlayOrder > order) order = fit.overlayOrder;
+        else if (existing && existing.overrideSorting && existing.sortingOrder > order) order = existing.sortingOrder;
+        LiftOverlay(cg.transform, order);
         cg.gameObject.SetActive(true); cg.transform.SetAsLastSibling();
+        LiftOverlay(cg.transform, order); // re-apply after activate: nested WorldSpace canvases can drop sorting
         // Do not animate UI buttons/contents for Shop and Skins panels when opened
         if (cg != null && (cg.name == "Shop" || cg.name == "Skins")) animateContents = false;
         host.StartCoroutine(Anim(cg, true, pop, null, animateContents));
@@ -541,6 +596,7 @@ public static class TCUI
         cg.alpha = show ? 1 : 0; if (card) card.localScale = Vector3.one;
         cg.interactable = show; cg.blocksRaycasts = show;
         if (!show) cg.gameObject.SetActive(false);
+        RefreshModalRaycasts(cg.transform);
         done?.Invoke();
     }
     public static float EaseOut(float k) => 1 - (1 - k) * (1 - k);

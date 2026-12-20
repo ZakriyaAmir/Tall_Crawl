@@ -498,6 +498,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 var sel = selectables[i];
                 if (sel == null || !sel.IsActive() || !sel.interactable) continue;
                 if (!IsCanvasGroupInteractive(sel.transform)) continue;
+                if (TCUI.BlockedByModal(sel.transform)) continue;
 
                 var rt = sel.transform as RectTransform;
                 if (rt == null) continue;
@@ -506,7 +507,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 if (!IsInsideMasks(rt, hitWorld)) continue;
 
                 var ownCanvas = sel.GetComponentInParent<Canvas>();
-                int order = ownCanvas != null ? ownCanvas.sortingOrder : canvas.sortingOrder;
+                int order = EffectiveOrder(ownCanvas, canvas);
                 _candidates.Add(new HitCandidate
                 {
                     go = sel.gameObject,
@@ -525,6 +526,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 var tap = taps[i];
                 if (tap == null || !tap.isActiveAndEnabled) continue;
                 if (!IsCanvasGroupInteractive(tap.transform)) continue;
+                if (TCUI.BlockedByModal(tap.transform)) continue;
 
                 var rt = tap.transform as RectTransform;
                 if (rt == null) continue;
@@ -533,7 +535,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 if (!IsInsideMasks(rt, hitWorld)) continue;
 
                 var ownCanvas = tap.GetComponentInParent<Canvas>();
-                int order = ownCanvas != null ? ownCanvas.sortingOrder : canvas.sortingOrder;
+                int order = EffectiveOrder(ownCanvas, canvas);
                 _candidates.Add(new HitCandidate
                 {
                     go = tap.gameObject,
@@ -552,6 +554,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 var sr = scrolls[i];
                 if (sr == null || !sr.isActiveAndEnabled) continue;
                 if (!IsCanvasGroupInteractive(sr.transform)) continue;
+                if (TCUI.BlockedByModal(sr.transform)) continue;
 
                 var rt = sr.viewport != null ? sr.viewport : sr.transform as RectTransform;
                 if (rt == null) continue;
@@ -560,7 +563,7 @@ public sealed class QuestUiPointer : MonoBehaviour
                 if (!IsInsideMasks(rt, hitWorld)) continue;
 
                 var ownCanvas = sr.GetComponentInParent<Canvas>();
-                int order = ownCanvas != null ? ownCanvas.sortingOrder : canvas.sortingOrder;
+                int order = EffectiveOrder(ownCanvas, canvas);
                 _candidates.Add(new HitCandidate
                 {
                     go = sr.gameObject,
@@ -595,7 +598,7 @@ public sealed class QuestUiPointer : MonoBehaviour
             if (gr == null || !gr.raycastTarget || !gr.isActiveAndEnabled) continue;
             if (!IsCanvasGroupInteractive(gr.transform)) continue;
             var gCanvas = gr.GetComponentInParent<Canvas>();
-            int gOrder = gCanvas != null ? gCanvas.sortingOrder : best.canvas.sortingOrder;
+            int gOrder = EffectiveOrder(gCanvas, best.canvas);
             if (gOrder <= best.sortingOrder) continue;
             var grt = gr.rectTransform;
             Vector3 lp = grt.InverseTransformPoint(best.worldPos);
@@ -603,6 +606,12 @@ public sealed class QuestUiPointer : MonoBehaviour
                 return false;
         }
         return true;
+    }
+
+    static int EffectiveOrder(Canvas own, Canvas root)
+    {
+        if (own != null && own.overrideSorting) return own.sortingOrder;
+        return root != null ? root.sortingOrder : 0;
     }
 
     static int GetHierarchyDepth(Transform t)
@@ -768,6 +777,7 @@ public sealed class QuestUiPointer : MonoBehaviour
             var item = selectables[i];
             if (item == null || !item.IsActive() || !item.interactable) continue;
             if (!IsCanvasGroupInteractive(item.transform)) continue;
+            if (TCUI.BlockedByModal(item.transform)) continue;
             if (item.GetComponentInParent<Canvas>() == null) continue;
             _nav.Add(item);
         }

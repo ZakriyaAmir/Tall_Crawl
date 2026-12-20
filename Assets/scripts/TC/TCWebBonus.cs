@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-/// WEB letter collectible + 5000 m invincible web-swing bonus.
-/// Letters W, E, B spawn sparsely along the trunk. Collecting all three fires a
-/// cinematic upward climb: the spider winds up, then slings LEFT, RIGHT, LEFT,
-/// RIGHT like Spider-Man climbing a building, immune to hits, and is carried
-/// 5000 m in a few seconds. Play then resumes with a short grace period.
+/// Letter-word collectible + invincible web-swing bonus.
+/// Words loop WEB → ITSY → BITSY → SPIDER. Letters of the current word spawn
+/// sparsely along the trunk. Completing a word fires the cinematic climb for
+/// that word's distance, then the next word's letters become available.
 public class TCWebBonus : MonoBehaviour
 {
     public static TCWebBonus Instance { get; private set; }
@@ -16,17 +15,35 @@ public class TCWebBonus : MonoBehaviour
     public const int SwingCount = 12;
     public const float SwingSeconds = 5.0f; // climb time only; wind-up and landing are extra
     public const float GraceSeconds = 1.8f;
+    public const int MaxWordLength = 6;
     // Letter cadence lives in TCTrack (25% every 20s, missed letters retry in 8–12s).
-    // The WEB swing is earned at most once per run; after that no more letters spawn.
+    static readonly string[] Words = { "WEB", "ITSY", "BITSY", "SPIDER" };
+    static readonly float[] WordBonuses = { 5000f, 10000f, 15000f, 20000f };
 
-    public bool HasW { get; private set; }
-    public bool HasE { get; private set; }
-    public bool HasB { get; private set; }
-    public bool AllCollected => HasW && HasE && HasB;
+    int wordIndex;
+    readonly bool[] collected = new bool[MaxWordLength];
+
+    public string CurrentWord => Words[Mathf.Clamp(wordIndex, 0, Words.Length - 1)];
+    public int WordIndex => wordIndex;
+    public float CurrentBonusMetres => WordBonuses[Mathf.Clamp(wordIndex, 0, WordBonuses.Length - 1)];
+    public int SlotCount => CurrentWord.Length;
+    public bool HasW => HasLetter('W');
+    public bool HasE => HasLetter('E');
+    public bool HasB => HasLetter('B');
+    public bool AllCollected
+    {
+        get
+        {
+            int n = SlotCount;
+            if (n <= 0) return false;
+            for (int i = 0; i < n; i++) if (!collected[i]) return false;
+            return true;
+        }
+    }
     public bool IsSwinging { get; private set; }
     public bool IsLandingWalk { get; private set; }
     public bool OwnsMotion { get; private set; }
-    /// True once this run has started (or finished) its one WEB swing. No further letters spawn.
+    /// Kept for HUD callers. The word chain loops, so letters keep spawning after SPIDER.
     public bool SpentThisRun { get; private set; }
     public bool IsInvincible => IsSwinging || graceLeft > 0f;
     public float ClimbSpeed { get; private set; } // world units / sec during the swing
@@ -36,6 +53,7 @@ public class TCWebBonus : MonoBehaviour
 
     float graceLeft;
     float lastLetterMetres = -999f;
+    float activeSwingBonus = DistanceBonusMetres;
     LineRenderer webLine, webGlow;
     Transform webAnchor;
     GameObject shootOrb;
@@ -130,10 +148,24 @@ public class TCWebBonus : MonoBehaviour
         return sp ? sp.transform : null;
     }
 
-    public bool HasLetter(char c)
+    public bool IsSlotCollected(int i)
+    {
+        return i >= 0 && i < SlotCount && collected[i];
+    }
+
+    public int SlotIndex(char c)
     {
         c = char.ToUpperInvariant(c);
-        return c == 'W' ? HasW : c == 'E' ? HasE : c == 'B' && HasB;
+        string word = CurrentWord;
+        for (int i = 0; i < word.Length; i++)
+            if (word[i] == c) return i;
+        return -1;
+    }
+
+    public bool HasLetter(char c)
+    {
+        int i = SlotIndex(c);
+        return i >= 0 && collected[i];
     }
 
     public bool CanSpawnLetter(float metres)
@@ -144,9 +176,10 @@ public class TCWebBonus : MonoBehaviour
 
     public char NextLetterToSpawn()
     {
-        if (!HasW) return 'W';
-        if (!HasE) return 'E';
-        return 'B';
+        string word = CurrentWord;
+        for (int i = 0; i < word.Length; i++)
+            if (!collected[i]) return word[i];
+        return word[word.Length - 1];
     }
 
     public void MarkLetterSpawned(float metres)
@@ -157,14 +190,16 @@ public class TCWebBonus : MonoBehaviour
     public void CollectLetter(char c, Vector3 pos)
     {
         c = char.ToUpperInvariant(c);
-        bool changed = false;
-        int letterIdx = 0;
-        if (c == 'W' && !HasW) { HasW = true; changed = true; letterIdx = 0; }
-        else if (c == 'E' && !HasE) { HasE = true; changed = true; letterIdx = 1; }
-        else if (c == 'B' && !HasB) { HasB = true; changed = true; letterIdx = 2; }
-        if (!changed) return;
+        string word = CurrentWord;
+        int letterIdx = -1;
+        for (int i = 0; i < word.Length; i++)
+        {
+            if (word[i] == c && !collected[i]) { letterIdx = i; break; }
+        }
+        if (letterIdx < 0) return;
+        collected[letterIdx] = true;
 
-        // Distinct magical bell chime sound with rising musical pitch for W -> E -> B progression
+        // Distinct magical bell chime sound with rising musical pitch across the word
         float pitch = 1.05f + letterIdx * 0.18f;
         TCSfx.Play("chime", 0.95f, pitch);
 
@@ -172,16 +207,26 @@ public class TCWebBonus : MonoBehaviour
         TCPickupFX.Burst(TCPickupKind.Letter, pos);
         TCGameUI.Instance?.FlyWebLetter(c, pos);
         OnLettersChanged?.Invoke();
-        int count = (HasW ? 1 : 0) + (HasE ? 1 : 0) + (HasB ? 1 : 0);
-        TCServices.Log("web_letter_collected", ("letter", c.ToString()), ("count", count));
+        int count = 0;
+        for (int i = 0; i < word.Length; i++) if (collected[i]) count++;
+        TCServices.Log("web_letter_collected", ("letter", c.ToString()), ("count", count), ("word", word));
         if (AllCollected && !IsSwinging) BeginSwing();
     }
 
     public void ResetLetters()
     {
-        HasW = HasE = HasB = false;
         lastLetterMetres = -999f;
+        // After each boost, open the next word. SPIDER loops back to WEB.
+        if (AllCollected)
+            wordIndex = (wordIndex + 1) % Words.Length;
+        ClearCollected();
+        SpentThisRun = false;
         OnLettersChanged?.Invoke();
+    }
+
+    void ClearCollected()
+    {
+        for (int i = 0; i < collected.Length; i++) collected[i] = false;
     }
 
     public void BeginSwing()
@@ -196,7 +241,8 @@ public class TCWebBonus : MonoBehaviour
     {
         IsSwinging = true;
         IsLandingWalk = false;
-        SpentThisRun = true;
+        SpentThisRun = false;
+        activeSwingBonus = CurrentBonusMetres;
         currentThwip = 0;
         ShowcaseHold = false;
         OnSwingStart?.Invoke();
@@ -270,7 +316,7 @@ public class TCWebBonus : MonoBehaviour
         fovRest = cam ? cam.fieldOfView : 64f;
 
         float mpu = TCConfig.I != null ? Mathf.Max(0.01f, TCConfig.I.metresPerUnit) : 20f;
-        float worldUnits = DistanceBonusMetres / mpu;
+        float worldUnits = activeSwingBonus / mpu;
         Vector3 axis = pl && pl.p1 ? pl.p1.position : Vector3.zero;
         axis.y = 0f;
         float y0 = pl && pl.p1 ? pl.p1.position.y : (sp ? sp.position.y : 0f);
@@ -1518,7 +1564,7 @@ public class TCWebBonus : MonoBehaviour
         swingPopCg = swingPopRt.gameObject.AddComponent<CanvasGroup>();
         swingPopCg.alpha = 0f;
         swingPopCg.blocksRaycasts = false;
-        swingPopLabel = TCUI.Label("Text", swingPopRt, "+5000m", 96, TCUI.Cream); // polish3 palette
+        swingPopLabel = TCUI.Label("Text", swingPopRt, BonusPopText(), 96, TCUI.Cream); // polish3 palette
         TCUI.Stretch(swingPopLabel.rectTransform, 10, 10, 10, 10);
         TCUI.Outline(swingPopLabel, 0.4f);
         swingPopLabel.enableAutoSizing = true;
@@ -1531,10 +1577,15 @@ public class TCWebBonus : MonoBehaviour
         if (swingHudCg) swingHudCg.alpha = 0f;
     }
 
+    string BonusPopText()
+    {
+        return "+" + Mathf.RoundToInt(activeSwingBonus) + "m";
+    }
+
     void ShowFiveThousandPop()
     {
         if (!swingPopCg || !swingPopRt) return;
-        if (swingPopLabel) swingPopLabel.text = "+5000m";
+        if (swingPopLabel) swingPopLabel.text = BonusPopText();
         StartCoroutine(PopFiveThousand());
     }
 
@@ -1716,7 +1767,7 @@ public class TCWebBonus : MonoBehaviour
     }
 
 
-    /// Procedural W/E/B pickup. Matches power-up visual size (~0.28) and FX
+    /// Procedural word-letter pickup. Matches power-up visual size (~0.28) and FX
     /// (halo, rays, ripple ring, twinkles, bob/sway) with a white glow theme.
     /// The glyph is a compact 3D-looking letter — no flat gold card.
     public static GameObject CreateLetterPrefab(Transform parent, char letter)
@@ -1925,7 +1976,7 @@ public class TCWebBonus : MonoBehaviour
             Capsule(C(40), C(65), C(82), C(65), r);
             Capsule(C(40), C(34), C(92), C(34), r);
         }
-        else // B
+        else if (letter == 'B')
         {
             Capsule(C(40), C(34), C(40), C(96), r);
             Capsule(C(40), C(96), C(78), C(96), r);
@@ -1936,11 +1987,62 @@ public class TCWebBonus : MonoBehaviour
             Capsule(C(76), C(65), C(90), C(50), r);
             Capsule(C(90), C(50), C(78), C(34), r);
         }
+        else if (letter == 'I')
+        {
+            Capsule(C(40), C(96), C(88), C(96), r);
+            Capsule(C(64), C(34), C(64), C(96), r);
+            Capsule(C(40), C(34), C(88), C(34), r);
+        }
+        else if (letter == 'T')
+        {
+            Capsule(C(36), C(96), C(92), C(96), r);
+            Capsule(C(64), C(34), C(64), C(96), r);
+        }
+        else if (letter == 'S')
+        {
+            Capsule(C(86), C(88), C(50), C(96), r);
+            Capsule(C(50), C(96), C(40), C(80), r);
+            Capsule(C(40), C(80), C(86), C(64), r);
+            Capsule(C(86), C(64), C(90), C(48), r);
+            Capsule(C(90), C(48), C(50), C(34), r);
+            Capsule(C(50), C(34), C(40), C(44), r);
+        }
+        else if (letter == 'Y')
+        {
+            Capsule(C(38), C(96), C(64), C(62), r);
+            Capsule(C(90), C(96), C(64), C(62), r);
+            Capsule(C(64), C(62), C(64), C(34), r);
+        }
+        else if (letter == 'P')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(78), C(96), r);
+            Capsule(C(78), C(96), C(90), C(80), r);
+            Capsule(C(90), C(80), C(78), C(64), r);
+            Capsule(C(40), C(64), C(78), C(64), r);
+        }
+        else if (letter == 'D')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(72), C(96), r);
+            Capsule(C(72), C(96), C(92), C(65), r);
+            Capsule(C(92), C(65), C(72), C(34), r);
+            Capsule(C(72), C(34), C(40), C(34), r);
+        }
+        else if (letter == 'R')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(78), C(96), r);
+            Capsule(C(78), C(96), C(90), C(80), r);
+            Capsule(C(90), C(80), C(78), C(64), r);
+            Capsule(C(40), C(64), C(78), C(64), r);
+            Capsule(C(70), C(64), C(92), C(34), r);
+        }
     }
 
 }
 
-/// Trigger volume on a W/E/B pickup.
+/// Trigger volume on a word-letter pickup.
 public class TCWebLetter : MonoBehaviour
 {
     public char letter = 'W';

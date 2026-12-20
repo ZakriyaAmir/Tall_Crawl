@@ -484,9 +484,12 @@ public static class TCTheme
     // ---------- menu background ----------
     public static void MenuBackground(Transform bg)
     {
-        if (!bg || bg.Find("Wash")) return;
-        var w = Deco(bg, "Wash", Spr("ui_wash"), Color.white, bg.childCount);
+        if (!bg) return;
         Ensure<TCLeafDrift>(bg.gameObject);
+        var mask = Ensure<Mask>(bg.gameObject); mask.showMaskGraphic = true;
+        Ensure<RectMask2D>(bg.gameObject);
+        if (bg.Find("Wash")) return;
+        var w = Deco(bg, "Wash", Spr("ui_wash"), Color.white, bg.childCount);
         Mark(w, "wash");
     }
 }

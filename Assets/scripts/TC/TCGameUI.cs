@@ -159,6 +159,7 @@ public class TCGameUI : MonoBehaviour
         scoreText = TCUI.Label("Score", pill.transform, "0M", 72, TCUI.Cocoa); TCUI.Stretch(scoreText.rectTransform);
         if (scoreText)
         {
+            FitScorePillText(scoreText);
             FitHudValue(scoreText, 28f);
             scoreTextBaseSize = scoreText.fontSizeMax > 1f ? scoreText.fontSizeMax : scoreText.fontSize;
             scoreTextBaseMargin = scoreText.margin;
@@ -1037,7 +1038,7 @@ public class TCGameUI : MonoBehaviour
     public void FlyWebLetter(char c, Vector3 worldPos)
     {
         c = char.ToUpperInvariant(c);
-        int idx = (c == 'W') ? 0 : (c == 'E') ? 1 : (c == 'B') ? 2 : -1;
+        int idx = TCWebBonus.Instance != null ? TCWebBonus.Instance.SlotIndex(c) : -1;
         if (idx < 0) return;
         if (!cam) cam = Camera.main;
         if (!cam || !safe) return;
@@ -1164,7 +1165,7 @@ public class TCGameUI : MonoBehaviour
         hintText.fontSizeMax = 48f;
         TCUI.Outline(hintText, 0.25f);
         hintText.raycastTarget = false;
-        TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(720, 120));
+        TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(860, 140));
 #else
         hintText = TCUI.Label("Hint", root, "TOUCH TO CLIMB", 72, TCUI.Cream);
         TCUI.Outline(hintText, 0.25f);
@@ -1249,7 +1250,11 @@ public class TCGameUI : MonoBehaviour
                     hand.localScale = Vector3.one * pulse;
                     hand.anchoredPosition = new Vector2(0, 16f * Mathf.Sin(Time.unscaledTime * 5f));
                     if (img) img.color = new Color(0.24f, 0.84f, 0.42f, 0.95f);
-                    if (glyph) glyph.text = "A";
+                    if (glyph)
+                    {
+                        glyph.text = "A\nTRIG";
+                        glyph.fontSizeMax = 36f;
+                    }
                 }
                 else if (handMode == HandAnimMode.SwipeDown || handMode == HandAnimMode.PointCooldown)
                 {
@@ -1259,7 +1264,11 @@ public class TCGameUI : MonoBehaviour
                     hand.localScale = Vector3.one * pulse;
                     hand.anchoredPosition = Vector2.zero;
                     if (img) img.color = new Color(0.28f, 0.78f, 1.0f, 0.95f);
-                    if (glyph) glyph.text = "B";
+                    if (glyph)
+                    {
+                        glyph.text = "B\nGRIP";
+                        glyph.fontSizeMax = 36f;
+                    }
                 }
                 else
                 {
@@ -1604,7 +1613,7 @@ public class TCGameUI : MonoBehaviour
             pl.SetJumpAllowed(true);
             handMode = HandAnimMode.SwipeUp;
 #if TALLCRAWL_META
-            hintText.text = "PRESS [A] TO JUMP\nover hazards!";
+            hintText.text = "PRESS [A] OR TRIGGER\nTO JUMP over hazards!";
 #else
             hintText.text = "SWIPE UP TO JUMP\nover hazards!";
 #endif
@@ -2074,7 +2083,7 @@ public class TCGameUI : MonoBehaviour
 
             // Ease into slow motion and freeze before collision if player takes time to swipe down for slow-mo
 #if TALLCRAWL_META
-            hintText.text = "PRESS [B]\nto trigger slow motion!";
+            hintText.text = "PRESS [B] OR GRIP\nto trigger slow motion!";
 #else
             hintText.text = "SWIPE DOWN\nto trigger slow motion!";
 #endif
@@ -2188,7 +2197,8 @@ public class TCGameUI : MonoBehaviour
         scoreText.enableAutoSizing = true;
         scoreText.fontSizeMin = 20f;
         scoreText.fontSizeMax = Mathf.Min(scoreTextBaseSize, 46f);
-        scoreText.margin = new Vector4(18f, 0f, 18f, 0f);
+        FitScorePillText(scoreText);
+        scoreText.margin = Vector4.zero;
     }
 
     void ApplyScoreBannerDistanceStyle()
@@ -2196,7 +2206,21 @@ public class TCGameUI : MonoBehaviour
         if (!scoreText) return;
         FitHudValue(scoreText, 28f);
         scoreText.fontSizeMax = scoreTextBaseSize;
+        FitScorePillText(scoreText);
         scoreText.margin = scoreTextBaseMargin;
+    }
+
+    /// Keep score text 15% inset from the ScorePill background on left and right.
+    static void FitScorePillText(TextMeshProUGUI t)
+    {
+        if (!t) return;
+        var rt = t.rectTransform;
+        rt.anchorMin = new Vector2(0.15f, 0f);
+        rt.anchorMax = new Vector2(0.85f, 1f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        t.margin = Vector4.zero;
     }
 
     /// Keep HUD counters on one line and shrink the font when the value grows.
@@ -2612,26 +2636,54 @@ public class TCGameUI : MonoBehaviour
         var row = TCUI.Rect("WebLetters", top);
         webLettersRow = row;
         TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(280, 64));
-        webLetterText = new TextMeshProUGUI[3];
-        webLetterBg = new Image[3];
-        char[] letters = { 'W', 'E', 'B' };
-        for (int i = 0; i < 3; i++)
+        webLetterText = new TextMeshProUGUI[TCWebBonus.MaxWordLength];
+        webLetterBg = new Image[TCWebBonus.MaxWordLength];
+        for (int i = 0; i < TCWebBonus.MaxWordLength; i++)
         {
-            var bg = TCUI.Img("Letter" + letters[i], row, WebOff);
-            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 80f, 0), new Vector2(68, 58));
+            var bg = TCUI.Img("Letter" + i, row, WebOff);
+            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68, 58));
             if (TCUI.Fresh(bg)) { var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = new Color(TCUI.Brown.r, TCUI.Brown.g, TCUI.Brown.b, 0.6f); o.effectDistance = new Vector2(3, -3); var sh = bg.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(TCUI.Ink.r, TCUI.Ink.g, TCUI.Ink.b, 0.35f); sh.effectDistance = new Vector2(0, -5); var bv = TCUI.Img("Bevel", bg.transform, new Color(1, 1, 1, 0.8f), TCTheme.Spr("ui_bevel")); TCUI.Stretch(bv.rectTransform); bv.type = Image.Type.Sliced; }
-            var lab = TCUI.Label("T", bg.transform, letters[i].ToString(), 40, WebOffText);
+            var lab = TCUI.Label("T", bg.transform, "", 40, WebOffText);
             TCUI.Stretch(lab.rectTransform);
             webLetterBg[i] = bg;
             webLetterText[i] = lab;
+            bg.gameObject.SetActive(i < 3);
         }
         lastWebHud = "";
+        LayoutWebHud("WEB");
+    }
+
+    void LayoutWebHud(string word)
+    {
+        if (webLetterBg == null || string.IsNullOrEmpty(word)) return;
+        int n = Mathf.Min(word.Length, webLetterBg.Length);
+        float slotW = n <= 3 ? 68f : n == 4 ? 58f : n == 5 ? 48f : 42f;
+        float slotH = n <= 3 ? 58f : 52f;
+        float gap = n <= 3 ? 80f : n == 4 ? 64f : n == 5 ? 52f : 44f;
+        float font = n <= 3 ? 40f : n == 4 ? 34f : n == 5 ? 30f : 26f;
+        float startX = -((n - 1) * gap) * 0.5f;
+        for (int i = 0; i < webLetterBg.Length; i++)
+        {
+            if (!webLetterBg[i]) continue;
+            bool on = i < n;
+            webLetterBg[i].gameObject.SetActive(on);
+            if (!on) continue;
+            TCUI.Place(webLetterBg[i].rectTransform, new Vector2(0.5f, 0.5f), new Vector2(startX + i * gap, 0f), new Vector2(slotW, slotH));
+            if (webLetterText[i])
+            {
+                webLetterText[i].text = word[i].ToString();
+                webLetterText[i].fontSize = font;
+                webLetterText[i].enableAutoSizing = true;
+                webLetterText[i].fontSizeMin = 16f;
+                webLetterText[i].fontSizeMax = font;
+            }
+        }
     }
 
     void RefreshWebHud()
     {
         var w = TCWebBonus.Instance;
-        // Hide and remove the WEB letters panel once the web boost has been used (non-Quest only)
+        // Hide and remove the letter panel once the final SPIDER boost has been used (non-Quest only)
 #if !TALLCRAWL_META
         if (w != null && w.SpentThisRun)
         {
@@ -2642,14 +2694,23 @@ public class TCGameUI : MonoBehaviour
 #endif
 
         if (webLetterText == null) return;
-        bool hasW = w && w.HasW, hasE = w && w.HasE, hasB = w && w.HasB;
-        string key = (hasW ? "W" : ".") + (hasE ? "E" : ".") + (hasB ? "B" : ".");
+        if (webLettersRow != null && !webLettersRow.gameObject.activeSelf)
+            webLettersRow.gameObject.SetActive(true);
+
+        string word = w != null ? w.CurrentWord : "WEB";
+        var sb = new System.Text.StringBuilder(word.Length + 1);
+        sb.Append(word);
+        sb.Append('|');
+        for (int i = 0; i < word.Length; i++)
+            sb.Append(w != null && w.IsSlotCollected(i) ? word[i] : '.');
+        string key = sb.ToString();
         if (key == lastWebHud) return;
         bool first = lastWebHud == "";
+        bool wordChanged = first || !lastWebHud.StartsWith(word + "|");
         lastWebHud = key;
-        ApplyWebLetter(0, hasW, !first);
-        ApplyWebLetter(1, hasE, !first);
-        ApplyWebLetter(2, hasB, !first);
+        if (wordChanged) LayoutWebHud(word);
+        for (int i = 0; i < word.Length; i++)
+            ApplyWebLetter(i, w != null && w.IsSlotCollected(i), !first && !wordChanged);
     }
 
     static Color WebOff => new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, 0.72f);

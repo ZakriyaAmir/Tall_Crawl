@@ -35,8 +35,8 @@ public class TCTrack : MonoBehaviour
     public const int MaxHeartsPerRun = 3;
     int heartsCollectedThisRun;
     bool heartCurrentlyLive;
-    // WEB letters: 25% chance every 20 s (1.25x the previous 20%/20s rate, expected 1 / 80 s)
-    // until the single WEB swing of the run is earned. A letter that scrolls past uncollected
+    // Word letters: 25% chance every 20 s (1.25x the previous 20%/20s rate, expected 1 / 80 s)
+    // looping WEB → ITSY → BITSY → SPIDER. A letter that scrolls past uncollected
     // is guaranteed to respawn at another spot after 8–12 s (no extra roll).
     public const float LetterCheckInterval = HeartCheckInterval * 2f;
     public const float LetterCheckChance = 0.25f;
@@ -193,7 +193,7 @@ public class TCTrack : MonoBehaviour
         letterMissRetry = false;
         EnsureLetterPool();
         Debug.Log(string.Format(
-            "[TCTrack] Health pickup: every {0:0}s at {1:0}% (expected 1 per {2:0}s). WEB letters: every {3:0}s at {4:0}% (expected 1 per {5:0}s), missed letters retry in {6:0}–{7:0}s, once per run. letterPool={8}",
+            "[TCTrack] Health pickup: every {0:0}s at {1:0}% (expected 1 per {2:0}s). Word letters: every {3:0}s at {4:0}% (expected 1 per {5:0}s), missed letters retry in {6:0}–{7:0}s, WEB then ITSY then BITSY then SPIDER. letterPool={8}",
             HeartCheckInterval, HeartCheckChance * 100f, HeartCheckInterval / HeartCheckChance,
             LetterCheckInterval, CurrentLetterCheckChance * 100f, LetterCheckInterval / Mathf.Max(0.01f, CurrentLetterCheckChance),
             LetterMissRetryMin, LetterMissRetryMax,

@@ -8,10 +8,20 @@ using UnityEngine;
 public class TCPanelFit : MonoBehaviour
 {
     public float margin = 28f;
+    public int overlayOrder = 80;
     RectTransform card; Vector2 lastAvail = -Vector2.one; Rect lastExt;
 
-    void OnEnable() { lastAvail = -Vector2.one; Fit(); }
-    void LateUpdate() => Fit();
+    void OnEnable() { lastAvail = -Vector2.one; Fit(); KeepOverlay(); }
+    void LateUpdate() { Fit(); KeepOverlay(); }
+
+    /// Nested WorldSpace canvases can drop overrideSorting, which lets menu buttons under the panel stay clickable.
+    void KeepOverlay()
+    {
+        var c = GetComponent<Canvas>();
+        if (!c) return;
+        if (!c.overrideSorting) c.overrideSorting = true;
+        if (c.sortingOrder != overlayOrder) c.sortingOrder = overlayOrder;
+    }
 
     void Fit()
     {

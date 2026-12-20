@@ -6,8 +6,9 @@ using CommonUsages = UnityEngine.XR.CommonUsages;
 
 /// <summary>
 /// Quest controller steering. Stick uses the thumbstick. Motion uses controller yaw
-/// against a neutral pose, with a deadzone and a slow recenter while the hand is still.
-/// A jumps. B triggers slow-mo. Touch steering is suppressed while a controller is tracked.
+/// against straight-ahead player facing (no start-pose calibration), with a deadzone.
+/// A or the front trigger jumps. B or the grip triggers slow-mo.
+/// Touch steering is suppressed while a controller is tracked.
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public sealed class QuestSteerInput : MonoBehaviour
@@ -16,13 +17,11 @@ public sealed class QuestSteerInput : MonoBehaviour
     const float MotionDeadzoneDeg = 8f;
     const float MotionRangeDeg = 28f;
     const float MotionSmooth = 12f;
-    const float RecenterSharpness = 1.4f;
-
-    bool _calibrated;
-    float _neutralYaw;
     float _smoothed;
     bool _prevA;
     bool _prevB;
+    bool _prevTrigger;
+    bool _prevGrip;
     UnityEngine.XR.InputDevice _device;
     bool _haveDevice;
 
@@ -83,7 +82,6 @@ public sealed class QuestSteerInput : MonoBehaviour
 
     void Recalibrate()
     {
-        _calibrated = false;
         _smoothed = 0f;
     }
 
@@ -98,17 +96,23 @@ public sealed class QuestSteerInput : MonoBehaviour
         if (!b && hasDevice) _device.TryGetFeatureValue(CommonUsages.secondaryButton, out b);
         if (!a) a = OVRInput.Get(OVRInput.Button.One);
         if (!b) b = OVRInput.Get(OVRInput.Button.Two);
+        bool trigger = TriggerHeld();
+        bool grip = GripHeld();
         if (player.Instance != null && player.Instance.IsInputBlocked)
         {
             _prevA = a;
             _prevB = b;
+            _prevTrigger = trigger;
+            _prevGrip = grip;
             TCSteerInput.Submit(hasDevice || _stickAction != null, hasDevice || _stickAction != null, 0f, false, false);
             return;
         }
-        bool jump = a && !_prevA;
-        bool slow = b && !_prevB;
+        bool jump = (a && !_prevA) || (trigger && !_prevTrigger);
+        bool slow = (b && !_prevB) || (grip && !_prevGrip);
         _prevA = a;
         _prevB = b;
+        _prevTrigger = trigger;
+        _prevGrip = grip;
         TCSteerInput.Submit(hasDevice || _stickAction != null, hasDevice || _stickAction != null, axis, jump, slow);
     }
 
@@ -121,6 +125,31 @@ public sealed class QuestSteerInput : MonoBehaviour
         var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
         if (left.isValid) { _device = left; _haveDevice = true; return true; }
         return false;
+    }
+
+    static bool TriggerHeld()
+    {
+        if (OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger) || OVRInput.Get(OVRInput.Button.SecondaryIndexTrigger))
+            return true;
+        if (OVRInput.Get(OVRInput.Axis1D.PrimaryIndexTrigger) > 0.55f || OVRInput.Get(OVRInput.Axis1D.SecondaryIndexTrigger) > 0.55f)
+            return true;
+        return DeviceHeld(XRNode.LeftHand, CommonUsages.triggerButton) || DeviceHeld(XRNode.RightHand, CommonUsages.triggerButton);
+    }
+
+    static bool GripHeld()
+    {
+        if (OVRInput.Get(OVRInput.Button.PrimaryHandTrigger) || OVRInput.Get(OVRInput.Button.SecondaryHandTrigger))
+            return true;
+        if (OVRInput.Get(OVRInput.Axis1D.PrimaryHandTrigger) > 0.55f || OVRInput.Get(OVRInput.Axis1D.SecondaryHandTrigger) > 0.55f)
+            return true;
+        return DeviceHeld(XRNode.LeftHand, CommonUsages.gripButton) || DeviceHeld(XRNode.RightHand, CommonUsages.gripButton);
+    }
+
+    static bool DeviceHeld(XRNode node, InputFeatureUsage<bool> usage)
+    {
+        var dev = InputDevices.GetDeviceAtXRNode(node);
+        bool pressed;
+        return dev.isValid && dev.TryGetFeatureValue(usage, out pressed) && pressed;
     }
 
     float StickAxis()
@@ -139,14 +168,9 @@ public sealed class QuestSteerInput : MonoBehaviour
     {
         Quaternion rot;
         if (!_device.TryGetFeatureValue(CommonUsages.deviceRotation, out rot)) return 0f;
-        float yaw = Yaw(rot);
-        if (!_calibrated)
-        {
-            _neutralYaw = yaw;
-            _calibrated = true;
-            _smoothed = 0f;
-        }
-        float offset = Mathf.DeltaAngle(_neutralYaw, yaw);
+        // Rest pose is straight ahead of the player with no controller twist.
+        // Do not adopt the controller angle from game start as neutral.
+        float offset = Mathf.DeltaAngle(PlayerForwardYaw(), Yaw(rot));
         float mag = Mathf.Abs(offset);
         float target = 0f;
         if (mag > MotionDeadzoneDeg)
@@ -154,13 +178,20 @@ public sealed class QuestSteerInput : MonoBehaviour
             float span = Mathf.Clamp01((mag - MotionDeadzoneDeg) / MotionRangeDeg);
             target = Mathf.Sign(offset) * span;
         }
-        else
-        {
-            _neutralYaw = Mathf.LerpAngle(_neutralYaw, yaw, 1f - Mathf.Exp(-RecenterSharpness * Time.unscaledDeltaTime));
-        }
         float t = 1f - Mathf.Exp(-MotionSmooth * Time.unscaledDeltaTime);
         _smoothed = Mathf.Lerp(_smoothed, target, t);
         return _smoothed;
+    }
+
+    static float PlayerForwardYaw()
+    {
+        var head = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+        Quaternion rot;
+        if (head.isValid && head.TryGetFeatureValue(CommonUsages.deviceRotation, out rot))
+            return Yaw(rot);
+        var cam = Camera.main;
+        if (cam != null) return Yaw(cam.transform.rotation);
+        return 0f;
     }
 
     static float Yaw(Quaternion rotation)
