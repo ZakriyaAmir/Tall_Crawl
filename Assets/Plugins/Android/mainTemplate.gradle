@@ -2,8 +2,18 @@ apply plugin: 'com.android.library'
 apply from: '../shared/keepUnitySymbols.gradle'
 **APPLY_PLUGINS**
 
+configurations.configureEach {
+    resolutionStrategy {
+        force 'androidx.browser:browser:1.8.0'
+    }
+}
+
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation('com.facebook.android:audience-network-sdk:6.22.1') {
+        exclude group: 'androidx.browser', module: 'browser'
+    }
+    implementation 'androidx.browser:browser:1.8.0'
 **DEPS**}
 
 android {

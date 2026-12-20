@@ -17,7 +17,7 @@ public static class TCServices
 
     public static void Log(string evt, string param = null, long value = 0)
     {
-#if !UNITY_EDITOR
+#if !UNITY_EDITOR || TALLCRAWL_META
         try
         {
             var analytics = PlatformServices.Analytics;
@@ -31,7 +31,7 @@ public static class TCServices
 
     public static void Log(string evt, string param, string value)
     {
-#if !UNITY_EDITOR
+#if !UNITY_EDITOR || TALLCRAWL_META
         try
         {
             var analytics = PlatformServices.Analytics;
@@ -45,7 +45,7 @@ public static class TCServices
 
     public static void Log(string evt, params (string key, object value)[] parameters)
     {
-#if !UNITY_EDITOR
+#if !UNITY_EDITOR || TALLCRAWL_META
         try
         {
             var analytics = PlatformServices.Analytics;
@@ -53,6 +53,16 @@ public static class TCServices
             analytics.Log(evt, parameters);
         }
         catch (Exception) { }
+#endif
+    }
+
+    /// Meta IAP grants the product itself. Google Play still grants from the shop success callback.
+    public static void GrantShopPurchase(Action grant)
+    {
+#if TALLCRAWL_META
+        return;
+#else
+        if (grant != null) grant();
 #endif
     }
 
@@ -67,8 +77,12 @@ public static class TCServices
         if (Application.isEditor) return true; // Editor mock: always ready when internet is reachable
         var ads = PlatformServices.Ads;
         if (ads == null || !ads.SupportsAds) return false;
+#if TALLCRAWL_META
+        return true; // Keep Quest reward buttons visible; the interstitial loads on tap if needed.
+#else
         try { return ads.IsRewardedReady(); }
         catch (Exception) { return false; }
+#endif
     }
 
     /// Rewarded ads always play, even when NoAds is on (NoAds only hides banner + interstitial).
@@ -95,7 +109,11 @@ public static class TCServices
         {
             if (ads.ShowRewarded(onReward))
             {
+#if TALLCRAWL_META
+                Debug.Log("[TCServices] Reward '" + placement + "' — showing interstitial ad");
+#else
                 Debug.Log("[TCServices] Rewarded '" + placement + "' — showing rewarded ad");
+#endif
                 return;
             }
         }

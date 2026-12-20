@@ -7,8 +7,8 @@ using UnityEngine;
 using Application = UnityEngine.Application;
 
 /// <summary>
-/// Meta Quest store services: Horizon entitlement, add-on IAP, no-op ads, and analytics.
-/// Google Play types are not referenced here.
+/// Meta Quest store services: Horizon entitlement, add-on IAP, Audience Network interstitials, and Horizon analytics.
+/// Google Play Billing, AdMob, and Firebase are not referenced here.
 /// </summary>
 public sealed class MetaPlatformServices : IPlatformServices
 {
@@ -25,6 +25,7 @@ public sealed class MetaPlatformServices : IPlatformServices
         Ads = new MetaAdsService();
         Analytics = new MetaAnalyticsService();
         Platform = account;
+        MetaAudienceInterstitial.Ensure();
         MetaPlatformDriver.Boot(iap, account);
     }
 }
@@ -43,19 +44,36 @@ public static class MetaPlatformDriver
     {
         _iap = iap;
         _account = account;
-        if (Application.isEditor)
-        {
-            Debug.Log("[Meta] Editor play mode skips the device entitlement check. App id " + MetaQuestConfig.AppId);
-            return;
-        }
         try
         {
+            if (Application.isEditor)
+            {
+                Debug.Log("[Meta] Editor play mode initialising Standalone Platform. App id " + MetaQuestConfig.AppId);
+                Core.AsyncInitialize(MetaQuestConfig.AppId, "standalone").OnComplete(OnEditorInitialized);
+                return;
+            }
             Core.AsyncInitialize(MetaQuestConfig.AppId).OnComplete(OnInitialized);
         }
         catch (Exception e)
         {
             Debug.LogError("[Meta] Platform init failed: " + e.Message);
+            if (!Application.isEditor) Failed = true;
         }
+    }
+
+    static void OnEditorInitialized(Message<PlatformInitialize> msg)
+    {
+        if (msg == null || msg.IsError)
+        {
+            Debug.LogWarning("[Meta] Editor Standalone Platform init skipped: " + ErrorText(msg) + ". IAP stays mocked; analytics stay local until a test user is signed in under Meta > Platform > Edit Settings.");
+            return;
+        }
+        Initialized = true;
+        Entitled = true;
+        _account.SetSignedIn(true);
+        Debug.Log("[Meta] Editor Standalone Platform ready.");
+        MetaAnalyticsService.OnPlatformReady();
+        _iap.RefreshOwnership();
     }
 
     static void OnInitialized(Message<PlatformInitialize> msg)
@@ -68,7 +86,7 @@ public static class MetaPlatformDriver
         }
         Initialized = true;
         Debug.Log("[Meta] Platform SDK ready. Checking Horizon entitlement.");
-        // Required store check. GetIsViewerEntitled is the v210 name; this alias is the documented call.
+        MetaAnalyticsService.OnPlatformReady();
         Entitlements.IsUserEntitledToApplication().OnComplete(OnEntitlement);
     }
 
@@ -123,6 +141,7 @@ public sealed class MetaIapService : IStoreIAPService
 
     public void RefreshOwnership()
     {
+        if (!Core.IsInitialized()) return;
         var req = IAP.GetProductsBySKU(AllSkus());
         if (req != null) req.OnComplete(OnProducts);
         var owned = IAP.GetViewerPurchases();
@@ -213,10 +232,16 @@ public sealed class MetaIapService : IStoreIAPService
 
     void Buy(string sku, Action onSuccess)
     {
-        if (Application.isEditor || !MetaPlatformDriver.Initialized)
+        if (Application.isEditor && !MetaPlatformDriver.Initialized)
         {
             Debug.Log("[Meta IAP] checkout unavailable — granting in editor for " + sku);
-            if (Application.isEditor && onSuccess != null) onSuccess();
+            GrantSku(sku, "editor-" + sku + "-" + DateTime.UtcNow.Ticks);
+            if (onSuccess != null) onSuccess();
+            return;
+        }
+        if (!MetaPlatformDriver.Initialized || !Core.IsInitialized())
+        {
+            Debug.LogWarning("[Meta IAP] checkout unavailable for " + sku);
             return;
         }
         _pending = onSuccess;
@@ -248,6 +273,13 @@ public sealed class MetaIapService : IStoreIAPService
             Consume(purchase.Sku);
         }
         if (done != null) done();
+    }
+
+    void GrantSku(string sku, string transactionId)
+    {
+        var purchase = new Purchase { Sku = sku, ID = transactionId };
+        if (StoreCatalog.IsDurable(sku)) GrantDurable(purchase);
+        else GrantConsumable(purchase);
     }
 
     void GrantDurable(Purchase purchase)
@@ -291,7 +323,7 @@ public sealed class MetaIapService : IStoreIAPService
 
     static void Consume(string sku)
     {
-        if (string.IsNullOrEmpty(sku)) return;
+        if (string.IsNullOrEmpty(sku) || !Core.IsInitialized()) return;
         var req = IAP.ConsumePurchase(sku);
         if (req == null) return;
         req.OnComplete(msg =>
@@ -311,9 +343,9 @@ public sealed class MetaIapService : IStoreIAPService
 
     public void RestorePurchases()
     {
-        if (Application.isEditor)
+        if (!Core.IsInitialized())
         {
-            Debug.Log("[Meta IAP] restore skipped in editor");
+            Debug.Log("[Meta IAP] restore skipped — Platform SDK is not ready");
             return;
         }
         RefreshOwnership();
@@ -322,32 +354,210 @@ public sealed class MetaIapService : IStoreIAPService
 
 public sealed class MetaAdsService : IStoreAdsService
 {
-    public bool SupportsAds { get { return false; } }
-    public bool TestMode { get { return false; } }
-    public bool IsRewardedReady() { return false; }
-    public bool ShowRewarded(Action onReward) { return false; }
-    public void ShowInterstitial() { }
+    public MetaAdsService()
+    {
+        MetaAudienceInterstitial.Ensure().Boot();
+    }
+
+    public bool SupportsAds { get { return true; } }
+    public bool TestMode { get { return MetaQuestConfig.InterstitialPlacementId == "YOUR_PLACEMENT_ID"; } }
+    public bool IsRewardedReady() { return true; }
+    public bool ShowRewarded(Action onReward)
+    {
+        return MetaAudienceInterstitial.Ensure().ShowForReward(onReward);
+    }
+    public void ShowInterstitial()
+    {
+        MetaAudienceInterstitial.Ensure().Show(null);
+    }
     public void ShowBanner() { }
     public void HideBanner() { }
 }
 
 public sealed class MetaAnalyticsService : IStoreAnalyticsService
 {
+    struct Pending
+    {
+        public string Name;
+        public float Value;
+        public AnalyticsMetricType Type;
+    }
+
+    static readonly List<Pending> Queue = new List<Pending>();
+    static readonly object Gate = new object();
+    static int _sequence;
+    static string _segmentId;
+    static bool _segmentOpen;
+    static bool _ready;
+
+    public static void OnPlatformReady()
+    {
+        lock (Gate) { _ready = Core.IsInitialized(); }
+        if (!_ready) return;
+        OpenAppSegment();
+        Flush();
+    }
+
     public void Log(string eventName, (string key, object value)[] parameters)
     {
-        // Horizon's built-in dashboards record sessions, retention, and purchases after publish.
-        // There is no custom-event call in Platform SDK 210, so gameplay events are logged locally
-        // and still flow through TCServices for any later sink.
         if (string.IsNullOrEmpty(eventName)) return;
-        if (parameters == null || parameters.Length == 0)
+        float value = FirstNumeric(parameters, 1f);
+        Debug.Log("[MetaAnalytics] " + eventName + " value=" + value + FormatParams(parameters));
+        Enqueue(Sanitize(eventName), value, MetricTypeFor(eventName));
+        if (parameters == null) return;
+        for (int i = 0; i < parameters.Length; i++)
         {
-            Debug.Log("[MetaAnalytics] " + eventName);
-            return;
+            string key = parameters[i].key;
+            if (string.IsNullOrEmpty(key)) continue;
+            float paramValue;
+            if (!TryNumeric(parameters[i].value, out paramValue)) continue;
+            Enqueue(Sanitize(eventName + "_" + key), paramValue, MetricTypeFor(eventName));
         }
+    }
+
+    static void Enqueue(string name, float value, AnalyticsMetricType type)
+    {
+        bool sendNow;
+        lock (Gate)
+        {
+            sendNow = _ready && Core.IsInitialized();
+            if (!sendNow) Queue.Add(new Pending { Name = name, Value = value, Type = type });
+        }
+        if (sendNow) Send(name, value, type);
+    }
+
+    static void Flush()
+    {
+        List<Pending> pending;
+        lock (Gate)
+        {
+            pending = new List<Pending>(Queue);
+            Queue.Clear();
+        }
+        for (int i = 0; i < pending.Count; i++)
+            Send(pending[i].Name, pending[i].Value, pending[i].Type);
+        if (pending.Count > 0)
+            Debug.Log("[MetaAnalytics] flushed " + pending.Count + " queued event(s).");
+    }
+
+    static void Send(string name, float value, AnalyticsMetricType type)
+    {
+        if (!Core.IsInitialized() || string.IsNullOrEmpty(name)) return;
+        try
+        {
+            var inApp = InAppAnalytics.SendEvent(name, value);
+            if (inApp != null)
+            {
+                inApp.OnComplete(msg =>
+                {
+                    if (msg != null && msg.IsError)
+                        Debug.LogWarning("[MetaAnalytics] SendEvent failed for " + name + ": " + MetaPlatformDriver.ErrorText(msg));
+                });
+            }
+
+            var metric = new AnalyticsMetricEvent();
+            metric.SetTimestamp(DateTime.UtcNow);
+            metric.SetMetricName(name);
+            metric.SetMetricType(type);
+            metric.SetValue(value);
+            metric.SetSequenceNumber(++_sequence);
+            metric.SetBuildVersion(Application.version);
+            if (!string.IsNullOrEmpty(_segmentId)) metric.SetSegmentId(_segmentId);
+            var req = Analytics.SendMetricEvent(metric);
+            if (req != null)
+            {
+                req.OnComplete(msg =>
+                {
+                    if (msg != null && msg.IsError)
+                        Debug.LogWarning("[MetaAnalytics] SendMetricEvent failed for " + name + ": " + MetaPlatformDriver.ErrorText(msg));
+                });
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[MetaAnalytics] send failed for " + name + ": " + e.Message);
+        }
+    }
+
+    static void OpenAppSegment()
+    {
+        if (_segmentOpen || !Core.IsInitialized()) return;
+        _segmentId = Guid.NewGuid().ToString();
+        _segmentOpen = true;
+        try
+        {
+            InAppAnalytics.OpenSegment("app_session");
+            var segment = new AnalyticsSegmentEvent();
+            segment.SetTimestamp(DateTime.UtcNow);
+            segment.SetSegmentId(_segmentId);
+            segment.SetSegmentName("app_session");
+            segment.SetSegmentType(AnalyticsSegmentType.Main);
+            segment.SetEventType(AnalyticsSegmentEventType.Start);
+            segment.SetDuration(0f);
+            segment.SetSequenceNumber(++_sequence);
+            segment.SetBuildVersion(Application.version);
+            Analytics.SendSegmentEvent(segment);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[MetaAnalytics] open segment failed: " + e.Message);
+        }
+    }
+
+    static AnalyticsMetricType MetricTypeFor(string eventName)
+    {
+        if (string.IsNullOrEmpty(eventName)) return AnalyticsMetricType.Other;
+        string n = eventName.ToLowerInvariant();
+        if (n.Contains("iap") || n.Contains("purchase") || n.Contains("buy")) return AnalyticsMetricType.RewardCurrency;
+        if (n.Contains("reward") || n.Contains("coin") || n.Contains("gem")) return AnalyticsMetricType.RewardItems;
+        if (n.Contains("unlock") || n.Contains("upgrade") || n.Contains("tutorial")) return AnalyticsMetricType.Progression;
+        if (n.Contains("revive") || n.Contains("death") || n.Contains("game_over")) return AnalyticsMetricType.Death;
+        if (n.Contains("metre") || n.Contains("distance") || n.Contains("boost")) return AnalyticsMetricType.Distance;
+        return AnalyticsMetricType.Action;
+    }
+
+    static float FirstNumeric((string key, object value)[] parameters, float fallback)
+    {
+        if (parameters == null) return fallback;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            float value;
+            if (TryNumeric(parameters[i].value, out value)) return value;
+        }
+        return fallback;
+    }
+
+    static bool TryNumeric(object value, out float number)
+    {
+        number = 0f;
+        if (value == null) return false;
+        if (value is float f) { number = f; return true; }
+        if (value is double d) { number = (float)d; return true; }
+        if (value is int i) { number = i; return true; }
+        if (value is long l) { number = l; return true; }
+        if (value is bool b) { number = b ? 1f : 0f; return true; }
+        return float.TryParse(value.ToString(), out number);
+    }
+
+    static string Sanitize(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "event";
+        var chars = name.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            char c = chars[i];
+            if (!(char.IsLetterOrDigit(c) || c == '_')) chars[i] = '_';
+        }
+        return new string(chars);
+    }
+
+    static string FormatParams((string key, object value)[] parameters)
+    {
+        if (parameters == null || parameters.Length == 0) return "";
         var parts = new string[parameters.Length];
         for (int i = 0; i < parameters.Length; i++)
             parts[i] = parameters[i].key + "=" + (parameters[i].value ?? "");
-        Debug.Log("[MetaAnalytics] " + eventName + " " + string.Join(" ", parts));
+        return " " + string.Join(" ", parts);
     }
 }
 

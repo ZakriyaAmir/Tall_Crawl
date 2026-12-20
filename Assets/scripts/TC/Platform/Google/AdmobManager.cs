@@ -479,7 +479,6 @@ public class AdmobManager : MonoBehaviour
     }
 }
 
-
 #else
 using UnityEngine;
 public class AdmobManager : MonoBehaviour

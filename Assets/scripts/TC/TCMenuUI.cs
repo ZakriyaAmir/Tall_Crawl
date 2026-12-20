@@ -1208,7 +1208,7 @@ public partial class TCMenuUI : MonoBehaviour
                 TCAudio.Click();
                 TCServices.BuyGems(pack, () =>
                 {
-                    TCSave.Gems += gems; TCAudio.Play(TCAssets.I.purchase); Toast("+" + gems + " gems!"); TCServices.Log("iap_gems", "gems", gems);
+                    TCServices.GrantShopPurchase(() => TCSave.Gems += gems); TCAudio.Play(TCAssets.I.purchase); Toast("+" + gems + " gems!"); TCServices.Log("iap_gems", "gems", gems);
                 });
             });
         }
@@ -1229,6 +1229,7 @@ public partial class TCMenuUI : MonoBehaviour
                 TCServices.Rewarded(() => { TCSave.Coins += adCoins; Toast("+" + adCoins + " coins"); TCServices.Log("free_coins_claimed", "coins", adCoins); }, "shop_coins");
             });
             if (!TCServices.AdsSupported) free.gameObject.SetActive(false);
+            else free.gameObject.SetActive(true);
         }
 
         // Bottom Actions (Restore & Close)
@@ -1321,7 +1322,7 @@ public partial class TCMenuUI : MonoBehaviour
             TCAudio.Click();
             TCServices.Buy(productIndex, () =>
             {
-                grant(); TCAudio.Play(TCAssets.I.purchase); Toast("Purchase complete!"); TCServices.Log("iap_purchase", "index", productIndex);
+                TCServices.GrantShopPurchase(grant); TCAudio.Play(TCAssets.I.purchase); Toast("Purchase complete!"); TCServices.Log("iap_purchase", "index", productIndex);
             });
         });
     }
