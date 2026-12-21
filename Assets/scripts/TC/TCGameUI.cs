@@ -438,6 +438,13 @@ public class TCGameUI : MonoBehaviour
         {
             Vector2 sz = new Vector2(280f, 110f);
             PlaceRight(scorePill, rightY, sz);
+            if (scoreText != null)
+            {
+                scoreText.enableWordWrapping = false;
+                scoreText.enableAutoSizing = true;
+                scoreText.fontSizeMin = 24f;
+                scoreText.fontSizeMax = 72f;
+            }
             rightY -= sz.y * HudScale + Gap;
         }
         if (webLettersRow != null)
@@ -450,6 +457,13 @@ public class TCGameUI : MonoBehaviour
         {
             Vector2 sz = new Vector2(240f, 96f);
             PlaceRight(coinsPill, rightY, sz);
+            if (coinText != null)
+            {
+                coinText.enableWordWrapping = false;
+                coinText.enableAutoSizing = true;
+                coinText.fontSizeMin = 22f;
+                coinText.fontSizeMax = 50f;
+            }
             rightY -= sz.y * HudScale + 32f;
         }
         if (comboBg != null)

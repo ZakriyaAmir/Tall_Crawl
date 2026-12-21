@@ -82,6 +82,8 @@ public partial class TCMenuUI
                 if (Application.isPlaying) TCTheme.Shine(gpgsSettingsBtn);
             }
             gpgsSettingsText = gpTf.Find("Text")?.GetComponent<TextMeshProUGUI>();
+            if (gpgsSettingsText && PlatformServices.Account != null)
+                gpgsSettingsText.text = PlatformServices.Account.IsSignedIn ? PlatformServices.Account.SignedInButtonLabel : PlatformServices.Account.SignInButtonLabel;
         }
         else if (!Application.isPlaying)
         {
@@ -96,6 +98,9 @@ public partial class TCMenuUI
         {
             gpgsProfileRow = profRt.gameObject;
             gpgsProfileName = profRt.Find("Name")?.GetComponent<TextMeshProUGUI>();
+            var profSub = profRt.Find("Sub")?.GetComponent<TextMeshProUGUI>();
+            if (profSub && PlatformServices.Account != null)
+                profSub.text = PlatformServices.Account.SignedInSubtitle;
             gpgsAvatarLetter = profRt.Find("AvatarBg/Letter")?.GetComponent<TextMeshProUGUI>();
             gpgsAvatarImg = profRt.Find("AvatarBg/AvatarImg")?.GetComponent<RawImage>();
             var soBtn = profRt.Find("SignOut")?.GetComponent<Button>();
@@ -159,8 +164,9 @@ public partial class TCMenuUI
         if (account == null) { Toast("Sign-in is not available"); return; }
         account.SignInInteractive((ok, info) =>
         {
+            if (this == null) return;
             RefreshGpgsUI();
-            Toast(ok ? account.ToastSignedIn : info);
+            Toast(ok ? account.ToastSignedIn : (string.IsNullOrEmpty(info) ? "Sign-in failed" : info));
             if (ok && after != null) after();
         });
     }
@@ -201,7 +207,7 @@ public partial class TCMenuUI
             // Never show the Play Games account name: the player's own name lives in PROFILE.
             string dn = LeaderboardProfile.HasName ? LeaderboardProfile.DisplayName : "Player";
             if (gpgsProfileName) { gpgsProfileName.richText = false; gpgsProfileName.text = dn; }
-            if (gpgsAvatarLetter) gpgsAvatarLetter.text = dn.Substring(0, 1).ToUpperInvariant();
+            if (gpgsAvatarLetter) gpgsAvatarLetter.text = string.IsNullOrEmpty(dn) ? "?" : dn.Substring(0, 1).ToUpperInvariant();
             string url = account != null ? account.AvatarUrl : null;
             if (!string.IsNullOrEmpty(url) && url != loadedAvatarUrl && gameObject.activeInHierarchy)
             {
