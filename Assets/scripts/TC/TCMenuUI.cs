@@ -243,9 +243,19 @@ public partial class TCMenuUI : MonoBehaviour
         Transform stageParent = null;
         if (previewCam)
         {
+#if TALLCRAWL_META
+            previewCam.stereoTargetEye = StereoTargetEyeMask.None;
             previewCam.clearFlags = CameraClearFlags.SolidColor;
             previewCam.backgroundColor = new Color(0, 0, 0, 0);
             previewCam.targetTexture = rt;
+            previewCam.aspect = 1f;
+            previewCam.fieldOfView = 41.8f;
+            previewCam.ResetProjectionMatrix();
+#else
+            previewCam.clearFlags = CameraClearFlags.SolidColor;
+            previewCam.backgroundColor = new Color(0, 0, 0, 0);
+            previewCam.targetTexture = rt;
+#endif
             stageParent = previewCam.transform.parent;
         }
 
@@ -835,7 +845,7 @@ public partial class TCMenuUI : MonoBehaviour
         previewImg.gameObject.SetActive(false);
 
         var bestPill = TCUI.Img("Best", safe, new Color(1, 1, 1, 0.85f)); TCUI.Place(bestPill.rectTransform, new Vector2(0.5f, 0.28f), Vector2.zero, new Vector2(480, 84));
-        bestText = TCUI.Label("Value", bestPill.transform, "", 44, TCUI.Cocoa); TCUI.Stretch(bestText.rectTransform);
+        bestText = TCUI.Label("Value", bestPill.transform, "", 44, TCUI.Cocoa); FitBestScoreText(bestText);
         BuildLeaderboardButton(); // Google Play Games distance leaderboard, right of the BEST pill
 
         var play = TCUI.Btn("Play", safe, "PLAY", TCUI.Mint, () => StartCoroutine(LoadGame()), 96, TCUI.Icon("play")); // no game-start sound
@@ -858,6 +868,22 @@ public partial class TCMenuUI : MonoBehaviour
         var pill = TCUI.Img(n, safe, new Color(1, 1, 1, 0.9f)); TCUI.Place(pill.rectTransform, new Vector2(0, 1), pos, new Vector2(260, 96));
         var ic = TCUI.Img("Icon", pill.transform, Color.white, TCUI.Icon(icon)); TCUI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(48, 0), new Vector2(70, 70));
         var t = TCUI.Label("Value", pill.transform, "0", 48, TCUI.Cocoa, TextAlignmentOptions.Right); TCUI.Stretch(t.rectTransform, 90, 24, 0, 0); return t;
+    }
+    /// Keep the menu best-score label on one line, auto-sized, with 15% side margins inside the Best pill.
+    static void FitBestScoreText(TextMeshProUGUI t)
+    {
+        if (!t) return;
+        var rt = t.rectTransform;
+        rt.anchorMin = new Vector2(0.15f, 0f);
+        rt.anchorMax = new Vector2(0.85f, 1f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = 18f;
+        t.fontSizeMax = 44f;
+        t.alignment = TextAlignmentOptions.Center;
     }
     IEnumerator Bob(RectTransform r, float amp, float speed) { var p = r.anchoredPosition; while (r) { r.anchoredPosition = p + new Vector2(0, Mathf.Sin(Time.unscaledTime * speed) * amp); yield return null; } }
     IEnumerator Glow(Image g) { while (g) { float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f); g.color = new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.25f + 0.35f * k); g.transform.localScale = Vector3.one * (0.95f + 0.1f * k); yield return null; } }
@@ -1182,7 +1208,7 @@ public partial class TCMenuUI : MonoBehaviour
                 TCAudio.Click();
                 TCServices.BuyGems(pack, () =>
                 {
-                    TCSave.Gems += gems; TCAudio.Play(TCAssets.I.purchase); Toast("+" + gems + " gems!"); TCServices.Log("iap_gems", "gems", gems);
+                    TCServices.GrantShopPurchase(() => TCSave.Gems += gems); TCAudio.Play(TCAssets.I.purchase); Toast("+" + gems + " gems!"); TCServices.Log("iap_gems", "gems", gems);
                 });
             });
         }
@@ -1203,6 +1229,7 @@ public partial class TCMenuUI : MonoBehaviour
                 TCServices.Rewarded(() => { TCSave.Coins += adCoins; Toast("+" + adCoins + " coins"); TCServices.Log("free_coins_claimed", "coins", adCoins); }, "shop_coins");
             });
             if (!TCServices.AdsSupported) free.gameObject.SetActive(false);
+            else free.gameObject.SetActive(true);
         }
 
         // Bottom Actions (Restore & Close)
@@ -1295,7 +1322,7 @@ public partial class TCMenuUI : MonoBehaviour
             TCAudio.Click();
             TCServices.Buy(productIndex, () =>
             {
-                grant(); TCAudio.Play(TCAssets.I.purchase); Toast("Purchase complete!"); TCServices.Log("iap_purchase", "index", productIndex);
+                TCServices.GrantShopPurchase(grant); TCAudio.Play(TCAssets.I.purchase); Toast("Purchase complete!"); TCServices.Log("iap_purchase", "index", productIndex);
             });
         });
     }

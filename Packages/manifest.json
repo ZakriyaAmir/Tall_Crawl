@@ -1,16 +1,17 @@
 {
   "scopedRegistries": [
     {
-      "name": "OpenUPM",
-      "url": "https://package.openupm.com",
+      "name": "Meta XR",
+      "url": "https://npm.developer.oculus.com",
       "scopes": [
-        "com.google.ads.mobile"
+        "com.meta.xr"
       ]
     }
   ],
   "dependencies": {
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main",
-    "com.google.ads.mobile": "11.7.0",
+    "com.meta.xr.sdk.core": "210.0.0",
+    "com.meta.xr.sdk.platform": "210.0.0",
     "com.unity.ai.navigation": "2.0.15",
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.ext.nunit": "2.0.5",
@@ -21,13 +22,13 @@
     "com.unity.mobile.android-logcat": "1.4.7",
     "com.unity.mobile.notifications": "2.5.0",
     "com.unity.multiplayer.center": "1.0.1",
-    "com.unity.purchasing": "5.4.4",
     "com.unity.recorder": "5.1.8",
     "com.unity.sdk.linux-x86_64": "1.1.0",
     "com.unity.test-framework": "1.6.0",
     "com.unity.timeline": "1.8.13",
     "com.unity.toolchain.linux-x86_64-linux": "1.1.0",
     "com.unity.ugui": "2.0.0",
+    "com.unity.xr.openxr": "1.19.0",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",
     "com.unity.modules.ai": "1.0.0",

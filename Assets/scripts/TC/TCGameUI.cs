@@ -48,8 +48,6 @@ public class TCGameUI : MonoBehaviour
     bool isTutorialRun;
     bool tutorialBannerTransitioning;
     float scoreTextBaseSize = 72f;
-    bool scoreTextBaseWrap = true;
-    bool scoreTextBaseAutoSize;
     Vector4 scoreTextBaseMargin;
     public bool IsTutorialRun => isTutorialRun;
 
@@ -93,7 +91,11 @@ public class TCGameUI : MonoBehaviour
         {
             gm.SetTutorialMidday();
         }
+#if TALLCRAWL_META
+        hintText.text = "PRESS ANY BUTTON TO CLIMB";
+#else
         hintText.text = "TOUCH TO CLIMB";
+#endif
         playerInteract.OnEvent += OnGameEvent;
         player.OnTurned += () => turnedOnce = true;
         player.OnJumped += () => jumpedOnce = true;
@@ -131,6 +133,11 @@ public class TCGameUI : MonoBehaviour
         frozenOverlay.alpha = 0f;
         frozenOverlay.interactable = false;
         frozenOverlay.blocksRaycasts = false;
+#if TALLCRAWL_META
+        // On Meta Quest, freeze, hurt, and health overlays are rendered full-FOV around both eyes by QuestViewFade.
+        fr.gameObject.SetActive(false);
+        fz.gameObject.SetActive(false);
+#endif
         // polish3 palette theme: styles anything not already themed in the baked scene (never overrides editor edits)
         TCTheme.ThemeTree(canvas.transform);
     }
@@ -152,9 +159,9 @@ public class TCGameUI : MonoBehaviour
         scoreText = TCUI.Label("Score", pill.transform, "0M", 72, TCUI.Cocoa); TCUI.Stretch(scoreText.rectTransform);
         if (scoreText)
         {
-            scoreTextBaseSize = scoreText.fontSize;
-            scoreTextBaseWrap = scoreText.enableWordWrapping;
-            scoreTextBaseAutoSize = scoreText.enableAutoSizing;
+            FitScorePillText(scoreText);
+            FitHudValue(scoreText, 28f);
+            scoreTextBaseSize = scoreText.fontSizeMax > 1f ? scoreText.fontSizeMax : scoreText.fontSize;
             scoreTextBaseMargin = scoreText.margin;
             if (isTutorialRun && Application.isPlaying) ApplyScoreBannerTutorialStyle();
         }
@@ -162,6 +169,7 @@ public class TCGameUI : MonoBehaviour
         var ci = TCUI.Img("Icon", cp.transform, Color.white, TCUI.Icon("coin")); TCUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(46, 0), new Vector2(68, 68));
         coinIconTarget = ci.rectTransform;
         coinText = TCUI.Label("Value", cp.transform, "0", 50, TCUI.Cocoa, TextAlignmentOptions.Right); TCUI.Stretch(coinText.rectTransform, 82, 22, 0, 0);
+        FitHudValue(coinText, 22f);
 
         // Combo & bonus calculation pill panel directly centered below Coins panel with breathing room
         var comboPill = top.Find("CoinComboPill");
@@ -204,6 +212,9 @@ public class TCGameUI : MonoBehaviour
         var pause = TCUI.Btn("Pause", top, "", TCUI.Butter, ShowPause, 40, TCUI.Icon("pause"));
         // Perfectly balanced on the top-right header row alongside Coins, ScorePill, and Hearts
         TCUI.Place((RectTransform)pause.transform, new Vector2(1, 0.5f), new Vector2(-54, 10), new Vector2(96, 96));
+#if TALLCRAWL_META
+        pause.gameObject.SetActive(false);
+#endif
         BuildWebHud(top);
         BuildCountdown();
 
@@ -350,9 +361,134 @@ public class TCGameUI : MonoBehaviour
             }
         }
 
+#if TALLCRAWL_META
+        boostText = TCUI.Label("Boost", safe, "BOOST!", 92, TCUI.Cream); TCUI.Place(boostText.rectTransform, new Vector2(0.5f, 0.87f), Vector2.zero, new Vector2(720, 130));
+#else
         boostText = TCUI.Label("Boost", safe, "BOOST!", 110, TCUI.Cream); TCUI.Place(boostText.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(900, 160));
+#endif
         TCUI.Outline(boostText, 0.25f); boostText.gameObject.SetActive(false);
+#if TALLCRAWL_META
+        ApplyQuestHudLayout(pill ? pill.rectTransform : null, cp ? cp.rectTransform : null);
+#endif
     }
+
+#if TALLCRAWL_META
+#if TALLCRAWL_META
+    CanvasGroup questHudGroup;
+#endif
+    /// <summary>
+    /// Quest VR HUD layout (20% smaller, leaving the center column open for the tree and spider):
+    /// Left column (20px margin from tree edge): Health, Chilli/Speed panel.
+    /// Right column (20px margin from tree edge): Score, WEB letters, Coins (+ Combo).
+    /// </summary>
+    void ApplyQuestHudLayout(RectTransform scorePill, RectTransform coinsPill)
+    {
+        const float TreeEdgeX = 280f;
+        const float Margin = 28f;
+        const float LeftX = -(TreeEdgeX + Margin);
+        const float RightX = TreeEdgeX + Margin;
+        const float HudScale = 0.8f; // 20% smaller HUD elements & text
+        const float Gap = 42f; // generous vertical spacing so outlines/shadows never collide
+
+        var hudRoot = TCUI.Rect("QuestHudGroup", safe);
+        TCUI.Stretch(hudRoot);
+        questHudGroup = TCUI.Add<CanvasGroup>(hudRoot.gameObject);
+        questHudGroup.alpha = 1f;
+
+        void PlaceLeft(RectTransform rt, float topY, Vector2 size)
+        {
+            if (rt == null) return;
+            rt.SetParent(hudRoot, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.sizeDelta = size;
+            rt.localScale = Vector3.one * HudScale;
+            rt.anchoredPosition = new Vector2(LeftX, topY);
+        }
+
+        void PlaceRight(RectTransform rt, float topY, Vector2 size)
+        {
+            if (rt == null) return;
+            rt.SetParent(hudRoot, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = size;
+            rt.localScale = Vector3.one * HudScale;
+            rt.anchoredPosition = new Vector2(RightX, topY);
+        }
+
+        // Left column: Health -> Chilli/Speed
+        float leftY = 380f;
+        if (heartsRow != null)
+        {
+            Vector2 sz = new Vector2(heartsRow.sizeDelta.x > 10f ? heartsRow.sizeDelta.x : 300f, 96f);
+            PlaceLeft(heartsRow, leftY, sz);
+            leftY -= sz.y * HudScale + Gap;
+        }
+        if (speedPanel != null)
+        {
+            Vector2 sz = new Vector2(speedPanel.sizeDelta.x > 10f ? speedPanel.sizeDelta.x : 260f, currentPanelHeight);
+            PlaceLeft(speedPanel, leftY, sz);
+            panelNormalSize = new Vector2(sz.x, 88f);
+        }
+
+        // Right column: Score -> WEB -> Coins -> Combo
+        float rightY = 380f;
+        if (scorePill != null)
+        {
+            Vector2 sz = new Vector2(280f, 110f);
+            PlaceRight(scorePill, rightY, sz);
+            if (scoreText != null)
+            {
+                scoreText.enableWordWrapping = false;
+                scoreText.enableAutoSizing = true;
+                scoreText.fontSizeMin = 24f;
+                scoreText.fontSizeMax = 72f;
+            }
+            rightY -= sz.y * HudScale + Gap;
+        }
+        if (webLettersRow != null)
+        {
+            Vector2 sz = new Vector2(280f, 70f);
+            PlaceRight(webLettersRow, rightY, sz);
+            rightY -= sz.y * HudScale + Gap;
+        }
+        if (coinsPill != null)
+        {
+            Vector2 sz = new Vector2(240f, 96f);
+            PlaceRight(coinsPill, rightY, sz);
+            if (coinText != null)
+            {
+                coinText.enableWordWrapping = false;
+                coinText.enableAutoSizing = true;
+                coinText.fontSizeMin = 22f;
+                coinText.fontSizeMax = 50f;
+            }
+            rightY -= sz.y * HudScale + 32f;
+        }
+        if (comboBg != null)
+        {
+            Vector2 sz = new Vector2(240f, 64f);
+            PlaceRight(comboBg.rectTransform, rightY, sz);
+        }
+
+        // Move BOOST! text directly above the Score panel in a compact size so it never blocks gameplay.
+        if (boostText != null)
+        {
+            var bt = boostText.rectTransform;
+            bt.SetParent(hudRoot, false);
+            bt.anchorMin = bt.anchorMax = new Vector2(0.5f, 0.5f);
+            bt.pivot = new Vector2(0f, 0f);
+            bt.sizeDelta = new Vector2(280f * HudScale, 58f);
+            bt.localScale = Vector3.one;
+            bt.anchoredPosition = new Vector2(RightX, 396f);
+            boostText.enableAutoSizing = true;
+            boostText.fontSizeMin = 24f;
+            boostText.fontSizeMax = 42f;
+            boostText.alignment = TextAlignmentOptions.Center;
+        }
+    }
+#endif
 
     TCLivesPanel livesPanel; bool livesChecked;
     void RefreshHearts()
@@ -391,6 +527,9 @@ public class TCGameUI : MonoBehaviour
             if (!IsPausedOrDead)
             {
                 bool fingerDown = (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) || Input.GetMouseButtonDown(0);
+#if TALLCRAWL_META
+                if (!fingerDown && QuestSteerInput.AnyButtonDownThisFrame()) fingerDown = true;
+#endif
                 if (fingerDown) StartRun();
             }
         }
@@ -399,10 +538,23 @@ public class TCGameUI : MonoBehaviour
             startOverlay.blocksRaycasts = false;
             startOverlay.interactable = false;
         }
-        if (Input.GetKeyDown(KeyCode.Escape) && !resuming) // Android back: pause / resume
+        bool pausePressed = Input.GetKeyDown(KeyCode.Escape);
+#if TALLCRAWL_META
+        if (!pausePressed && QuestSteerInput.MenuButtonDownThisFrame()) pausePressed = true;
+#endif
+        if (pausePressed && !resuming) // Android back / Quest menu button: pause / resume
         {
             if (pausePanel.gameObject.activeSelf) HidePause(); else ShowPause();
         }
+#if TALLCRAWL_META
+        if (questHudGroup != null)
+        {
+            bool hideHud = IsModalOverlayOpen;
+            questHudGroup.alpha = hideHud ? 0f : 1f;
+            questHudGroup.interactable = !hideHud;
+            questHudGroup.blocksRaycasts = !hideHud;
+        }
+#endif
         RefreshWebHud();
         if (isTutorialRun)
         {
@@ -580,6 +732,7 @@ public class TCGameUI : MonoBehaviour
             }
         }
 
+#if !TALLCRAWL_META
         if (flash.alpha > 0) flash.alpha = Mathf.MoveTowards(flash.alpha, 0, Time.unscaledDeltaTime * 2.5f);
 
         // Smooth fade-in and fade-out of the frozen screen frame overlay during cooldown slow-mo
@@ -592,6 +745,7 @@ public class TCGameUI : MonoBehaviour
             if (frozenOverlay.gameObject.activeSelf != (frozenOverlay.alpha > 0.001f || slowActive))
                 frozenOverlay.gameObject.SetActive(frozenOverlay.alpha > 0.001f || slowActive);
         }
+#endif
     }
 
     void OnGameEvent(string e, Vector3 pos)
@@ -801,15 +955,54 @@ public class TCGameUI : MonoBehaviour
         var img = flyingCoinPool.Count > 0 ? flyingCoinPool.Dequeue() : null;
         if (!img)
         {
+#if TALLCRAWL_META
+            img = TCUI.Img("FlyCoin", safe.parent, Color.white, TCUI.Icon("coin"));
+#else
             img = TCUI.Img("FlyCoin", fxRoot, Color.white, TCUI.Icon("coin"));
+#endif
             img.rectTransform.sizeDelta = new Vector2(56, 56);
             img.raycastTarget = false;
         }
 
         img.gameObject.SetActive(true);
+#if TALLCRAWL_META
+        StartCoroutine(FlyCoinWorldRoutine(img, worldPos));
+#else
         Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
         StartCoroutine(FlyCoinRoutine(img, screenPos));
+#endif
     }
+
+#if TALLCRAWL_META
+    IEnumerator FlyCoinWorldRoutine(Image coinImg, Vector3 worldStart)
+    {
+        var rt = coinImg.rectTransform;
+        Vector3 midOffset = new Vector3(Random.Range(-0.18f, 0.18f), Random.Range(0.12f, 0.30f), 0f);
+        float duration = 0.52f;
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            float t = elapsed / duration;
+            Vector3 target = coinIconTarget ? coinIconTarget.position : worldStart + Vector3.up * 0.5f;
+            Vector3 control = (worldStart + target) * 0.5f + midOffset;
+            float u = 1f - t;
+            rt.position = u * u * worldStart + 2f * u * t * control + t * t * target;
+
+            float scale = t < 0.25f ? Mathf.Lerp(0.5f, 1.25f, t / 0.25f) : Mathf.Lerp(1.25f, 0.6f, (t - 0.25f) / 0.75f);
+            rt.localScale = Vector3.one * scale;
+            Quaternion baseRot = coinIconTarget ? coinIconTarget.rotation : Quaternion.identity;
+            rt.rotation = baseRot * Quaternion.Euler(0, 0, t * 540f);
+            yield return null;
+        }
+
+        if (coinIconTarget && coinIconTarget.parent && coinPunchCo == null)
+        {
+            coinPunchCo = StartCoroutine(CoinPunch(coinIconTarget.parent));
+        }
+
+        coinImg.gameObject.SetActive(false);
+        flyingCoinPool.Enqueue(coinImg);
+    }
+#endif
 
     IEnumerator FlyCoinRoutine(Image coinImg, Vector3 screenStart)
     {
@@ -859,7 +1052,7 @@ public class TCGameUI : MonoBehaviour
     public void FlyWebLetter(char c, Vector3 worldPos)
     {
         c = char.ToUpperInvariant(c);
-        int idx = (c == 'W') ? 0 : (c == 'E') ? 1 : (c == 'B') ? 2 : -1;
+        int idx = TCWebBonus.Instance != null ? TCWebBonus.Instance.SlotIndex(c) : -1;
         if (idx < 0) return;
         if (!cam) cam = Camera.main;
         if (!cam || !safe) return;
@@ -979,13 +1172,42 @@ public class TCGameUI : MonoBehaviour
         startOverlay.blocksRaycasts = false;
         var hit = root.GetComponent<Image>(); if (hit) hit.raycastTarget = false;
         var b = root.GetComponent<Button>(); if (b) b.enabled = false;
+#if TALLCRAWL_META
+        hintText = TCUI.Label("Hint", root, "PRESS ANY BUTTON TO CLIMB", 48, TCUI.Cream);
+        hintText.enableAutoSizing = true;
+        hintText.fontSizeMin = 28f;
+        hintText.fontSizeMax = 48f;
+        TCUI.Outline(hintText, 0.25f);
+        hintText.raycastTarget = false;
+        TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(860, 140));
+#else
         hintText = TCUI.Label("Hint", root, "TOUCH TO CLIMB", 72, TCUI.Cream);
         TCUI.Outline(hintText, 0.25f);
         hintText.raycastTarget = false;
         TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(1000, 260));
+#endif
         hand = TCUI.Img("Hand", root, Color.white, TCUI.Icon("hand")).rectTransform;
         hand.GetComponent<Image>().raycastTarget = false;
         TCUI.Place(hand, new Vector2(0.5f, 0.2f), Vector2.zero, new Vector2(150, 150));
+#if TALLCRAWL_META
+        // On Meta Quest, replace the mobile touch hand icon with a crisp VR controller button/stick badge.
+        var handImg = hand.GetComponent<Image>();
+        if (handImg)
+        {
+            handImg.sprite = TCUI.Circle;
+            handImg.color = new Color(0.18f, 0.72f, 0.96f, 0.95f);
+        }
+        var handOutline = TCUI.Add<Outline>(hand.gameObject);
+        handOutline.effectColor = TCUI.Cream;
+        handOutline.effectDistance = new Vector2(5, -5);
+        var vrGlyph = TCUI.Label("VRGlyph", hand, "A", 44, TCUI.Cream, TextAlignmentOptions.Center);
+        vrGlyph.enableAutoSizing = true;
+        vrGlyph.fontSizeMin = 24f;
+        vrGlyph.fontSizeMax = 48f;
+        vrGlyph.raycastTarget = false;
+        TCUI.Stretch(vrGlyph.rectTransform, 8, 8, 8, 8);
+        hand.sizeDelta = new Vector2(120, 120);
+#endif
         if (Application.isPlaying) StartCoroutine(HandWiggle());
     }
     bool IsTutorialAborted => pl == null || pl.GameOver || (spider != null && spider.IsDead) || (gm != null && gm.runEnded);
@@ -1020,6 +1242,55 @@ public class TCGameUI : MonoBehaviour
     {
         while (true)
         {
+#if TALLCRAWL_META
+            if (hand)
+            {
+                var img = hand.GetComponent<Image>();
+                var glyph = hand.Find("VRGlyph")?.GetComponent<TextMeshProUGUI>();
+                if (handMode == HandAnimMode.Horizontal)
+                {
+                    if (!hand.gameObject.activeSelf) hand.gameObject.SetActive(true);
+                    hand.localEulerAngles = Vector3.zero;
+                    hand.localScale = Vector3.one;
+                    hand.anchoredPosition = new Vector2(Mathf.Sin(Time.unscaledTime * 3.5f) * 140f, 0);
+                    if (img) img.color = new Color(0.22f, 0.68f, 0.96f, 0.95f);
+                    if (glyph) glyph.text = TCSteerInput.MotionMode ? "TILT" : "STICK";
+                }
+                else if (handMode == HandAnimMode.SwipeUp)
+                {
+                    if (!hand.gameObject.activeSelf) hand.gameObject.SetActive(true);
+                    hand.localEulerAngles = Vector3.zero;
+                    float pulse = 1f + 0.14f * Mathf.Sin(Time.unscaledTime * 6f);
+                    hand.localScale = Vector3.one * pulse;
+                    hand.anchoredPosition = new Vector2(0, 16f * Mathf.Sin(Time.unscaledTime * 5f));
+                    if (img) img.color = new Color(0.24f, 0.84f, 0.42f, 0.95f);
+                    if (glyph)
+                    {
+                        glyph.text = "A\nTRIG";
+                        glyph.fontSizeMax = 36f;
+                    }
+                }
+                else if (handMode == HandAnimMode.SwipeDown || handMode == HandAnimMode.PointCooldown)
+                {
+                    if (!hand.gameObject.activeSelf) hand.gameObject.SetActive(true);
+                    hand.localEulerAngles = Vector3.zero;
+                    float pulse = 1f + 0.14f * Mathf.Sin(Time.unscaledTime * 6f);
+                    hand.localScale = Vector3.one * pulse;
+                    hand.anchoredPosition = Vector2.zero;
+                    if (img) img.color = new Color(0.28f, 0.78f, 1.0f, 0.95f);
+                    if (glyph)
+                    {
+                        glyph.text = "B\nGRIP";
+                        glyph.fontSizeMax = 36f;
+                    }
+                }
+                else
+                {
+                    if (hand.gameObject.activeSelf) hand.gameObject.SetActive(false);
+                    hand.localScale = Vector3.one;
+                }
+            }
+#else
             if (hand)
             {
                 if (handMode == HandAnimMode.Horizontal)
@@ -1081,6 +1352,7 @@ public class TCGameUI : MonoBehaviour
                     hand.localScale = Vector3.one;
                 }
             }
+#endif
             if (hintText && hintText.gameObject.activeInHierarchy)
             {
                 hintText.transform.localScale = Vector3.one * (1 + 0.04f * Mathf.Sin(Time.unscaledTime * 4));
@@ -1092,6 +1364,8 @@ public class TCGameUI : MonoBehaviour
     public void StartRun()
     {
         if (started) return; started = true;
+        TCSteerInput.ConsumeJump();
+        TCSteerInput.ConsumeSlowMo();
         startOverlay.blocksRaycasts = false;
         var b = startOverlay.GetComponentInChildren<Button>(); if (b) b.enabled = false;
         var hit = startOverlay.GetComponent<Image>(); if (hit) hit.raycastTarget = false;
@@ -1169,7 +1443,11 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(true);
             pl.SetJumpAllowed(false);
             handMode = HandAnimMode.Horizontal;
+#if TALLCRAWL_META
+            hintText.text = (TCSteerInput.MotionMode ? "TILT CONTROLLER" : "MOVE THUMBSTICK") + " TO DODGE\nthe branch!";
+#else
             hintText.text = "DRAG TO DODGE\nthe branch!";
+#endif
 
             // Let the player move enough (at least 50 degrees away from the branch) to dodge it properly!
             while (branch != null && branch.gameObject.activeInHierarchy && Mathf.Abs(Mathf.DeltaAngle(branchAngle, pl.CurrentYaw)) < 50f)
@@ -1268,7 +1546,11 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(true);
             pl.SetJumpAllowed(false);
             handMode = HandAnimMode.Horizontal;
+#if TALLCRAWL_META
+            hintText.text = (TCSteerInput.MotionMode ? "TILT CONTROLLER" : "MOVE THUMBSTICK") + " TO DODGE\nthe wasp!";
+#else
             hintText.text = "DRAG TO DODGE\nthe wasp!";
+#endif
 
             // Let the player move enough (at least 50 degrees away from the wasp) to dodge it properly!
             while (wasp != null && wasp.gameObject.activeInHierarchy && Mathf.Abs(Mathf.DeltaAngle(waspAngle, pl.CurrentYaw)) < 50f)
@@ -1344,7 +1626,11 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(false);
             pl.SetJumpAllowed(true);
             handMode = HandAnimMode.SwipeUp;
+#if TALLCRAWL_META
+            hintText.text = "PRESS [A] OR TRIGGER\nTO JUMP over hazards!";
+#else
             hintText.text = "SWIPE UP TO JUMP\nover hazards!";
+#endif
 
             jumpedOnce = false;
             Vector2 touchDownPos = Vector2.zero;
@@ -1526,7 +1812,11 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(true);
             pl.SetJumpAllowed(false);
             handMode = HandAnimMode.Horizontal;
+#if TALLCRAWL_META
+            hintText.text = (TCSteerInput.MotionMode ? "TILT CONTROLLER" : "MOVE THUMBSTICK") + " TO DODGE\nthe snake!";
+#else
             hintText.text = "DRAG TO DODGE\nthe snake!";
+#endif
 
             // Wait until the player circles at least 50 degrees away from the snake's lane
             while (snake != null && snake.gameObject.activeInHierarchy && Mathf.Abs(Mathf.DeltaAngle(snakeAngle, pl.CurrentYaw)) < 50f)
@@ -1606,7 +1896,11 @@ public class TCGameUI : MonoBehaviour
             pl.SetSteerAllowed(true);
             pl.SetJumpAllowed(false);
             handMode = HandAnimMode.Horizontal;
+#if TALLCRAWL_META
+            hintText.text = (TCSteerInput.MotionMode ? "TILT CONTROLLER" : "MOVE THUMBSTICK") + " TO AVOID\nthe squirrel!";
+#else
             hintText.text = "DRAG TO AVOID\nthe squirrel!";
+#endif
 
             // Wait until the player circles at least 50 degrees away from the squirrel's lane
             while (squirrel != null && squirrel.gameObject.activeInHierarchy && Mathf.Abs(Mathf.DeltaAngle(squirrelAngle, pl.CurrentYaw)) < 50f)
@@ -1802,7 +2096,11 @@ public class TCGameUI : MonoBehaviour
             }
 
             // Ease into slow motion and freeze before collision if player takes time to swipe down for slow-mo
+#if TALLCRAWL_META
+            hintText.text = "PRESS [B] OR GRIP\nto trigger slow motion!";
+#else
             hintText.text = "SWIPE DOWN\nto trigger slow motion!";
+#endif
             handMode = HandAnimMode.SwipeDown;
 
             // Allow slow-motion swipe down immediately as time starts slowing down before reaching the obstacle!
@@ -1913,16 +2211,43 @@ public class TCGameUI : MonoBehaviour
         scoreText.enableAutoSizing = true;
         scoreText.fontSizeMin = 20f;
         scoreText.fontSizeMax = Mathf.Min(scoreTextBaseSize, 46f);
-        scoreText.margin = new Vector4(18f, 0f, 18f, 0f);
+        FitScorePillText(scoreText);
+        scoreText.margin = Vector4.zero;
     }
 
     void ApplyScoreBannerDistanceStyle()
     {
         if (!scoreText) return;
-        scoreText.enableAutoSizing = scoreTextBaseAutoSize;
-        scoreText.fontSize = scoreTextBaseSize;
-        scoreText.enableWordWrapping = scoreTextBaseWrap;
+        FitHudValue(scoreText, 28f);
+        scoreText.fontSizeMax = scoreTextBaseSize;
+        FitScorePillText(scoreText);
         scoreText.margin = scoreTextBaseMargin;
+    }
+
+    /// Keep score text 15% inset from the ScorePill background on left and right.
+    static void FitScorePillText(TextMeshProUGUI t)
+    {
+        if (!t) return;
+        var rt = t.rectTransform;
+        rt.anchorMin = new Vector2(0.15f, 0f);
+        rt.anchorMax = new Vector2(0.85f, 1f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        t.margin = Vector4.zero;
+    }
+
+    /// Keep HUD counters on one line and shrink the font when the value grows.
+    static void FitHudValue(TextMeshProUGUI t, float minSize)
+    {
+        if (!t) return;
+        float max = t.enableAutoSizing && t.fontSizeMax > 1f ? t.fontSizeMax : t.fontSize;
+        if (max < minSize) max = minSize;
+        t.enableWordWrapping = false;
+        t.overflowMode = TextOverflowModes.Overflow;
+        t.enableAutoSizing = true;
+        t.fontSizeMin = minSize;
+        t.fontSizeMax = max;
     }
 
     IEnumerator TransitionScoreBannerFromTutorial()
@@ -1967,9 +2292,18 @@ public class TCGameUI : MonoBehaviour
     }
 
     // ---------------- Pause ----------------
+#if TALLCRAWL_META
+    public bool IsModalOverlayOpen =>
+        (pausePanel != null && pausePanel.gameObject.activeInHierarchy && pausePanel.alpha > 0.05f)
+        || (revivePanel != null && revivePanel.gameObject.activeInHierarchy && revivePanel.alpha > 0.05f)
+        || (resultPanel != null && resultPanel.gameObject.activeInHierarchy && resultPanel.alpha > 0.05f);
+#endif
     void BuildPause()
     {
         pausePanel = TCUI.Panel("Pause", safe.parent, out var card, new Vector2(820, 1100), "PAUSED");
+#if TALLCRAWL_META
+        var pDim = pausePanel.transform.Find("Dim"); if (pDim) pDim.gameObject.SetActive(false);
+#endif
         float y = 326;
         TCUI.Place((RectTransform)TCUI.Btn("Resume", card, "RESUME", TCUI.Mint, HidePause, 60, TCUI.Icon("play")).transform, new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(600, 140));
         TCUI.Place((RectTransform)TCUI.Btn("Restart", card, "RESTART", TCUI.Butter, () => { gm.EndRun(false); gm.Restart(); }).transform, new Vector2(0.5f, 0.5f), new Vector2(0, y - 180), new Vector2(600, 130));
@@ -2042,6 +2376,9 @@ public class TCGameUI : MonoBehaviour
     void BuildRevive()
     {
         revivePanel = TCUI.Panel("Revive", safe.parent, out var card, new Vector2(840, 940), "KEEP CLIMBING?");
+#if TALLCRAWL_META
+        var rvDim = revivePanel.transform.Find("Dim"); if (rvDim) rvDim.gameObject.SetActive(false);
+#endif
         var timerBg = TCUI.Img("TimerBg", card, TCUI.Cream, TCUI.Circle);
         TCUI.Place(timerBg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 220), new Vector2(160, 160));
         reviveTimer = TCUI.Label("Timer", timerBg.transform, "5", 100, TCUI.Accent);
@@ -2154,6 +2491,9 @@ public class TCGameUI : MonoBehaviour
     void BuildResults()
     {
         resultPanel = TCUI.Panel("Results", safe.parent, out var card, new Vector2(860, 1200), "GAME OVER");
+#if TALLCRAWL_META
+        var rsDim = resultPanel.transform.Find("Dim"); if (rsDim) rsDim.gameObject.SetActive(false);
+#endif
 
         var caption = TCUI.Label("Caption", card, "DISTANCE CLIMBED", 32, TCUI.Brown);
         TCUI.Place(caption.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 465), new Vector2(600, 38));
@@ -2291,6 +2631,9 @@ public class TCGameUI : MonoBehaviour
         countDownGroup.blocksRaycasts = false;
         var bg = TCUI.Img("Dim", countDownRoot, new Color(TCUI.Ink.r, TCUI.Ink.g, TCUI.Ink.b, 0.38f));
         TCUI.Stretch(bg.rectTransform); bg.raycastTarget = false;
+#if TALLCRAWL_META
+        bg.gameObject.SetActive(false);
+#endif
         // polish3: crimson medallion behind a big cream number (cream ring, deep-brown drop)
         var medal = TCUI.Img("Medal", countDownRoot, TCUI.Crimson, TCUI.Circle);
         TCUI.Place(medal.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(330, 330));
@@ -2307,42 +2650,81 @@ public class TCGameUI : MonoBehaviour
         var row = TCUI.Rect("WebLetters", top);
         webLettersRow = row;
         TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(280, 64));
-        webLetterText = new TextMeshProUGUI[3];
-        webLetterBg = new Image[3];
-        char[] letters = { 'W', 'E', 'B' };
-        for (int i = 0; i < 3; i++)
+        webLetterText = new TextMeshProUGUI[TCWebBonus.MaxWordLength];
+        webLetterBg = new Image[TCWebBonus.MaxWordLength];
+        for (int i = 0; i < TCWebBonus.MaxWordLength; i++)
         {
-            var bg = TCUI.Img("Letter" + letters[i], row, WebOff);
-            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 80f, 0), new Vector2(68, 58));
+            var bg = TCUI.Img("Letter" + i, row, WebOff);
+            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68, 58));
             if (TCUI.Fresh(bg)) { var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = new Color(TCUI.Brown.r, TCUI.Brown.g, TCUI.Brown.b, 0.6f); o.effectDistance = new Vector2(3, -3); var sh = bg.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(TCUI.Ink.r, TCUI.Ink.g, TCUI.Ink.b, 0.35f); sh.effectDistance = new Vector2(0, -5); var bv = TCUI.Img("Bevel", bg.transform, new Color(1, 1, 1, 0.8f), TCTheme.Spr("ui_bevel")); TCUI.Stretch(bv.rectTransform); bv.type = Image.Type.Sliced; }
-            var lab = TCUI.Label("T", bg.transform, letters[i].ToString(), 40, WebOffText);
+            var lab = TCUI.Label("T", bg.transform, "", 40, WebOffText);
             TCUI.Stretch(lab.rectTransform);
             webLetterBg[i] = bg;
             webLetterText[i] = lab;
+            bg.gameObject.SetActive(i < 3);
         }
         lastWebHud = "";
+        LayoutWebHud("WEB");
+    }
+
+    void LayoutWebHud(string word)
+    {
+        if (webLetterBg == null || string.IsNullOrEmpty(word)) return;
+        int n = Mathf.Min(word.Length, webLetterBg.Length);
+        float slotW = n <= 3 ? 68f : n == 4 ? 58f : n == 5 ? 48f : 42f;
+        float slotH = n <= 3 ? 58f : 52f;
+        float gap = n <= 3 ? 80f : n == 4 ? 64f : n == 5 ? 52f : 44f;
+        float font = n <= 3 ? 40f : n == 4 ? 34f : n == 5 ? 30f : 26f;
+        float startX = -((n - 1) * gap) * 0.5f;
+        for (int i = 0; i < webLetterBg.Length; i++)
+        {
+            if (!webLetterBg[i]) continue;
+            bool on = i < n;
+            webLetterBg[i].gameObject.SetActive(on);
+            if (!on) continue;
+            TCUI.Place(webLetterBg[i].rectTransform, new Vector2(0.5f, 0.5f), new Vector2(startX + i * gap, 0f), new Vector2(slotW, slotH));
+            if (webLetterText[i])
+            {
+                webLetterText[i].text = word[i].ToString();
+                webLetterText[i].fontSize = font;
+                webLetterText[i].enableAutoSizing = true;
+                webLetterText[i].fontSizeMin = 16f;
+                webLetterText[i].fontSizeMax = font;
+            }
+        }
     }
 
     void RefreshWebHud()
     {
         var w = TCWebBonus.Instance;
-        // Hide and remove the WEB letters panel once the web boost has been used
+        // Hide and remove the letter panel once the final SPIDER boost has been used (non-Quest only)
+#if !TALLCRAWL_META
         if (w != null && w.SpentThisRun)
         {
             if (webLettersRow != null && webLettersRow.gameObject.activeSelf)
                 webLettersRow.gameObject.SetActive(false);
             return;
         }
+#endif
 
         if (webLetterText == null) return;
-        bool hasW = w && w.HasW, hasE = w && w.HasE, hasB = w && w.HasB;
-        string key = (hasW ? "W" : ".") + (hasE ? "E" : ".") + (hasB ? "B" : ".");
+        if (webLettersRow != null && !webLettersRow.gameObject.activeSelf)
+            webLettersRow.gameObject.SetActive(true);
+
+        string word = w != null ? w.CurrentWord : "WEB";
+        var sb = new System.Text.StringBuilder(word.Length + 1);
+        sb.Append(word);
+        sb.Append('|');
+        for (int i = 0; i < word.Length; i++)
+            sb.Append(w != null && w.IsSlotCollected(i) ? word[i] : '.');
+        string key = sb.ToString();
         if (key == lastWebHud) return;
         bool first = lastWebHud == "";
+        bool wordChanged = first || !lastWebHud.StartsWith(word + "|");
         lastWebHud = key;
-        ApplyWebLetter(0, hasW, !first);
-        ApplyWebLetter(1, hasE, !first);
-        ApplyWebLetter(2, hasB, !first);
+        if (wordChanged) LayoutWebHud(word);
+        for (int i = 0; i < word.Length; i++)
+            ApplyWebLetter(i, w != null && w.IsSlotCollected(i), !first && !wordChanged);
     }
 
     static Color WebOff => new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, 0.72f);

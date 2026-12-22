@@ -8,6 +8,14 @@ public class TCLeafDrift : MonoBehaviour
 {
     public int count = 10;
     readonly List<(RectTransform rt, float speed, float sway, float spin, float phase)> leaves = new List<(RectTransform, float, float, float, float)>();
+    void Awake()
+    {
+        // Clip drifting leaves to the menu BG image; keep the BG graphic visible.
+        var mask = GetComponent<Mask>();
+        if (!mask) mask = gameObject.AddComponent<Mask>();
+        mask.showMaskGraphic = true;
+        if (!GetComponent<RectMask2D>()) gameObject.AddComponent<RectMask2D>();
+    }
     void Start()
     {
         if (!Application.isPlaying) return;

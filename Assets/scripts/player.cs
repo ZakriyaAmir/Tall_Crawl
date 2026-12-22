@@ -248,7 +248,7 @@ public class player : MonoBehaviour
                 targetYaw -= TCSteerInput.TurnAxis * C.keyboardTurnSpeed * TCSave.Sensitivity * dt;
                 OnTurned?.Invoke();
             }
-            if (jumpAllowed && TCSteerInput.ConsumeJump()) jump();
+            if (jumpAllowed && TCSteerInput.ConsumeJump()) TriggerJump(true);
             if (TCSteerInput.ConsumeSlowMo()
                 && slowmoAllowed
                 && playerInteract.CooldownInventory > 0
@@ -428,6 +428,24 @@ public class player : MonoBehaviour
     {
         if (IsInputBlocked) return;
 
+#if TALLCRAWL_META
+        if (spider && spider.IsJumping) return;
+
+        // Calculate jump durations: nice, sustained hangtime for visibility, with gentle speed scaling at high climb speeds
+        float speedRatio = Mathf.Clamp(calcSpeed / Mathf.Max(0.1f, C.startSpeed), 1f, 1.4f);
+        float jumpDur = (somersault ? 1.35f : 0.95f) / speedRatio;
+
+        if (jumpCooldown > 0) return;
+        jumpCooldown = 0.35f / speedRatio;
+        canDoubleJump = false;
+        if (anim) anim.SetTrigger("jump");
+        if (spider)
+        {
+            if (somersault) spider.doubleJump(jumpDur);
+            else spider.jump(jumpDur);
+        }
+        OnJumped?.Invoke();
+#else
         // Calculate jump durations: nice, sustained hangtime for visibility, with gentle speed scaling at high climb speeds
         float speedRatio = Mathf.Clamp(calcSpeed / Mathf.Max(0.1f, C.startSpeed), 1f, 1.4f);
         float jumpDur = 0.95f / speedRatio;
@@ -451,6 +469,7 @@ public class player : MonoBehaviour
         if (anim) anim.SetTrigger("jump");
         if (spider) spider.jump(jumpDur);
         OnJumped?.Invoke();
+#endif
     }
 
     public void roll(float duration = 1.2f)

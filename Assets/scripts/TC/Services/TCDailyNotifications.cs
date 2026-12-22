@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
 using Unity.Notifications.Android;
 #endif
 
@@ -64,7 +64,7 @@ public sealed class TCDailyNotifications : MonoBehaviour
 
     static TCDailyNotifications _instance;
     static bool _booted;
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
     static bool _channelReady;
     int _lastOpenedId = -1;
 #endif
@@ -100,7 +100,7 @@ public sealed class TCDailyNotifications : MonoBehaviour
 
     void Reschedule(string reason)
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
         try
         {
             if (TCAutomation.IsAutomatedRun()) return;
@@ -143,7 +143,7 @@ public sealed class TCDailyNotifications : MonoBehaviour
 #endif
     }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
     /// One notification per Play Games reset instant over the next DaysAhead days. The instants are fixed UTC
     /// (07:00 UTC; Sunday 07:00 UTC is the weekly reset, which replaces the daily one that day), converted to a
     /// local DateTime only for the API, so they fire at the same absolute moment worldwide. If a reset lands within
@@ -178,7 +178,7 @@ public sealed class TCDailyNotifications : MonoBehaviour
         return _rng.Next(count);
     }
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR && !TALLCRAWL_META
     static void EnsureChannel()
     {
         if (_channelReady) return;

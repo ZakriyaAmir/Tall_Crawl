@@ -47,4 +47,8 @@ public class FireBaseInit : MonoBehaviour
     }
 }
 
+
+#else
+using UnityEngine;
+public class FireBaseInit : MonoBehaviour { }
 #endif

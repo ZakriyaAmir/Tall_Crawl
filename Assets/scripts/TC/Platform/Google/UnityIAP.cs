@@ -405,4 +405,28 @@ public class UnityIAP : MonoBehaviour, IStoreListener
         GeneralFunctionl(inAppProductIdIndex);
     }
 }
+
+#else
+using System;
+using UnityEngine;
+public class UnityIAP : MonoBehaviour
+{
+    public static UnityIAP Instance { get; private set; }
+    public string[] kProductIDs = StoreCatalog.CoreIds;
+    public static readonly string[] GemProductIDs = StoreCatalog.GemIds;
+    public static readonly int[] GemPackAmounts = StoreCatalog.GemAmounts;
+    public static readonly float[] GemPackUsd = { 0.50f, 2.49f, 4.99f, 8.99f };
+    public Action onPurchaseComplete;
+    public static event Action OnIAPInitialized;
+    void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+    public string LocalizedPrice(string id) { return null; }
+    public void GeneralFunctionl(int id) { }
+    public void BuyGemPack(int pack) { }
+    public void RestorePurchases() { }
+}
 #endif
