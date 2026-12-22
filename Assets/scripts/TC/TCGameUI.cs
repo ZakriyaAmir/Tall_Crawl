@@ -152,6 +152,10 @@ public class TCGameUI : MonoBehaviour
         scoreText = TCUI.Label("Score", pill.transform, "0M", 72, TCUI.Cocoa); TCUI.Stretch(scoreText.rectTransform);
         if (scoreText)
         {
+            scoreText.enableWordWrapping = false;
+            scoreText.enableAutoSizing = true;
+            scoreText.fontSizeMin = 24f;
+            scoreText.fontSizeMax = 72f;
             scoreTextBaseSize = scoreText.fontSize;
             scoreTextBaseWrap = scoreText.enableWordWrapping;
             scoreTextBaseAutoSize = scoreText.enableAutoSizing;
@@ -162,6 +166,13 @@ public class TCGameUI : MonoBehaviour
         var ci = TCUI.Img("Icon", cp.transform, Color.white, TCUI.Icon("coin")); TCUI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(46, 0), new Vector2(68, 68));
         coinIconTarget = ci.rectTransform;
         coinText = TCUI.Label("Value", cp.transform, "0", 50, TCUI.Cocoa, TextAlignmentOptions.Right); TCUI.Stretch(coinText.rectTransform, 82, 22, 0, 0);
+        if (coinText)
+        {
+            coinText.enableWordWrapping = false;
+            coinText.enableAutoSizing = true;
+            coinText.fontSizeMin = 22f;
+            coinText.fontSizeMax = 50f;
+        }
 
         // Combo & bonus calculation pill panel directly centered below Coins panel with breathing room
         var comboPill = top.Find("CoinComboPill");
@@ -859,7 +870,14 @@ public class TCGameUI : MonoBehaviour
     public void FlyWebLetter(char c, Vector3 worldPos)
     {
         c = char.ToUpperInvariant(c);
-        int idx = (c == 'W') ? 0 : (c == 'E') ? 1 : (c == 'B') ? 2 : -1;
+        var w = TCWebBonus.Instance;
+        string word = w ? w.CurrentWord : "WEB";
+        int idx = -1;
+        for (int i = word.Length - 1; i >= 0; i--)
+        {
+            if (word[i] == c && (w == null || w.HasSlot(i))) { idx = i; break; }
+        }
+        if (idx < 0) idx = word.IndexOf(c);
         if (idx < 0) return;
         if (!cam) cam = Camera.main;
         if (!cam || !safe) return;
@@ -2305,43 +2323,60 @@ public class TCGameUI : MonoBehaviour
     {
         var row = TCUI.Rect("WebLetters", top);
         webLettersRow = row;
-        TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(280, 64));
-        webLetterText = new TextMeshProUGUI[3];
-        webLetterBg = new Image[3];
-        char[] letters = { 'W', 'E', 'B' };
-        for (int i = 0; i < 3; i++)
+        TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0, -92), new Vector2(420, 64));
+        webLetterText = new TextMeshProUGUI[6];
+        webLetterBg = new Image[6];
+        for (int i = 0; i < 6; i++)
         {
-            var bg = TCUI.Img("Letter" + letters[i], row, WebOff);
-            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 80f, 0), new Vector2(68, 58));
+            var bg = TCUI.Img("LetterSlot" + i, row, WebOff);
+            TCUI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68, 58));
             if (TCUI.Fresh(bg)) { var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = new Color(TCUI.Brown.r, TCUI.Brown.g, TCUI.Brown.b, 0.6f); o.effectDistance = new Vector2(3, -3); var sh = bg.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(TCUI.Ink.r, TCUI.Ink.g, TCUI.Ink.b, 0.35f); sh.effectDistance = new Vector2(0, -5); var bv = TCUI.Img("Bevel", bg.transform, new Color(1, 1, 1, 0.8f), TCTheme.Spr("ui_bevel")); TCUI.Stretch(bv.rectTransform); bv.type = Image.Type.Sliced; }
-            var lab = TCUI.Label("T", bg.transform, letters[i].ToString(), 40, WebOffText);
+            var lab = TCUI.Label("T", bg.transform, "", 40, WebOffText);
             TCUI.Stretch(lab.rectTransform);
             webLetterBg[i] = bg;
             webLetterText[i] = lab;
         }
         lastWebHud = "";
+        RefreshWebHud();
     }
 
     void RefreshWebHud()
     {
         var w = TCWebBonus.Instance;
-        // Hide and remove the WEB letters panel once the web boost has been used
-        if (w != null && w.SpentThisRun)
-        {
-            if (webLettersRow != null && webLettersRow.gameObject.activeSelf)
-                webLettersRow.gameObject.SetActive(false);
-            return;
-        }
+        if (webLettersRow != null && !webLettersRow.gameObject.activeSelf)
+            webLettersRow.gameObject.SetActive(true);
 
         if (webLetterText == null) return;
-        bool hasW = w && w.HasW, hasE = w && w.HasE, hasB = w && w.HasB;
-        string key = (hasW ? "W" : ".") + (hasE ? "E" : ".") + (hasB ? "B" : ".");
+        string word = w ? w.CurrentWord : "WEB";
+        int len = Mathf.Min(word.Length, webLetterBg.Length);
+        string key = word + ":";
+        for (int i = 0; i < len; i++)
+            key += (w && w.HasSlot(i)) ? word[i] : '.';
         if (key == lastWebHud) return;
+
         bool first = lastWebHud == "";
+        bool wordChanged = first || !lastWebHud.StartsWith(word + ":");
         lastWebHud = key;
-        ApplyWebLetter(0, hasW, !first);
-        ApplyWebLetter(1, hasE, !first);
-        ApplyWebLetter(2, hasB, !first);
+
+        float slotW = len <= 3 ? 68f : len == 4 ? 62f : len == 5 ? 56f : 50f;
+        float spacing = len <= 3 ? 80f : len == 4 ? 72f : len == 5 ? 64f : 56f;
+        float fontSz = len <= 3 ? 40f : len == 4 ? 36f : len == 5 ? 34f : 30f;
+
+        for (int i = 0; i < webLetterBg.Length; i++)
+        {
+            if (!webLetterBg[i]) continue;
+            bool active = i < len;
+            webLetterBg[i].gameObject.SetActive(active);
+            if (!active) continue;
+            float x = (i - (len - 1) * 0.5f) * spacing;
+            TCUI.Place(webLetterBg[i].rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(slotW, 58f));
+            if (webLetterText[i])
+            {
+                webLetterText[i].text = word[i].ToString();
+                webLetterText[i].fontSize = fontSz;
+            }
+            ApplyWebLetter(i, w && w.HasSlot(i), !wordChanged);
+        }
     }
 
     static Color WebOff => new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, 0.72f);

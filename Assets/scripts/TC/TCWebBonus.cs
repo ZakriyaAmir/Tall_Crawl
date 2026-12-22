@@ -13,16 +13,33 @@ public class TCWebBonus : MonoBehaviour
     public static TCWebBonus Instance { get; private set; }
 
     public const float DistanceBonusMetres = 5000f;
+    static readonly string[] WordStages = { "WEB", "ITSY", "BITSY", "SPIDER" };
+    static readonly float[] StageBonusMetres = { 5000f, 10000f, 15000f, 20000f };
     public const int SwingCount = 12;
     public const float SwingSeconds = 5.0f; // climb time only; wind-up and landing are extra
     public const float GraceSeconds = 1.8f;
     // Letter cadence lives in TCTrack (25% every 20s, missed letters retry in 8–12s).
-    // The WEB swing is earned at most once per run; after that no more letters spawn.
+    // Cycles: WEB (5,000m) -> ITSY (10,000m) -> BITSY (15,000m) -> SPIDER (20,000m) -> WEB...
 
-    public bool HasW { get; private set; }
-    public bool HasE { get; private set; }
-    public bool HasB { get; private set; }
-    public bool AllCollected => HasW && HasE && HasB;
+    public int StageIndex { get; private set; }
+    public string CurrentWord => WordStages[StageIndex % WordStages.Length];
+    public float CurrentBonusMetres => StageBonusMetres[StageIndex % StageBonusMetres.Length];
+
+    readonly bool[] collected = new bool[6];
+    public bool HasW => StageIndex == 0 && collected[0];
+    public bool HasE => StageIndex == 0 && collected[1];
+    public bool HasB => StageIndex == 0 && collected[2];
+    public bool HasSlot(int i) => i >= 0 && i < CurrentWord.Length && collected[i];
+    public bool AllCollected
+    {
+        get
+        {
+            string word = CurrentWord;
+            for (int i = 0; i < word.Length; i++)
+                if (!collected[i]) return false;
+            return true;
+        }
+    }
     public bool IsSwinging { get; private set; }
     public bool IsLandingWalk { get; private set; }
     public bool OwnsMotion { get; private set; }
@@ -133,20 +150,24 @@ public class TCWebBonus : MonoBehaviour
     public bool HasLetter(char c)
     {
         c = char.ToUpperInvariant(c);
-        return c == 'W' ? HasW : c == 'E' ? HasE : c == 'B' && HasB;
+        string word = CurrentWord;
+        for (int i = 0; i < word.Length; i++)
+            if (word[i] == c && !collected[i]) return false;
+        return true;
     }
 
     public bool CanSpawnLetter(float metres)
     {
-        if (SpentThisRun || IsSwinging || AllCollected) return false;
+        if (IsSwinging || AllCollected) return false;
         return true;
     }
 
     public char NextLetterToSpawn()
     {
-        if (!HasW) return 'W';
-        if (!HasE) return 'E';
-        return 'B';
+        string word = CurrentWord;
+        for (int i = 0; i < word.Length; i++)
+            if (!collected[i]) return word[i];
+        return word[0];
     }
 
     public void MarkLetterSpawned(float metres)
@@ -157,29 +178,37 @@ public class TCWebBonus : MonoBehaviour
     public void CollectLetter(char c, Vector3 pos)
     {
         c = char.ToUpperInvariant(c);
-        bool changed = false;
-        int letterIdx = 0;
-        if (c == 'W' && !HasW) { HasW = true; changed = true; letterIdx = 0; }
-        else if (c == 'E' && !HasE) { HasE = true; changed = true; letterIdx = 1; }
-        else if (c == 'B' && !HasB) { HasB = true; changed = true; letterIdx = 2; }
-        if (!changed) return;
+        string word = CurrentWord;
+        int letterIdx = -1;
+        for (int i = 0; i < word.Length; i++)
+        {
+            if (word[i] == c && !collected[i])
+            {
+                collected[i] = true;
+                letterIdx = i;
+                break;
+            }
+        }
+        if (letterIdx < 0) return;
 
-        // Distinct magical bell chime sound with rising musical pitch for W -> E -> B progression
-        float pitch = 1.05f + letterIdx * 0.18f;
+        // Distinct magical bell chime sound with rising musical pitch across the word
+        float pitch = 1.05f + letterIdx * 0.14f;
         TCSfx.Play("chime", 0.95f, pitch);
 
         TCFx.Shake(0.08f);
         TCPickupFX.Burst(TCPickupKind.Letter, pos);
         TCGameUI.Instance?.FlyWebLetter(c, pos);
         OnLettersChanged?.Invoke();
-        int count = (HasW ? 1 : 0) + (HasE ? 1 : 0) + (HasB ? 1 : 0);
-        TCServices.Log("web_letter_collected", ("letter", c.ToString()), ("count", count));
+        int count = 0;
+        for (int i = 0; i < word.Length; i++)
+            if (collected[i]) count++;
+        TCServices.Log("web_letter_collected", ("letter", c.ToString()), ("word", word), ("count", count));
         if (AllCollected && !IsSwinging) BeginSwing();
     }
 
     public void ResetLetters()
     {
-        HasW = HasE = HasB = false;
+        for (int i = 0; i < collected.Length; i++) collected[i] = false;
         lastLetterMetres = -999f;
         OnLettersChanged?.Invoke();
     }
@@ -270,7 +299,7 @@ public class TCWebBonus : MonoBehaviour
         fovRest = cam ? cam.fieldOfView : 64f;
 
         float mpu = TCConfig.I != null ? Mathf.Max(0.01f, TCConfig.I.metresPerUnit) : 20f;
-        float worldUnits = DistanceBonusMetres / mpu;
+        float worldUnits = CurrentBonusMetres / mpu;
         Vector3 axis = pl && pl.p1 ? pl.p1.position : Vector3.zero;
         axis.y = 0f;
         float y0 = pl && pl.p1 ? pl.p1.position.y : (sp ? sp.position.y : 0f);
@@ -736,6 +765,8 @@ public class TCWebBonus : MonoBehaviour
         if (!pi) pi = FindFirstObjectByType<playerInteract>();
         if (pi) pi.GrantGrace(GraceSeconds);
 
+        StageIndex = (StageIndex + 1) % WordStages.Length;
+        SpentThisRun = false;
         ResetLetters();
         OnSwingEnd?.Invoke();
         swingCo = null;

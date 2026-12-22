@@ -426,8 +426,5 @@ public partial class TCMenuUI
         countryPicked = null;
         TCUI.Hide(this, countryPanel);
         cb?.Invoke(code);
-        string cc = CountryCatalog.Normalize(code);
-        if (cc == "PS" || cc == "IL")
-            Toast("Free Palestine!", true);
     }
 }

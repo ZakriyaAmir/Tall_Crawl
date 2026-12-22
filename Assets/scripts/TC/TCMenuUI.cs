@@ -1366,10 +1366,9 @@ public partial class TCMenuUI : MonoBehaviour
             var crt = (RectTransform)claimBtn.transform;
             if (avail)
             {
-                bool canDouble = TCServices.IsRewardedReady();
-                dblBtn.gameObject.SetActive(canDouble);
-                dblBtn.interactable = canDouble;
-                crt.anchoredPosition = new Vector2(canDouble ? -160 : 0, 260);
+                dblBtn.gameObject.SetActive(true);
+                dblBtn.interactable = true;
+                crt.anchoredPosition = new Vector2(-160, 260);
                 claimBtn.interactable = true;
                 if (claimBtnText) claimBtnText.text = "CLAIM";
                 if (dblBtnText) dblBtnText.text = "x2 (AD)";

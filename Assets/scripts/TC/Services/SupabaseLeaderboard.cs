@@ -51,6 +51,7 @@ public static class SupabaseLeaderboard
     /// Creates or updates this player's row (name + country + Play Games picture URL). No-op callback(false) when there is no custom name yet.
     public static void UpsertProfile(Action<bool, string> done = null)
     {
+        if (!TCPlayGames.IsSignedIn) { done?.Invoke(false, "Sign in with Google Play first."); return; }
         if (!LeaderboardProfile.HasName) { done?.Invoke(false, "Set your player name first."); return; }
         if (done != null) _upsertWaiters.Add(done);
         if (_upsertBusy) return;
@@ -81,6 +82,7 @@ public static class SupabaseLeaderboard
     /// Pass 0 (or less) to leave a value untouched.
     public static void SubmitScores(long allTime, long daily, long weekly, Action<bool, string> done = null)
     {
+        if (!TCPlayGames.IsSignedIn) { done?.Invoke(false, "Sign in with Google Play first."); return; }
         if (allTime <= 0 && daily <= 0 && weekly <= 0) { done?.Invoke(true, ""); return; }
         if (!LeaderboardProfile.HasName) { done?.Invoke(false, "Set your player name first."); return; }
         if (!LeaderboardProfile.IsSynced)
@@ -116,6 +118,7 @@ public static class SupabaseLeaderboard
     /// Top 20 for the range, plus this player's own row (with real rank) when outside the Top 20.
     public static void Fetch(Range range, Action<bool, string, List<Row>> done)
     {
+        if (!TCPlayGames.IsSignedIn) { done?.Invoke(false, "Sign in with Google Play first.", new List<Row>()); return; }
         string body = "{"
             + Field("p_game", GameId) + ","
             + Field("p_range", RangeKey(range)) + ","
