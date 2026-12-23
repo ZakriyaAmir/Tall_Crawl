@@ -267,10 +267,19 @@ public static class TCCloudSave
     /// Load + merge + apply locally + upload the merged result. Called right after sign-in.
     public static void SyncWithCloud(Action<bool, string> onComplete = null) => Run(preferRemoteOnTie: true, onComplete);
 
+    /// Overwrites the cloud snapshot with the current local state without monotonic merging (e.g. after Restore Purchases reset).
+    public static void ForceOverwriteCloud(Action<bool, string> onComplete = null)
+    {
+        if (!IsSignedIn) { onComplete?.Invoke(false, "Not signed in."); return; }
+        _dirty = false;
+        _saveAt = -1f;
+        Run(preferRemoteOnTie: false, onComplete, overwriteCloud: true);
+    }
+
     /// Upload local progress (still merged with whatever is in the cloud so nothing is overwritten).
     public static void SaveToCloud(Action<bool, string> onComplete = null) => Run(preferRemoteOnTie: false, onComplete);
 
-    static void Run(bool preferRemoteOnTie, Action<bool, string> onComplete)
+    static void Run(bool preferRemoteOnTie, Action<bool, string> onComplete, bool overwriteCloud = false)
     {
         EnsureRunner();
         if (!IsSignedIn) { onComplete?.Invoke(false, "Sign in with Google Play Games to use cloud save"); return; }
@@ -293,7 +302,7 @@ public static class TCCloudSave
                         Data toWrite = local;
                         Data remote = null;
                         bool hasRemote = readStatus == SavedGameRequestStatus.Success && TryDeserialize(bytes, out remote) && !IsEmpty(remote);
-                        if (hasRemote)
+                        if (!overwriteCloud && hasRemote)
                         {
                             int cmp = Compare(remote, local);
                             bool remotePrimary = IsEmpty(local) || cmp > 0 || (cmp == 0 && preferRemoteOnTie);

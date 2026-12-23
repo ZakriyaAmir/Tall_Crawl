@@ -1264,10 +1264,16 @@ public partial class TCMenuUI : MonoBehaviour
             this,
             safe,
             "RESTORE PURCHASES",
-            "Do you want to restore previously purchased items?",
+            "Warning: Restoring purchases will reset all skins, charms, upgrades, and No Ads status locally and on cloud save.\n\nDo you want to continue?",
             "RESTORE",
             () =>
             {
+                TCSave.ResetPurchasesAndProgress();
+                TCIapLedger.Replace(new TCIapLedger.State());
+                TCCloudSave.ForceOverwriteCloud();
+                previewSkin = -1;
+                ApplyPreview(TCSave.SelectedSkin);
+                Refresh();
                 try
                 {
                     UnityIAP.Instance?.RestorePurchases();
@@ -1275,6 +1281,15 @@ public partial class TCMenuUI : MonoBehaviour
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning("RestorePurchases failed: " + ex.Message);
+                }
+                if (!TCSave.NoAds)
+                {
+                    if (safe)
+                    {
+                        var sa = safe.GetComponent<TCSafeArea>();
+                        if (sa) sa.SendMessage("Apply", SendMessageOptions.DontRequireReceiver);
+                    }
+                    TCServices.Banner(true);
                 }
                 Toast("Restoring purchases...");
             },
@@ -1434,7 +1449,7 @@ public partial class TCMenuUI : MonoBehaviour
     // ---------- Toast ----------
     void BuildToast()
     {
-        var r = TCUI.Img("Toast", canvas.transform, TCUI.Cocoa); TCUI.Place(r.rectTransform, new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(760, 110));
+        var r = TCUI.Img("Toast", canvas.transform, TCUI.Cocoa); TCUI.Place(r.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(760, 110));
         toastGroup = TCUI.Add<CanvasGroup>(r.gameObject); toastGroup.alpha = 0; toastGroup.blocksRaycasts = false;
         TCUI.LiftOverlay(r.transform, 100);
         toastText = TCUI.Label("T", r.transform, "", 44, TCUI.Cream); TCUI.Stretch(toastText.rectTransform);

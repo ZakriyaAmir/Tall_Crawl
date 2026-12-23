@@ -769,6 +769,14 @@ public class playerInteract : MonoBehaviour
         if (cute) cute.TriggerBackflip(duration * (0.75f / 0.85f));
     }
 
+    public void FastLand(float duration = 0.15f)
+    {
+        jumpTimer = 0f;
+        if (animator) animator.CrossFade("SpiderRun", 0.1f, 0);
+        if (cachedCuteSpider == null) cachedCuteSpider = GetComponentInChildren<TCCuteSpider>();
+        if (cachedCuteSpider != null) cachedCuteSpider.FastLand(duration);
+    }
+
     void OnDrawGizmosSelected()
     {
         // Draw hit collider (Orange/Red) - 40% smaller (r=0.24, h=0.48)

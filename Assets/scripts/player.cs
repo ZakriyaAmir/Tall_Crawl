@@ -341,15 +341,16 @@ public class player : MonoBehaviour
                 TriggerJump(true);
             }
 
-            // Swipe down to trigger slow motion if available (one use per swipe gesture, cannot trigger if already slow)
+            // Swipe down: fast-land if jumping, cancel slow-mo if active, or trigger slow-mo if available
             float minSwipeDownDist = Mathf.Max(55f, Screen.height * (isMouse ? 0.08f : 0.045f));
+            bool canSwipeDownAction = (spider != null && spider.IsJumping)
+                || (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                || (slowmoAllowed && playerInteract.CooldownInventory > 0);
             bool isGenuineSwipeDown = !swipeDownConsumed
-                && slowmoAllowed
+                && canSwipeDownAction
                 && (-upwardDist) > minSwipeDownDist
                 && (-upwardDist) > sideDist * (isMouse ? 1.8f : 1.25f)
-                && touchAge < 0.55f
-                && playerInteract.CooldownInventory > 0
-                && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive);
+                && touchAge < 0.55f;
 
             if (isGenuineSwipeDown)
             {
@@ -359,7 +360,12 @@ public class player : MonoBehaviour
                 touchStart = p;
                 touchStartTime = Time.unscaledTime;
                 lastTapTime = -1f;
-                TCTimeDilation.TriggerCooldown();
+                if (spider != null && spider.IsJumping)
+                    spider.FastLand(0.15f);
+                else if (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                    TCTimeDilation.Instance.SmoothCancel(0.25f);
+                else
+                    TCTimeDilation.TriggerCooldown();
             }
 
             lastPos = p;

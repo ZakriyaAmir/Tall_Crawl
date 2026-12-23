@@ -23,6 +23,7 @@ public partial class TCCuteSpider : MonoBehaviour
     bool wasJumping;
     float landingTimer;
     const float LandingDuration = 0.32f;
+    float fastLandTimer, fastLandDuration, fastLandStartHeight;
     float swingLean, swingRoll, swingTwist, swingSquash, swingTuck;
     bool hasSwingWorldRot;
     Quaternion swingWorldRot = Quaternion.identity;
@@ -52,12 +53,13 @@ public partial class TCCuteSpider : MonoBehaviour
         float R = b.size.magnitude * 0.16f / scale;               // body radius, local units
         Vector3 center = cs.hasRestRoot ? cs.cachedCenter : st.InverseTransformPoint(b.center);
         cs.cachedCenter = center;
-        // Up = spider's back. On the trunk that is radially outward, in the menu it is world up.
-        Vector3 upW = spider.GetComponentInParent<player>() ? new Vector3(st.position.x, 0, st.position.z).normalized : Vector3.up;
-        if (upW.sqrMagnitude < 0.01f) upW = Vector3.up;
-        Vector3 up = st.InverseTransformDirection(upW).normalized;
-        var head = TCSkins.FindDeep(st, "Spider_Head");
+        // Up = spider's back. On the trunk that is radially outward, in the menu it is always local up
+        // (so rebuilding while DropPivot/previewSpider is mid-sway or mid-entrance never bakes a tilted angle).
         bool inGame = spider.GetComponentInParent<player>();
+        Vector3 upW = inGame ? new Vector3(st.position.x, 0, st.position.z).normalized : Vector3.up;
+        if (upW.sqrMagnitude < 0.01f) upW = Vector3.up;
+        Vector3 up = inGame ? st.InverseTransformDirection(upW).normalized : Vector3.up;
+        var head = TCSkins.FindDeep(st, "Spider_Head");
         // Face: in game the spider looks up the trunk (climb direction); in menu previews it faces the preview camera (-Z).
         Vector3 fwdW = Vector3.up;
         Vector3 fwd = inGame ? st.InverseTransformDirection(fwdW) : Vector3.back; // menu preview camera sits at -Z
@@ -824,6 +826,14 @@ public partial class TCCuteSpider : MonoBehaviour
         if (root && hasRestRoot) root.localPosition = restRoot;
     }
 
+    public void FastLand(float duration = 0.15f)
+    {
+        backflipTimer = 0f;
+        fastLandDuration = Mathf.Max(0.05f, duration);
+        fastLandTimer = fastLandDuration;
+        fastLandStartHeight = currentAirHeight;
+    }
+
     public void TriggerLandBounce()
     {
         landingTimer = LandingDuration;
@@ -887,27 +897,31 @@ public partial class TCCuteSpider : MonoBehaviour
             landNod = spring * 12f;      // 12 deg forward nod absorption
         }
 
-        // Smooth height calculation:
-        // Rig jump base height:
-        float rigY = Mathf.Max(0f, rigOff.y);
-
-        // Double jump extra height: launches directly from current height, attaining more vertical height
         float flipPitch = 0f;
         float extraHeight = 0f;
         if (backflipTimer > 0)
         {
             backflipTimer -= dt;
             float p = 1f - Mathf.Clamp01(backflipTimer / backflipDuration);
-            // Smooth backflip rotation 0 -> -360 degrees along local X (pitching backward)
             flipPitch = -360f * Mathf.SmoothStep(0, 1, p);
-            // Extra vertical boost: smooth parabolic arc reaching +2.6m above current position
             extraHeight = Mathf.Sin(p * Mathf.PI) * 2.6f;
         }
 
-        float targetHeight = isJumping ? (rigY + extraHeight) : 0f;
-        // When jumping or in air, smooth vertical displacement cleanly
-        currentAirHeight = Mathf.Lerp(currentAirHeight, targetHeight, 1f - Mathf.Exp(-14f * dt));
-        if (!isJumping && currentAirHeight < 0.01f) currentAirHeight = 0f;
+        // Smooth height calculation:
+        if (fastLandTimer > 0f)
+        {
+            fastLandTimer = Mathf.Max(0f, fastLandTimer - dt);
+            float u = 1f - Mathf.Clamp01(fastLandTimer / Mathf.Max(0.01f, fastLandDuration));
+            currentAirHeight = Mathf.Lerp(fastLandStartHeight, 0f, Mathf.SmoothStep(0f, 1f, u));
+            if (fastLandTimer <= 0f) currentAirHeight = 0f;
+        }
+        else
+        {
+            float rigY = Mathf.Max(0f, rigOff.y);
+            float targetHeight = isJumping ? (rigY + extraHeight) : 0f;
+            currentAirHeight = Mathf.Lerp(currentAirHeight, targetHeight, 1f - Mathf.Exp(-14f * dt));
+            if (!isJumping && currentAirHeight < 0.01f) currentAirHeight = 0f;
+        }
 
         Vector3 off = new Vector3(rigOff.x, currentAirHeight, rigOff.z);
         root.localPosition = restRoot + off;

@@ -90,6 +90,21 @@ public class TCTimeDilation : MonoBehaviour
         if (!IsPausedNow()) Time.timeScale = 1.0f;
     }
 
+    public void SmoothCancel(float easeOutDuration = 0.25f)
+    {
+        if (!IsActive && Mathf.Approximately(Time.timeScale, 1.0f)) return;
+        if (dilationRoutine != null) { StopCoroutine(dilationRoutine); dilationRoutine = null; }
+        activeTimeRemaining = 0f;
+        dilationRoutine = StartCoroutine(SmoothCancelRoutine(easeOutDuration));
+    }
+
+    IEnumerator SmoothCancelRoutine(float dur)
+    {
+        yield return RampTimeScale(Time.timeScale, 1.0f, dur);
+        if (!IsPausedNow() && !IsDeadOrEnded()) Time.timeScale = 1.0f;
+        dilationRoutine = null;
+    }
+
     public void CancelOnDeath()
     {
         Cancel();
