@@ -295,6 +295,13 @@ public class gameManager : MonoBehaviour
         phaseTimer = 0f;
     }
 
+    /// Re-applies the active phase's skybox, sun, and ambient RenderSettings (e.g. after additive scene transitions).
+    public void ReapplyLighting()
+    {
+        if (diurnalPhases != null && diurnalPhases.Length > 0)
+            ApplyPhaseImmediate(Mathf.Clamp(currentPhaseIndex, 0, diurnalPhases.Length - 1));
+    }
+
     int FindMaterialIndex(string keyword)
     {
         if (bgImage == null) return -1;
@@ -811,7 +818,7 @@ public class gameManager : MonoBehaviour
 
     // Every restart shows a (test) interstitial unless NoAds is owned; the next one is preloaded on close.
     public void Restart() { TCServices.Interstitial(); Time.timeScale = 1; SceneManager.LoadScene("gameplay"); }
-    public void Home() { MaybeInterstitial(); Time.timeScale = 1; SceneManager.LoadScene("MainMenu"); }
+    public void Home() { MaybeInterstitial(); Time.timeScale = 1; TCPlayTransition.ReturnToMenu(); }
     void MaybeInterstitial()
     {
         var ads = PlatformServices.Ads;

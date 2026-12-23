@@ -131,9 +131,12 @@ public class player : MonoBehaviour
         }
         if (paused)
         {
-            if (TCGameUI.Instance && !TCGameUI.Instance.Started)
+            if (TCGameUI.Instance && !TCGameUI.Instance.Started && !TCGameUI.Instance.IsIntroPlaying)
             {
                 bool down = (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) || Input.GetMouseButtonDown(0);
+#if TALLCRAWL_META
+                if (!down && QuestSteerInput.AnyButtonDownThisFrame()) down = true;
+#endif
                 if (down)
                 {
                     TCGameUI.Instance.StartRun();
@@ -231,12 +234,14 @@ public class player : MonoBehaviour
         float k = Input.GetAxisRaw("Horizontal") + DebugSteer;
         if (steerAllowed && Mathf.Abs(k) > 0.05f) { targetYaw -= k * C.keyboardTurnSpeed * TCSave.Sensitivity * dt; OnTurned?.Invoke(); }
         if (jumpAllowed && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))) jump();
-        if ((Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
-            && slowmoAllowed
-            && playerInteract.CooldownInventory > 0
-            && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive))
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
         {
-            TCTimeDilation.TriggerCooldown();
+            if (spider != null && spider.IsJumping)
+                spider.FastLand(0.15f);
+            else if (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                TCTimeDilation.Instance.SmoothCancel(0.25f);
+            else if (slowmoAllowed && playerInteract.CooldownInventory > 0)
+                TCTimeDilation.TriggerCooldown();
         }
 
         // Store controller (Quest) feeds the same turn / jump / slow-mo paths. Touch is skipped only while that source asks.
@@ -249,12 +254,14 @@ public class player : MonoBehaviour
                 OnTurned?.Invoke();
             }
             if (jumpAllowed && TCSteerInput.ConsumeJump()) TriggerJump(true);
-            if (TCSteerInput.ConsumeSlowMo()
-                && slowmoAllowed
-                && playerInteract.CooldownInventory > 0
-                && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive))
+            if (TCSteerInput.ConsumeSlowMo())
             {
-                TCTimeDilation.TriggerCooldown();
+                if (spider != null && spider.IsJumping)
+                    spider.FastLand(0.15f);
+                else if (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                    TCTimeDilation.Instance.SmoothCancel(0.25f);
+                else if (slowmoAllowed && playerInteract.CooldownInventory > 0)
+                    TCTimeDilation.TriggerCooldown();
             }
             if (TCSteerInput.SuppressTouch) return;
         }
@@ -361,15 +368,16 @@ public class player : MonoBehaviour
                 TriggerJump(true);
             }
 
-            // Swipe down to trigger slow motion if available (one use per swipe gesture, cannot trigger if already slow)
+            // Swipe down: fast-land if jumping, cancel slow-mo if active on surface, or trigger slow-mo if available
+            float minSwipeDownDist = Mathf.Max(55f, Screen.height * (isMouse ? 0.08f : 0.045f));
+            bool canSwipeDownAction = (spider != null && spider.IsJumping)
+                || (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                || (slowmoAllowed && playerInteract.CooldownInventory > 0);
             bool isGenuineSwipeDown = !swipeDownConsumed
-                && slowmoAllowed
-                && axisLock != GestureAxis.Horizontal
-                && (-upwardDist) > minSwipeDist
-                && (-upwardDist) > sideDist * (isMouse ? 2.2f : 1.5f)
-                && touchAge < 0.45f
-                && playerInteract.CooldownInventory > 0
-                && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive);
+                && canSwipeDownAction
+                && (-upwardDist) > minSwipeDownDist
+                && (-upwardDist) > sideDist * (isMouse ? 1.8f : 1.25f)
+                && touchAge < 0.55f;
 
             if (isGenuineSwipeDown)
             {
@@ -379,7 +387,12 @@ public class player : MonoBehaviour
                 touchStart = p;
                 touchStartTime = Time.unscaledTime;
                 lastTapTime = -1f;
-                TCTimeDilation.TriggerCooldown();
+                if (spider != null && spider.IsJumping)
+                    spider.FastLand(0.15f);
+                else if (TCTimeDilation.Instance != null && TCTimeDilation.Instance.IsActive)
+                    TCTimeDilation.Instance.SmoothCancel(0.25f);
+                else
+                    TCTimeDilation.TriggerCooldown();
             }
 
             lastPos = p;

@@ -89,9 +89,9 @@ public static class TCPlayGames
     static void Boot()
     {
         if (TCAutomation.IsAutomatedRun()) return;
-        // Signed-out players stay signed out until they tap Sign in. Everyone else goes through
-        // delayed startup auth (silent, then one interactive picker on a fresh install).
+        // Only auto sign in on launch if the player explicitly signed in previously and has not signed out.
         if (PlayerPrefs.GetInt(OptOutKey, 0) == 1) { PgsDiagnostics.Log("startup sign-in skipped: player signed out"); return; }
+        if (!WasLinked) { PgsDiagnostics.Log("startup sign-in skipped: player has not signed in previously"); return; }
         EnsureRunner();
         StartupSignInInProgress = true;
         IncrementStartupLaunchCount();
@@ -163,6 +163,12 @@ public static class TCPlayGames
     public static void TrySilentSignIn(bool allowInteractive = false)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
+        if (PlayerPrefs.GetInt(OptOutKey, 0) == 1)
+        {
+            PgsDiagnostics.Log("TrySilentSignIn skipped: player signed out");
+            StartupSignInInProgress = false;
+            return;
+        }
         if (_silentTried) return;
         _silentTried = true;
         if (!EnsureActivated())
@@ -228,7 +234,6 @@ public static class TCPlayGames
         if (_busy) { onComplete?.Invoke(false, "Signing in..."); return; }
         if (!EnsureActivated()) { onComplete?.Invoke(false, "Google Play Games is unavailable"); return; }
         _busy = true;
-        PlayerPrefs.SetInt(OptOutKey, 0);
         PgsDiagnostics.Log("sign-in tapped; calling ManuallyAuthenticate; IsAuthenticated=" + PgsDiagnostics.IsAuthenticatedText());
         TCServices.Log("gpgs_sign_in_tap");
         try

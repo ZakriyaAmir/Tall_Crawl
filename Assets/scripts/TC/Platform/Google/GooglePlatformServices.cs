@@ -138,16 +138,24 @@ sealed class GoogleAccountService : IStorePlatformService
     public string ToastSignedOut { get { return "Signed out of Google Play"; } }
     public string ToastAlreadySignedIn { get { return "Signed in to Google Play"; } }
     public event Action Changed;
+    public event Action<bool, string> CloudSyncCompleted;
 
     public GoogleAccountService()
     {
         TCPlayGames.Changed += HandleChanged;
+        TCCloudSave.SyncCompleted += HandleCloudSyncCompleted;
     }
 
     void HandleChanged()
     {
         var handler = Changed;
         if (handler != null) handler();
+    }
+
+    void HandleCloudSyncCompleted(bool ok, string msg)
+    {
+        var handler = CloudSyncCompleted;
+        if (handler != null) handler(ok, msg);
     }
 
     public void SignInInteractive(Action<bool, string> onDone)
@@ -163,6 +171,11 @@ sealed class GoogleAccountService : IStorePlatformService
     public void SaveCloudNow()
     {
         TCCloudSave.SaveNow();
+    }
+
+    public void ForceOverwriteCloud(Action<bool, string> onComplete = null)
+    {
+        TCCloudSave.ForceOverwriteCloud(onComplete);
     }
 }
 

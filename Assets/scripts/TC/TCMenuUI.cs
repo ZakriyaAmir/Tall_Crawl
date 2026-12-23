@@ -43,7 +43,11 @@ public partial class TCMenuUI : MonoBehaviour
         TCSave.Changed += Refresh;
         try { Refresh(); } catch (System.Exception e) { Debug.LogException(e); }
         var account = PlatformServices.Account;
-        if (account != null) account.Changed += RefreshGpgsUI;
+        if (account != null)
+        {
+            account.Changed += RefreshGpgsUI;
+            account.CloudSyncCompleted += OnCloudSyncCompleted;
+        }
         try { RefreshGpgsUI(); } catch (System.Exception e) { Debug.LogException(e); }
         StartCoroutine(PlaySplashAndEntrance());
         try { TCSkins.CheckAchievements(); } catch (System.Exception e) { Debug.LogException(e); }
@@ -117,10 +121,34 @@ public partial class TCMenuUI : MonoBehaviour
     void OnDestroy()
     {
         TCSave.Changed -= Refresh;
-        if (PlatformServices.Account != null) PlatformServices.Account.Changed -= RefreshGpgsUI;
+        if (PlatformServices.Account != null)
+        {
+            PlatformServices.Account.Changed -= RefreshGpgsUI;
+            PlatformServices.Account.CloudSyncCompleted -= OnCloudSyncCompleted;
+        }
         LeaderboardProfile.Changed -= RefreshSettingsProfile;
         if (PlatformServices.Iap != null) PlatformServices.Iap.Initialized -= RefreshShopPrices;
         if (rt) rt.Release();
+    }
+
+    void OnCloudSyncCompleted(bool ok, string msg)
+    {
+        if (!this || !ok) return;
+        previewSkin = -1;
+        ApplyPreview(TCSave.SelectedSkin);
+        Refresh();
+        RefreshGpgsUI();
+        RefreshProfileGpgsButton();
+        if (profilePanel && profilePanel.gameObject.activeSelf)
+        {
+            if (profileNameInput && string.IsNullOrWhiteSpace(profileNameInput.text) && LeaderboardProfile.HasName)
+                profileNameInput.text = LeaderboardProfile.DisplayName;
+            if (string.IsNullOrEmpty(profileCountryDraft) && !string.IsNullOrEmpty(LeaderboardProfile.CountryCode))
+            {
+                profileCountryDraft = LeaderboardProfile.CountryCode;
+                RefreshProfileCountry();
+            }
+        }
     }
     static void StopMenuMusic()
     {
@@ -195,6 +223,8 @@ public partial class TCMenuUI : MonoBehaviour
         coinsText.text = TCSave.Coins.ToString("N0"); gemsText.text = TCSave.Gems.ToString();
         bestText.text = TCSave.Best > 0 ? "BEST  " + TCSave.Best + "M" : "BEST  N/A";
         dailyBadge.gameObject.SetActive(TCSave.DailyAvailable(out _));
+        if (previewSpider && previewSkin != TCSave.SelectedSkin)
+            ApplyPreview(TCSave.SelectedSkin);
         RefreshShopPrices();
         foreach (var r in refreshers) r();
         if (splashFinished) ApplyMenuMusic(); // keep bgm in sync with the saved setting whatever changed it
@@ -265,6 +295,7 @@ public partial class TCMenuUI : MonoBehaviour
             root = new GameObject("SkinPreviewStage");
             root.transform.position = new Vector3(0, -500, 0);
             if (stageParent) root.transform.SetParent(stageParent, true);
+            else SceneManager.MoveGameObjectToScene(root, gameObject.scene);
         }
 
         if (!GameObject.Find("PreviewLight"))
@@ -899,9 +930,7 @@ public partial class TCMenuUI : MonoBehaviour
     {
         if (loadingGame) yield break;
         loadingGame = true;
-        var fade = TCUI.Rect("Fade", canvas.transform); TCUI.Stretch(fade); var img = fade.gameObject.AddComponent<Image>(); img.color = new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, 0);
-        for (float t = 0; t < 0.3f; t += Time.unscaledDeltaTime) { img.color = new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, t / 0.3f); yield return null; }
-        SceneManager.LoadScene("gameplay");
+        TCPlayTransition.BeginFromMenu(this, canvas, safe);
     }
 
     // ---------- Skins ----------
@@ -1292,10 +1321,18 @@ public partial class TCMenuUI : MonoBehaviour
             this,
             safe,
             "RESTORE PURCHASES",
-            "Do you want to restore previously purchased items?",
+            "Warning: Restoring purchases will reset all skins, charms, upgrades, and No Ads status locally and on cloud save.\n\nDo you want to continue?",
             "RESTORE",
             () =>
             {
+                TCSave.ResetPurchasesAndProgress();
+#if !TALLCRAWL_META
+                TCIapLedger.Replace(new TCIapLedger.State());
+#endif
+                if (PlatformServices.Account != null) PlatformServices.Account.ForceOverwriteCloud();
+                previewSkin = -1;
+                ApplyPreview(TCSave.SelectedSkin);
+                Refresh();
                 try
                 {
                     if (PlatformServices.Iap != null) PlatformServices.Iap.RestorePurchases();
@@ -1303,6 +1340,15 @@ public partial class TCMenuUI : MonoBehaviour
                 catch (System.Exception ex)
                 {
                     Debug.LogWarning("RestorePurchases failed: " + ex.Message);
+                }
+                if (!TCSave.NoAds)
+                {
+                    if (safe)
+                    {
+                        var sa = safe.GetComponent<TCSafeArea>();
+                        if (sa) sa.SendMessage("Apply", SendMessageOptions.DontRequireReceiver);
+                    }
+                    TCServices.Banner(true);
                 }
                 Toast("Restoring purchases...");
             },
@@ -1417,10 +1463,9 @@ public partial class TCMenuUI : MonoBehaviour
             var crt = (RectTransform)claimBtn.transform;
             if (avail)
             {
-                bool canDouble = TCServices.IsRewardedReady();
-                dblBtn.gameObject.SetActive(canDouble);
-                dblBtn.interactable = canDouble;
-                crt.anchoredPosition = new Vector2(canDouble ? -160 : 0, 260);
+                dblBtn.gameObject.SetActive(true);
+                dblBtn.interactable = true;
+                crt.anchoredPosition = new Vector2(-160, 260);
                 claimBtn.interactable = true;
                 if (claimBtnText) claimBtnText.text = "CLAIM";
                 if (dblBtnText) dblBtnText.text = "x2 (AD)";
@@ -1464,7 +1509,7 @@ public partial class TCMenuUI : MonoBehaviour
     // ---------- Toast ----------
     void BuildToast()
     {
-        var r = TCUI.Img("Toast", canvas.transform, TCUI.Cocoa); TCUI.Place(r.rectTransform, new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(760, 110));
+        var r = TCUI.Img("Toast", canvas.transform, TCUI.Cocoa); TCUI.Place(r.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(760, 110));
         toastGroup = TCUI.Add<CanvasGroup>(r.gameObject); toastGroup.alpha = 0; toastGroup.blocksRaycasts = false;
         TCUI.LiftOverlay(r.transform, 100);
         toastText = TCUI.Label("T", r.transform, "", 44, TCUI.Cream); TCUI.Stretch(toastText.rectTransform);

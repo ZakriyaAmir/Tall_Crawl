@@ -19,7 +19,9 @@ public interface IStorePlatformService
     string ToastSignedOut { get; }
     string ToastAlreadySignedIn { get; }
     event Action Changed;
+    event Action<bool, string> CloudSyncCompleted;
     void SignInInteractive(Action<bool, string> onDone);
     void SignOut();
     void SaveCloudNow();
+    void ForceOverwriteCloud(Action<bool, string> onComplete = null);
 }

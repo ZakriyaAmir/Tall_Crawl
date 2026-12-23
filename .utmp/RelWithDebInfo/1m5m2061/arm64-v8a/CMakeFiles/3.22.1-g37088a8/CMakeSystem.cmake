@@ -1,6 +1,6 @@
-set(CMAKE_HOST_SYSTEM "Darwin-27.2.0")
+set(CMAKE_HOST_SYSTEM "Darwin-27.3.0")
 set(CMAKE_HOST_SYSTEM_NAME "Darwin")
-set(CMAKE_HOST_SYSTEM_VERSION "27.2.0")
+set(CMAKE_HOST_SYSTEM_VERSION "27.3.0")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "arm64")
 
 include("/Applications/Unity/Hub/Editor/6000.3.26f1/PlaybackEngines/AndroidPlayer/NDK/build/cmake/android.toolchain.cmake")

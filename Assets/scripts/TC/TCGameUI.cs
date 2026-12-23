@@ -100,7 +100,8 @@ public class TCGameUI : MonoBehaviour
         player.OnTurned += () => turnedOnce = true;
         player.OnJumped += () => jumpedOnce = true;
         player.OnRolled += () => rolledOnce = true;
-        TCUI.Show(this, startOverlay, false);
+        if (TCPlayTransition.PendingIntro) SetIntroMode(true);
+        else TCUI.Show(this, startOverlay, false);
     }
     /// Builds (or, when baked into the scene, binds to) the HUD and every in-game screen. Also run in edit mode by TCUIBake.
     public void BuildUI()
@@ -514,7 +515,25 @@ public class TCGameUI : MonoBehaviour
     }
 
     public bool Started => started;
+    public bool IsIntroPlaying { get; private set; }
     public bool IsPauseOpen => pausePanel != null && pausePanel.gameObject.activeSelf;
+
+    public void SetIntroMode(bool playing)
+    {
+        IsIntroPlaying = playing;
+        if (startOverlay == null) return;
+        if (playing)
+        {
+            startOverlay.alpha = 0f;
+            startOverlay.blocksRaycasts = false;
+            startOverlay.interactable = false;
+            startOverlay.gameObject.SetActive(false);
+        }
+        else if (!started)
+        {
+            TCUI.Show(this, startOverlay, true);
+        }
+    }
     public bool IsTutorialFrozen { get; private set; }
     bool IsPausedOrDead => IsPauseOpen || (gm != null && (gm.IsPaused || gm.runEnded)) || (pl != null && pl.GameOver);
     float SpiderY => (spider != null) ? spider.transform.position.y : (pl != null ? pl.p1.position.y : 0f);
@@ -524,7 +543,7 @@ public class TCGameUI : MonoBehaviour
         if (!pl) return;
         if (!started)
         {
-            if (!IsPausedOrDead)
+            if (!IsIntroPlaying && !IsPausedOrDead)
             {
                 bool fingerDown = (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) || Input.GetMouseButtonDown(0);
 #if TALLCRAWL_META
@@ -2697,16 +2716,6 @@ public class TCGameUI : MonoBehaviour
     void RefreshWebHud()
     {
         var w = TCWebBonus.Instance;
-        // Hide and remove the letter panel once the final SPIDER boost has been used (non-Quest only)
-#if !TALLCRAWL_META
-        if (w != null && w.SpentThisRun)
-        {
-            if (webLettersRow != null && webLettersRow.gameObject.activeSelf)
-                webLettersRow.gameObject.SetActive(false);
-            return;
-        }
-#endif
-
         if (webLetterText == null) return;
         if (webLettersRow != null && !webLettersRow.gameObject.activeSelf)
             webLettersRow.gameObject.SetActive(true);

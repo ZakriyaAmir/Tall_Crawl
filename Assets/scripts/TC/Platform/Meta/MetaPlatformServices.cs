@@ -700,6 +700,7 @@ public sealed class MetaAccountService : IStorePlatformService
     public string ToastSignedOut { get { return "Signed out"; } }
     public string ToastAlreadySignedIn { get { return "Signed in to Meta Horizon"; } }
     public event Action Changed;
+    public event Action<bool, string> CloudSyncCompleted;
 
     string _name = "Player";
     string _avatarUrl;
@@ -739,7 +740,13 @@ public sealed class MetaAccountService : IStorePlatformService
     {
         MetaPlatformDriver.SignInOrFetchUser((ok, msg) =>
         {
-            if (ok) SaveCloudNow();
+            if (ok)
+            {
+                MetaCloudBackup.RestoreIfNewer();
+                SaveCloudNow();
+                var syncHandler = CloudSyncCompleted;
+                if (syncHandler != null) syncHandler(true, "Cloud backup synced");
+            }
             if (onDone != null) onDone(ok, ok ? _name : (string.IsNullOrEmpty(msg) ? "Meta Horizon signs you in automatically" : msg));
         });
     }
@@ -752,6 +759,12 @@ public sealed class MetaAccountService : IStorePlatformService
     public void SaveCloudNow()
     {
         MetaCloudBackup.SaveSnapshot();
+    }
+
+    public void ForceOverwriteCloud(Action<bool, string> onComplete = null)
+    {
+        MetaCloudBackup.SaveSnapshot();
+        if (onComplete != null) onComplete(true, "Cloud backup overwritten");
     }
 }
 
@@ -805,6 +818,15 @@ static class MetaCloudBackup
             for (int i = 0; i < PrimaryIntKeys.Length; i++) AddInt(snap, PrimaryIntKeys[i]);
             for (int p = 0; p < MaxIntPrefixes.Length; p++)
             {
+                if (MaxIntPrefixes[p] == "charm_own_")
+                {
+                    CharmDef[] charms = null;
+                    try { charms = TCCharms.All; } catch { }
+                    if (charms != null)
+                        for (int c = 0; c < charms.Length; c++)
+                            AddInt(snap, "charm_own_" + charms[c].id);
+                    continue;
+                }
                 int limit = MaxIntPrefixes[p] == "upg_" ? 10 : 40;
                 for (int idx = 0; idx < limit; idx++) AddInt(snap, MaxIntPrefixes[p] + idx);
             }

@@ -332,14 +332,16 @@ public class TCTrack : MonoBehaviour
             bool canSpawnCooldown = playerTraveledMetres >= C.cooldownMinMetres && metres >= C.cooldownMinMetres;
             bool canSpawnMagnet = playerTraveledMetres >= C.magnetMinMetres && metres >= C.magnetMinMetres;
 
-            if (canSpawnBreatherBonus)
+            if (letterEligible && !webSwinging && bonusY > lastBonusY + MinBonusSpacing)
             {
-                if (letterEligible && TrySpawnLetter(bonusY, safeAngle, metres))
+                float letterY = Mathf.Max(bonusY, lastCoinY + 0.55f);
+                if (TrySpawnLetter(letterY, safeAngle, metres))
                 {
-                    lastBonusY = bonusY;
+                    lastBonusY = letterY;
                     letterEligible = false;
                 }
-                else
+            }
+            else if (canSpawnBreatherBonus)
                 {
                     // Weighted random probability selection across unlocked powerups
                     float wHeart = heartEligible ? C.heartChance * 1.5f : 0f;
@@ -379,7 +381,6 @@ public class TCTrack : MonoBehaviour
                         // Coin string in open breather: 18% spiral (clockwise/counter-clockwise), remainder divided among other types
                         SpawnBreatherCoinString(y, gap, from, safeAngle);
                     }
-                }
             }
             else
             {
@@ -516,17 +517,19 @@ public class TCTrack : MonoBehaviour
         bool canSpawnMagnetGap = playerDistance >= C.magnetMinMetres && metres >= C.magnetMinMetres;
 
         bool spawnedPowerup = false;
-        if (canSpawnBonus)
+        if (letterEligible && !webSwinging && bonusYPos > lastBonusY + MinBonusSpacing)
         {
-            if (letterEligible && TrySpawnLetter(bonusYPos, newSafe, metres))
+            float letterY = Mathf.Max(bonusYPos, lastCoinY + 0.55f);
+            if (TrySpawnLetter(letterY, newSafe, metres))
             {
-                lastBonusY = bonusYPos;
+                lastBonusY = letterY;
                 letterEligible = false;
                 spawnedPowerup = true;
             }
-            else
-            {
-                // Weighted random selection across available powerups
+        }
+        else if (canSpawnBonus)
+        {
+            // Weighted random selection across available powerups
                 float wHeart = heartEligible ? C.heartChance : 0f;
                 float wChilli = CanSpawnChilli ? CurrentChilliChance : 0f;
                 float wCooldown = canSpawnCooldownGap ? CurrentCooldownChance : 0f;
@@ -563,7 +566,6 @@ public class TCTrack : MonoBehaviour
                         spawnedPowerup = true;
                     }
                 }
-            }
         }
 
         if (!spawnedPowerup && Random.value < C.coinTrailChance)
@@ -1254,8 +1256,14 @@ public class TCTrack : MonoBehaviour
 
     bool TrySpawnLetter(float y, float angle, float metres)
     {
-        var web = TCWebBonus.Instance;
         EnsureLetterPool();
+        var web = TCWebBonus.Instance;
+        if (web == null)
+        {
+            var wb = FindObjectOfType<TCWebBonus>();
+            if (!wb) wb = new GameObject("TCWebBonus").AddComponent<TCWebBonus>();
+            web = wb;
+        }
         if (web == null || letterPool == null) return false;
         if (!web.CanSpawnLetter(metres)) return false;
         char L = web.NextLetterToSpawn();

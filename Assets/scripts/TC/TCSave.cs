@@ -82,6 +82,33 @@ public static class TCSave
     public static string CharmEquipped(CharmCategory cat) => PlayerPrefs.GetString("charm_eq_" + (int)cat, "");
     public static void SetCharmEquipped(CharmCategory cat, string id) { PlayerPrefs.SetString("charm_eq_" + (int)cat, id ?? ""); Fire(); }
 
+    /// Resets all skins, charms, upgrades, and No Ads status (used before Restore Purchases).
+    public static void ResetPurchasesAndProgress()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            PlayerPrefs.SetInt("skin_own_" + i, i == 0 ? 1 : 0);
+            PlayerPrefs.SetInt("skin_ads_" + i, 0);
+        }
+        PlayerPrefs.SetInt("skin_sel", 0);
+
+        if (TCCharms.All != null)
+        {
+            foreach (var c in TCCharms.All)
+                PlayerPrefs.SetInt("charm_own_" + c.id, 0);
+        }
+        for (int i = 0; i <= 6; i++)
+            PlayerPrefs.SetString("charm_eq_" + i, "");
+
+        for (int i = 0; i < 8; i++)
+            PlayerPrefs.SetInt("upg_" + i, 0);
+
+        PlayerPrefs.SetInt("tc_noads", 0);
+        PlayerPrefs.SetInt("noAds", 0);
+        PlayerPrefs.Save();
+        Fire();
+    }
+
     // Enemy Knock Progress for Milestone Skins:
     public static int BeesKilled { get => PlayerPrefs.GetInt("tc_kills_bee", 0); set { PlayerPrefs.SetInt("tc_kills_bee", value); Fire(); } }
     public static int WaspsKilled { get => PlayerPrefs.GetInt("tc_kills_wasp", 0); set { PlayerPrefs.SetInt("tc_kills_wasp", value); Fire(); } }

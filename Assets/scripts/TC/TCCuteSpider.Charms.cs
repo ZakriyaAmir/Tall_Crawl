@@ -641,7 +641,11 @@ public partial class TCCuteSpider
         var wsGo = new GameObject("spider_world_smoke_" + GetInstanceID());
         wsGo.layer = gameObject.layer;
         if (!Application.isPlaying) wsGo.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
-        else wsGo.transform.SetParent(null, false);
+        else
+        {
+            wsGo.transform.SetParent(null, false);
+            if (gameObject.scene.IsValid()) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(wsGo, gameObject.scene);
+        }
         wsGo.transform.position = Vector3.zero;
         wsGo.transform.rotation = Quaternion.identity;
         wsGo.transform.localScale = Vector3.one;
@@ -828,15 +832,15 @@ public partial class TCCuteSpider
             ? LoadTransparentWingMat("Enemies/Wasp_Wing", "Assets/TC/Resources/Enemies/Wasp_Wing.png")
             : LoadTransparentWingMat("Enemies/Bee_Wing", "Assets/TC/Resources/Enemies/Bee_Wing.png");
 
-        float y = isWasp ? 0.21f : 0.22f;
-        Vector3 rot = isWasp ? new Vector3(14f, 12f, -8f) : new Vector3(22f, 26f, -18f);
+        float y = isWasp ? 0.25f : 0.26f;
+        Vector3 rot = isWasp ? new Vector3(12f, 14f, 22f) : new Vector3(14f, 16f, 26f);
 
         for (int e = -1; e <= 1; e += 2)
         {
             bool isLeft = e < 0;
             var pivot = new GameObject((isWasp ? "wasp" : "bee") + "_wing_pivot_" + (isLeft ? "L" : "R")).transform;
             pivot.SetParent(root, false);
-            pivot.localPosition = new Vector3(0.18f * e, y, 0.04f);
+            pivot.localPosition = new Vector3(0.15f * e, y, 0.05f);
             pivot.localRotation = Quaternion.Euler(rot.x, rot.y * e, rot.z * e);
 
             var mesh = isWasp ? MakeWaspWingMesh(isLeft) : MakeBeeWingMesh(isLeft);
@@ -868,12 +872,13 @@ public partial class TCCuteSpider
             bool isLeft = e < 0;
             var pivot = new GameObject("bat_wing_pivot_" + (isLeft ? "L" : "R")).transform;
             pivot.SetParent(root, false);
-            pivot.localPosition = new Vector3(isLeft ? 0.10f : -0.10f, 0.24f, 0.10f);
-            pivot.localRotation = Quaternion.Euler(82f, isLeft ? -24f : 24f, isLeft ? 12f : -12f);
+            pivot.localPosition = new Vector3(0.28f * e, 0.30f, 0.06f);
+            pivot.localRotation = Quaternion.Euler(22f, 16f * e, 24f * e);
 
-            var mesh = TCEnemy.GetBatMesh(isLeft ? "WingL" : "WingR") ?? TCEnemy.MakeBatWingMesh(isLeft);
+            // Note: Bat_WingR.obj extends toward -X (spider's left) and Bat_WingL.obj toward +X (spider's right).
+            var mesh = TCEnemy.GetBatMesh(isLeft ? "WingR" : "WingL") ?? TCEnemy.MakeBatWingMesh(isLeft);
             CustomMesh(mesh, pivot, Vector3.zero, Vector3.one * 2.56f, batWingMat,
-                Quaternion.Euler(0f, 0f, isLeft ? -17.23f : 17.23f),
+                null,
                 "wing_mesh_" + (isLeft ? "L" : "R"));
 
             if (isLeft) { wingPivotL = pivot; wingRestL = pivot.localRotation; }
@@ -922,7 +927,11 @@ public partial class TCCuteSpider
         var wbGo = new GameObject("spider_world_bubbles_" + GetInstanceID());
         wbGo.layer = gameObject.layer;
         if (!Application.isPlaying) wbGo.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
-        else wbGo.transform.SetParent(null, false);
+        else
+        {
+            wbGo.transform.SetParent(null, false);
+            if (gameObject.scene.IsValid()) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(wbGo, gameObject.scene);
+        }
         wbGo.transform.position = Vector3.zero;
         wbGo.transform.rotation = Quaternion.identity;
         wbGo.transform.localScale = Vector3.one;
@@ -1010,8 +1019,7 @@ public partial class TCCuteSpider
         b.velocity = (-n.up * Random.Range(1.55f, 2.55f)
                       + n.right * (Random.Range(0.22f, 0.85f) * b.side + Random.Range(-0.16f, 0.16f))
                       - n.forward * Random.Range(0.30f, 0.68f)) * s;
-        // Negative starting age creates randomized emission pauses per shooter
-        b.age = fixedDiameter.HasValue ? 0f : -Random.Range(0.02f, 0.24f);
+        b.age = 0f;
     }
 
     static void StepWorldBubble(ref BubbleInstance b, float stepDt, float ut, float climbSpeed)
@@ -1117,6 +1125,7 @@ public partial class TCCuteSpider
         // 2. Smoke pipe puffs drifting in world space
         if (smokePuffs.Count > 0)
         {
+            if (worldSmokeRoot && !worldSmokeRoot.gameObject.activeSelf) worldSmokeRoot.gameObject.SetActive(true);
             float stepDt = Mathf.Min(0.05f, Time.timeScale > 0.001f ? dt : Time.unscaledDeltaTime);
             var plComp = GetComponentInParent<player>();
             float climbSpeed = (plComp != null && !plComp.paused && !plComp.GameOver) ? Mathf.Max(0f, plComp.calcSpeed) : 0f;
@@ -1170,6 +1179,7 @@ public partial class TCCuteSpider
         // 9. Bubble shooters emitting shiny transparent world-space bubbles of varying radii
         if (shooterBubbles.Count > 0)
         {
+            if (worldBubbleRoot && !worldBubbleRoot.gameObject.activeSelf) worldBubbleRoot.gameObject.SetActive(true);
             float stepDt = Mathf.Min(0.05f, Time.timeScale > 0.001f ? dt : Time.unscaledDeltaTime);
             var plComp = GetComponentInParent<player>();
             float climbSpeed = (plComp != null && !plComp.paused && !plComp.GameOver) ? Mathf.Max(0f, plComp.calcSpeed) : 0f;
