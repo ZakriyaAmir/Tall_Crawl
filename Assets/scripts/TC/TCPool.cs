@@ -40,6 +40,8 @@ public class TCPool
         var tag = g.GetComponent<TCPooled>();
         if (tag) tag.inPool = false;
         g.transform.SetPositionAndRotation(pos, rot);
+        for (int i = 0; i < g.transform.childCount; i++)
+            g.transform.GetChild(i).gameObject.SetActive(true);
         g.SetActive(true);
         return g;
     }

@@ -21,7 +21,7 @@ public partial class TCMenuUI
     TMP_InputField profileNameInput, countrySearchInput;
     TextMeshProUGUI profileCountryText, profileHint, profileTitleHint, settingsProfileText;
     RawImage profileFlagImg, settingsProfileFlag;
-    Button profileCancelBtn, profileSaveBtn;
+    Button profileCancelBtn, profileSaveBtn, profileGpgsBtn;
     string profileCountryDraft = "";
     bool profileFirstRun;
     Action profileAfterSave;
@@ -163,6 +163,7 @@ public partial class TCMenuUI
                                              : "Change your leaderboard name or country.";
         SetProfileHint("");
         RefreshProfileCountry();
+        RefreshProfileGpgsButton();
         if (profileCountryDraft == "")
         {
             SetProfileHint("Finding your country...");
@@ -181,7 +182,7 @@ public partial class TCMenuUI
     void EnsureProfilePanel()
     {
         if (profilePanel || !safe) return;
-        profilePanel = TCUI.Panel("PlayerProfile", safe, out var card, new Vector2(940, 1080), "YOUR PROFILE");
+        profilePanel = TCUI.Panel("PlayerProfile", safe, out var card, new Vector2(940, 1180), "YOUR PROFILE");
 
         profileTitleHint = TCUI.Label("Intro", card, "", 36, TCUI.Cocoa);
         TCUI.Place(profileTitleHint.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -190), new Vector2(820, 110));
@@ -217,6 +218,24 @@ public partial class TCMenuUI
         profileHint = TCUI.Label("Hint", card, "", 28, TCUI.Accent);
         TCUI.Place(profileHint.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -615), new Vector2(800, 70));
 
+#if UNITY_ANDROID
+        profileGpgsBtn = TCUI.Btn("GooglePlayProfile", card, "SIGN IN WITH GOOGLE PLAY", TCUI.Mint, () =>
+        {
+            SignInWithGooglePlay(() =>
+            {
+                RefreshProfileGpgsButton();
+                if (profileNameInput && string.IsNullOrWhiteSpace(profileNameInput.text) && LeaderboardProfile.HasName)
+                    profileNameInput.text = LeaderboardProfile.DisplayName;
+                if (string.IsNullOrEmpty(profileCountryDraft) && !string.IsNullOrEmpty(LeaderboardProfile.CountryCode))
+                {
+                    profileCountryDraft = LeaderboardProfile.CountryCode;
+                    RefreshProfileCountry();
+                }
+            });
+        }, 32, TCUI.Icon("play"));
+        TCUI.Place((RectTransform)profileGpgsBtn.transform, new Vector2(0.5f, 1), new Vector2(0, -720), new Vector2(780, 100));
+#endif
+
         profileCancelBtn = TCUI.Btn("Cancel", card, "CANCEL", TCUI.Tan, () => TCUI.Hide(this, profilePanel), 42);
         TCUI.Place((RectTransform)profileCancelBtn.transform, new Vector2(0.5f, 0), new Vector2(-200, 110), new Vector2(340, 115));
         profileSaveBtn = TCUI.Btn("Save", card, "SAVE", TCUI.Crimson, SaveProfileFromPanel, 46);
@@ -229,6 +248,18 @@ public partial class TCMenuUI
         string name = CountryCatalog.NameOf(profileCountryDraft);
         if (profileCountryText) profileCountryText.text = string.IsNullOrEmpty(name) ? "SELECT COUNTRY" : name;
         SetFlag(profileFlagImg, profileCountryDraft);
+    }
+
+    void RefreshProfileGpgsButton()
+    {
+        if (!profileGpgsBtn) return;
+#if UNITY_ANDROID
+        bool signedIn = TCPlayGames.IsSignedIn;
+        profileGpgsBtn.gameObject.SetActive(!signedIn);
+        TCTheme.SetShine(profileGpgsBtn, !signedIn);
+#else
+        profileGpgsBtn.gameObject.SetActive(false);
+#endif
     }
 
     void SetProfileHint(string msg)

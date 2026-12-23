@@ -1956,6 +1956,59 @@ public class TCWebBonus : MonoBehaviour
             Capsule(C(40), C(65), C(82), C(65), r);
             Capsule(C(40), C(34), C(92), C(34), r);
         }
+        else if (letter == 'I')
+        {
+            Capsule(C(44), C(96), C(84), C(96), r);
+            Capsule(C(64), C(96), C(64), C(34), r);
+            Capsule(C(44), C(34), C(84), C(34), r);
+        }
+        else if (letter == 'T')
+        {
+            Capsule(C(34), C(96), C(94), C(96), r);
+            Capsule(C(64), C(96), C(64), C(34), r);
+        }
+        else if (letter == 'S')
+        {
+            Capsule(C(86), C(90), C(50), C(96), r);
+            Capsule(C(50), C(96), C(38), C(82), r);
+            Capsule(C(38), C(82), C(50), C(66), r);
+            Capsule(C(50), C(66), C(78), C(62), r);
+            Capsule(C(78), C(62), C(90), C(48), r);
+            Capsule(C(90), C(48), C(76), C(34), r);
+            Capsule(C(76), C(34), C(40), C(40), r);
+        }
+        else if (letter == 'Y')
+        {
+            Capsule(C(36), C(96), C(64), C(62), r);
+            Capsule(C(92), C(96), C(64), C(62), r);
+            Capsule(C(64), C(62), C(64), C(34), r);
+        }
+        else if (letter == 'P')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(78), C(96), r);
+            Capsule(C(78), C(96), C(90), C(80), r);
+            Capsule(C(90), C(80), C(78), C(64), r);
+            Capsule(C(78), C(64), C(40), C(64), r);
+        }
+        else if (letter == 'D')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(72), C(96), r);
+            Capsule(C(72), C(96), C(90), C(78), r);
+            Capsule(C(90), C(78), C(90), C(52), r);
+            Capsule(C(90), C(52), C(72), C(34), r);
+            Capsule(C(72), C(34), C(40), C(34), r);
+        }
+        else if (letter == 'R')
+        {
+            Capsule(C(40), C(34), C(40), C(96), r);
+            Capsule(C(40), C(96), C(78), C(96), r);
+            Capsule(C(78), C(96), C(90), C(80), r);
+            Capsule(C(90), C(80), C(78), C(64), r);
+            Capsule(C(78), C(64), C(40), C(64), r);
+            Capsule(C(64), C(64), C(90), C(34), r);
+        }
         else // B
         {
             Capsule(C(40), C(34), C(40), C(96), r);

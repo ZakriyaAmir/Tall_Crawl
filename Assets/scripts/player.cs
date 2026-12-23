@@ -342,12 +342,12 @@ public class player : MonoBehaviour
             }
 
             // Swipe down to trigger slow motion if available (one use per swipe gesture, cannot trigger if already slow)
+            float minSwipeDownDist = Mathf.Max(55f, Screen.height * (isMouse ? 0.08f : 0.045f));
             bool isGenuineSwipeDown = !swipeDownConsumed
                 && slowmoAllowed
-                && axisLock != GestureAxis.Horizontal
-                && (-upwardDist) > minSwipeDist
-                && (-upwardDist) > sideDist * (isMouse ? 2.2f : 1.5f)
-                && touchAge < 0.45f
+                && (-upwardDist) > minSwipeDownDist
+                && (-upwardDist) > sideDist * (isMouse ? 1.8f : 1.25f)
+                && touchAge < 0.55f
                 && playerInteract.CooldownInventory > 0
                 && (TCTimeDilation.Instance == null || !TCTimeDilation.Instance.IsActive);
 

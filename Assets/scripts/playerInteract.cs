@@ -334,7 +334,8 @@ public class playerInteract : MonoBehaviour
         }
         else if (other.CompareTag("health"))
         {
-            other.gameObject.SetActive(false);
+            var pooled = other.GetComponentInParent<TCPooled>();
+            if (pooled) pooled.Release(); else other.gameObject.SetActive(false);
             Play(TCSfx.Get("heart") ?? healthSound, 0.8f);
             if (life < MaxLife) life++;
             TCTrack.OnHeartCollected();
@@ -344,7 +345,8 @@ public class playerInteract : MonoBehaviour
         }
         else if (other.CompareTag("boost"))
         {
-            other.gameObject.SetActive(false);
+            var pooled = other.GetComponentInParent<TCPooled>();
+            if (pooled) pooled.Release(); else other.gameObject.SetActive(false);
             Play(TCSfx.Get("chilli"), 0.8f);
             StartBoost(5f + 1f * Mathf.Clamp(TCSave.Upgrade(1), 0, 5));
             TCFx.Shake(0.12f);
@@ -353,7 +355,10 @@ public class playerInteract : MonoBehaviour
         }
         else if (other.CompareTag("cooldown"))
         {
-            other.gameObject.SetActive(false);
+            var pooled = other.GetComponentInParent<TCPooled>();
+            if (pooled) pooled.Release(); else other.gameObject.SetActive(false);
+            if (TCTimeDilation.Instance == null)
+                new GameObject("TCTimeDilation").AddComponent<TCTimeDilation>();
             Play(TCSfx.Get("cooldown_collect") ?? TCSfx.Get("coin"), 0.85f);
             CooldownInventory++;
             TCServices.Log("cooldown_collected", ("metres", p != null ? (long)p.currentScore : 0L), ("stock", CooldownInventory));
@@ -363,11 +368,11 @@ public class playerInteract : MonoBehaviour
         }
         else if (other.CompareTag("magnet"))
         {
-            other.gameObject.SetActive(false);
-            if (TCCoinMagnet.Instance != null)
-                TCCoinMagnet.Instance.Activate();
-            else
-                TCSfx.Play("magnet_activate", 0.85f);
+            var pooled = other.GetComponentInParent<TCPooled>();
+            if (pooled) pooled.Release(); else other.gameObject.SetActive(false);
+            if (TCCoinMagnet.Instance == null)
+                new GameObject("TCCoinMagnet").AddComponent<TCCoinMagnet>();
+            TCCoinMagnet.Instance.Activate();
             TCServices.Log("magnet_activated", "metres", p != null ? (long)p.currentScore : 0L);
             OnEvent?.Invoke("magnet", transform.position);
             TCFx.Shake(0.08f);

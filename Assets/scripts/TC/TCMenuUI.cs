@@ -37,6 +37,7 @@ public partial class TCMenuUI : MonoBehaviour
         TCSave.Changed += Refresh;
         try { Refresh(); } catch (System.Exception e) { Debug.LogException(e); }
         TCPlayGames.Changed += RefreshGpgsUI;
+        TCCloudSave.SyncCompleted += OnCloudSyncCompleted;
         try { RefreshGpgsUI(); } catch (System.Exception e) { Debug.LogException(e); }
         StartCoroutine(PlaySplashAndEntrance());
         try { TCSkins.CheckAchievements(); } catch (System.Exception e) { Debug.LogException(e); }
@@ -107,7 +108,27 @@ public partial class TCMenuUI : MonoBehaviour
         TCTheme.MenuBackground(canvas.transform.Find("BG"));
     }
     void Co(IEnumerator e) { if (Application.isPlaying) StartCoroutine(e); }
-    void OnDestroy() { TCSave.Changed -= Refresh; TCPlayGames.Changed -= RefreshGpgsUI; LeaderboardProfile.Changed -= RefreshSettingsProfile; UnityIAP.OnIAPInitialized -= RefreshShopPrices; if (rt) rt.Release(); }
+    void OnDestroy() { TCSave.Changed -= Refresh; TCPlayGames.Changed -= RefreshGpgsUI; TCCloudSave.SyncCompleted -= OnCloudSyncCompleted; LeaderboardProfile.Changed -= RefreshSettingsProfile; UnityIAP.OnIAPInitialized -= RefreshShopPrices; if (rt) rt.Release(); }
+
+    void OnCloudSyncCompleted(bool ok, string msg)
+    {
+        if (!this || !ok) return;
+        previewSkin = -1;
+        ApplyPreview(TCSave.SelectedSkin);
+        Refresh();
+        RefreshGpgsUI();
+        RefreshProfileGpgsButton();
+        if (profilePanel && profilePanel.gameObject.activeSelf)
+        {
+            if (profileNameInput && string.IsNullOrWhiteSpace(profileNameInput.text) && LeaderboardProfile.HasName)
+                profileNameInput.text = LeaderboardProfile.DisplayName;
+            if (string.IsNullOrEmpty(profileCountryDraft) && !string.IsNullOrEmpty(LeaderboardProfile.CountryCode))
+            {
+                profileCountryDraft = LeaderboardProfile.CountryCode;
+                RefreshProfileCountry();
+            }
+        }
+    }
     static void StopMenuMusic()
     {
         var m = GameObject.Find("bgm");
@@ -181,6 +202,8 @@ public partial class TCMenuUI : MonoBehaviour
         coinsText.text = TCSave.Coins.ToString("N0"); gemsText.text = TCSave.Gems.ToString();
         bestText.text = TCSave.Best > 0 ? "BEST  " + TCSave.Best + "M" : "BEST  N/A";
         dailyBadge.gameObject.SetActive(TCSave.DailyAvailable(out _));
+        if (previewSpider && previewSkin != TCSave.SelectedSkin)
+            ApplyPreview(TCSave.SelectedSkin);
         RefreshShopPrices();
         foreach (var r in refreshers) r();
         if (splashFinished) ApplyMenuMusic(); // keep bgm in sync with the saved setting whatever changed it

@@ -28,7 +28,7 @@ public class TCPlayTransition : MonoBehaviour
     const float MenuSlideDistance = 1650f;
     const float WaitAfterSlideDuration = 0.4f;
     const float TreeRiseDuration = 1.4f;
-    const float TreeStartYOffset = -15f;
+    const float TreeStartYOffset = -28f;
     const float TreeStartTwistDeg = 220f;
     const float BgFadeDuration = 0.45f;
     const float HudSlideDuration = 0.45f;
@@ -163,7 +163,7 @@ public class TCPlayTransition : MonoBehaviour
             menuBgm.Stop();
         }
 
-        // Silence MainMenu camera & AudioListener before activating gameplay
+        // Silence MainMenu cameras, AudioListeners, and Lights (e.g. PreviewLight) before activating gameplay
         var menuScene = SceneManager.GetSceneByName(menuSceneName);
         if (menuScene.IsValid())
         {
@@ -175,6 +175,8 @@ public class TCPlayTransition : MonoBehaviour
                     if (al) al.enabled = false;
                     cam.enabled = false;
                 }
+                foreach (var l in root.GetComponentsInChildren<Light>(true))
+                    l.enabled = false;
             }
         }
 
@@ -189,6 +191,9 @@ public class TCPlayTransition : MonoBehaviour
 
         // Wait one frame for gameManager, TCTrack, and TCGameUI Start() to initialize
         yield return null;
+
+        // Re-apply gameplay lighting immediately now that gameplay is the active scene
+        if (gameManager.Instance) gameManager.Instance.ReapplyLighting();
 
         var gameUI = TCGameUI.Instance;
         if (gameUI) gameUI.SetIntroMode(true);
@@ -269,6 +274,8 @@ public class TCPlayTransition : MonoBehaviour
         // Keep spider GameObject & Animator ACTIVE so nothing breaks on start; freeze spiderIntro at frame 0 & hide renderers
         var spiderComp = FindObjectOfType<playerInteract>();
         Transform spiderTr = spiderComp ? spiderComp.transform : null;
+        Vector3 spiderBaseLocalPos = spiderTr ? spiderTr.localPosition : Vector3.zero;
+        Quaternion spiderBaseLocalRot = spiderTr ? spiderTr.localRotation : Quaternion.identity;
         var plComp = FindObjectOfType<player>();
         Animator spiderAnim = (plComp && plComp.anim) ? plComp.anim : (spiderTr ? spiderTr.GetComponentInChildren<Animator>() : null);
         float spiderAnimBaseSpeed = spiderAnim ? spiderAnim.speed : 1f;
@@ -349,9 +356,14 @@ public class TCPlayTransition : MonoBehaviour
             bgCg.alpha = 0f;
         }
 
-        // Unload MainMenu now that BG is completely faded out
+        // Unload MainMenu now that BG is completely faded out, and ensure gameplay lighting stays locked
         if (menuScene.IsValid() && menuScene.isLoaded && menuSceneName != "gameplay")
-            SceneManager.UnloadSceneAsync(menuScene);
+        {
+            var unloadOp = SceneManager.UnloadSceneAsync(menuScene);
+            while (unloadOp != null && !unloadOp.isDone)
+                yield return null;
+        }
+        if (gameManager.Instance) gameManager.Instance.ReapplyLighting();
 
         // 6. Slide HUD ("Top") down into place
         if (hudTop)
@@ -385,15 +397,25 @@ public class TCPlayTransition : MonoBehaviour
             if (spiderAnim)
             {
                 float walkElapsed = 0f;
-                while (walkElapsed < 1.65f)
+                while (walkElapsed < 2.2f)
                 {
                     walkElapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
                     var st = spiderAnim.GetCurrentAnimatorStateInfo(0);
-                    if (!st.IsName("spiderIntro") || st.normalizedTime >= 0.98f)
+                    if (!st.IsName("spiderIntro") && !spiderAnim.IsInTransition(0))
                         break;
                     yield return null;
                 }
+                var endSt = spiderAnim.GetCurrentAnimatorStateInfo(0);
+                if (endSt.IsName("spiderIntro") || spiderAnim.IsInTransition(0))
+                {
+                    spiderAnim.Play("spiderIdle", 0, 0f);
+                    spiderAnim.Update(0f);
+                }
             }
+            spiderTr.localPosition = spiderBaseLocalPos;
+            spiderTr.localRotation = spiderBaseLocalRot;
+            var cute = spiderTr.GetComponentInChildren<TCCuteSpider>();
+            if (cute) cute.SnapBoneRest();
             for (int i = 0; i < spiderColliders.Count; i++)
             {
                 if (spiderColliders[i].c) spiderColliders[i].c.enabled = spiderColliders[i].wasEnabled;

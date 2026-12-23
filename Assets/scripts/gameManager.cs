@@ -295,6 +295,13 @@ public class gameManager : MonoBehaviour
         phaseTimer = 0f;
     }
 
+    /// Re-applies the active phase's skybox, sun, and ambient RenderSettings (e.g. after additive scene transitions).
+    public void ReapplyLighting()
+    {
+        if (diurnalPhases != null && diurnalPhases.Length > 0)
+            ApplyPhaseImmediate(Mathf.Clamp(currentPhaseIndex, 0, diurnalPhases.Length - 1));
+    }
+
     int FindMaterialIndex(string keyword)
     {
         if (bgImage == null) return -1;

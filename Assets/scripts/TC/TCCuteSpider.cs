@@ -818,6 +818,12 @@ public partial class TCCuteSpider : MonoBehaviour
         swingLean = swingRoll = swingTwist = swingSquash = swingTuck = 0f;
     }
 
+    public void SnapBoneRest()
+    {
+        if (bone) boneRest = transform.InverseTransformPoint(bone.position);
+        if (root && hasRestRoot) root.localPosition = restRoot;
+    }
+
     public void TriggerLandBounce()
     {
         landingTimer = LandingDuration;
