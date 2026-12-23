@@ -828,15 +828,15 @@ public partial class TCCuteSpider
             ? LoadTransparentWingMat("Enemies/Wasp_Wing", "Assets/TC/Resources/Enemies/Wasp_Wing.png")
             : LoadTransparentWingMat("Enemies/Bee_Wing", "Assets/TC/Resources/Enemies/Bee_Wing.png");
 
-        float y = isWasp ? 0.21f : 0.22f;
-        Vector3 rot = isWasp ? new Vector3(14f, 12f, -8f) : new Vector3(22f, 26f, -18f);
+        float y = isWasp ? 0.31f : 0.32f;
+        Vector3 rot = isWasp ? new Vector3(12f, 14f, 22f) : new Vector3(14f, 16f, 26f);
 
         for (int e = -1; e <= 1; e += 2)
         {
             bool isLeft = e < 0;
             var pivot = new GameObject((isWasp ? "wasp" : "bee") + "_wing_pivot_" + (isLeft ? "L" : "R")).transform;
             pivot.SetParent(root, false);
-            pivot.localPosition = new Vector3(0.18f * e, y, 0.04f);
+            pivot.localPosition = new Vector3(0.24f * e, y, 0.10f);
             pivot.localRotation = Quaternion.Euler(rot.x, rot.y * e, rot.z * e);
 
             var mesh = isWasp ? MakeWaspWingMesh(isLeft) : MakeBeeWingMesh(isLeft);
@@ -868,12 +868,12 @@ public partial class TCCuteSpider
             bool isLeft = e < 0;
             var pivot = new GameObject("bat_wing_pivot_" + (isLeft ? "L" : "R")).transform;
             pivot.SetParent(root, false);
-            pivot.localPosition = new Vector3(isLeft ? 0.10f : -0.10f, 0.24f, 0.10f);
-            pivot.localRotation = Quaternion.Euler(82f, isLeft ? -24f : 24f, isLeft ? 12f : -12f);
+            pivot.localPosition = new Vector3(0.24f * e, 0.30f, 0.08f);
+            pivot.localRotation = Quaternion.Euler(28f, 14f * e, 22f * e);
 
             var mesh = TCEnemy.GetBatMesh(isLeft ? "WingL" : "WingR") ?? TCEnemy.MakeBatWingMesh(isLeft);
             CustomMesh(mesh, pivot, Vector3.zero, Vector3.one * 2.56f, batWingMat,
-                Quaternion.Euler(0f, 0f, isLeft ? -17.23f : 17.23f),
+                null,
                 "wing_mesh_" + (isLeft ? "L" : "R"));
 
             if (isLeft) { wingPivotL = pivot; wingRestL = pivot.localRotation; }

@@ -131,7 +131,7 @@ public class player : MonoBehaviour
         }
         if (paused)
         {
-            if (TCGameUI.Instance && !TCGameUI.Instance.Started)
+            if (TCGameUI.Instance && !TCGameUI.Instance.Started && !TCGameUI.Instance.IsIntroPlaying)
             {
                 bool down = (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began) || Input.GetMouseButtonDown(0);
                 if (down)

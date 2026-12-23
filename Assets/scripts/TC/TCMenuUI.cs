@@ -241,6 +241,7 @@ public partial class TCMenuUI : MonoBehaviour
             root = new GameObject("SkinPreviewStage");
             root.transform.position = new Vector3(0, -500, 0);
             if (stageParent) root.transform.SetParent(stageParent, true);
+            else SceneManager.MoveGameObjectToScene(root, gameObject.scene);
         }
 
         if (!GameObject.Find("PreviewLight"))
@@ -859,9 +860,7 @@ public partial class TCMenuUI : MonoBehaviour
     {
         if (loadingGame) yield break;
         loadingGame = true;
-        var fade = TCUI.Rect("Fade", canvas.transform); TCUI.Stretch(fade); var img = fade.gameObject.AddComponent<Image>(); img.color = new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, 0);
-        for (float t = 0; t < 0.3f; t += Time.unscaledDeltaTime) { img.color = new Color(TCUI.Cream.r, TCUI.Cream.g, TCUI.Cream.b, t / 0.3f); yield return null; }
-        SceneManager.LoadScene("gameplay");
+        TCPlayTransition.BeginFromMenu(this, canvas, safe);
     }
 
     // ---------- Skins ----------

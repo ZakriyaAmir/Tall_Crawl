@@ -811,7 +811,7 @@ public class gameManager : MonoBehaviour
 
     // Every restart shows a (test) interstitial unless NoAds is owned; the next one is preloaded on close.
     public void Restart() { TCServices.Interstitial(); Time.timeScale = 1; SceneManager.LoadScene("gameplay"); }
-    public void Home() { MaybeInterstitial(); Time.timeScale = 1; SceneManager.LoadScene("MainMenu"); }
+    public void Home() { MaybeInterstitial(); Time.timeScale = 1; TCPlayTransition.ReturnToMenu(); }
     void MaybeInterstitial()
     {
         bool isTest = (AdsManager.Instance != null && AdsManager.Instance.testMode);
