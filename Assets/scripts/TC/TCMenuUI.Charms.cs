@@ -229,20 +229,6 @@ public partial class TCMenuUI
     void SelectCharmCategory(int catFilter)
     {
         charmCategoryFilter = catFilter;
-        // Auto-select the first visible charm in this category if current selection is filtered out
-        var cur = TCCharms.Get(selectedCharmId);
-        if (catFilter >= 0 && (cur == null || (int)cur.category != catFilter))
-        {
-            for (int i = 0; i < TCCharms.All.Length; i++)
-            {
-                if ((int)TCCharms.All[i].category == catFilter)
-                {
-                    selectedCharmId = TCCharms.All[i].id;
-                    break;
-                }
-            }
-        }
-        ApplyCharmPreview(selectedCharmId);
         UpdateCategoryFilterVisuals();
         RefreshCharmsGrid();
         if (skinsScrollRect) skinsScrollRect.verticalNormalizedPosition = 1f;
