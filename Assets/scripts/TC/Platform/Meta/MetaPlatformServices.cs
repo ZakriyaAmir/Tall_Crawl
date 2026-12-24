@@ -1,9 +1,12 @@
 #if TALLCRAWL_META
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using Oculus.Platform;
 using Oculus.Platform.Models;
 using UnityEngine;
+using UnityEngine.Networking;
 using Application = UnityEngine.Application;
 
 /// <summary>
@@ -26,6 +29,8 @@ public sealed class MetaPlatformServices : IPlatformServices
         Analytics = new MetaAnalyticsService();
         Platform = account;
         MetaAudienceInterstitial.Ensure();
+        MetaAudienceRewarded.Ensure();
+        MetaAudienceBanner.Ensure();
         MetaPlatformDriver.Boot(iap, account);
     }
 }
@@ -47,7 +52,6 @@ public static class MetaPlatformDriver
         _iap = iap;
         _account = account;
         EnsureCallbackRunner();
-        StartInitialize();
     }
 
     static MetaCallbackRunner _callbackRunner;
@@ -61,25 +65,46 @@ public static class MetaPlatformDriver
 
     sealed class MetaCallbackRunner : MonoBehaviour
     {
+        bool _loggedCallbackError;
+
+        void Start()
+        {
+            if (!Initialized && !_initializing)
+                StartInitialize();
+        }
+
         void Update()
         {
             if (Core.IsInitialized())
             {
                 try { Request.RunCallbacks(); }
-                catch (Exception) { }
+                catch (Exception e)
+                {
+                    if (!_loggedCallbackError)
+                    {
+                        _loggedCallbackError = true;
+                        Debug.LogError("[Meta] Request.RunCallbacks error: " + e.Message);
+                    }
+                }
             }
 
-            if (_initializing && Time.realtimeSinceStartup - _initStartedAt > 6f)
+            if (_initializing && Time.realtimeSinceStartup - _initStartedAt > 8f)
             {
                 _initializing = false;
                 Failed = true;
-                Debug.LogWarning("[Meta] AsyncInitialize timed out after 6s.");
-                DrainPending(false, "Meta Horizon did not respond (timed out).");
+                Debug.LogWarning("[Meta] AsyncInitialize timed out after 8s.");
+                DrainPending(false, "Meta Horizon did not respond (init timeout).");
+            }
+            else if (_pendingSignIns.Count > 0 && !_initializing && Time.realtimeSinceStartup - _pendingStartedAt > 8f)
+            {
+                Debug.LogWarning("[Meta] Sign-in callback timed out after 8s.");
+                DrainPending(false, "Meta Horizon did not respond. Check app release channel & login.");
             }
         }
     }
 
     static float _initStartedAt;
+    static float _pendingStartedAt;
 
     static void StartInitialize()
     {
@@ -87,7 +112,7 @@ public static class MetaPlatformDriver
         _initializing = true;
         _initStartedAt = Time.realtimeSinceStartup;
         Failed = false;
-        Debug.Log("[Meta] Starting AsyncInitialize with AppId " + MetaQuestConfig.AppId);
+        Debug.Log("[Meta] Starting Initialize with AppId " + MetaQuestConfig.AppId);
         try
         {
             if (Application.isEditor)
@@ -98,18 +123,83 @@ public static class MetaPlatformDriver
                 else { _initializing = false; Failed = true; DrainPending(false, "Meta Platform SDK unavailable in Editor."); }
                 return;
             }
-            var initReq = Core.AsyncInitialize(MetaQuestConfig.AppId);
-            if (initReq != null) initReq.OnComplete(OnInitialized);
-            else { _initializing = false; Failed = true; DrainPending(false, "Meta Platform SDK failed to start."); }
+
+            // Use synchronous Core.Initialize on Quest device (matches Meta Platform SDK v210
+            // EntitlementCheck sample). Core.AsyncInitialize calls AndroidClient.InitAsync inside an
+            // unawaited Task.Run that swallows status.ThrowIfError() exceptions, leaving Core
+            // uninitialized with no callback or error message.
+            HorizonStatus status = Core.Initialize(MetaQuestConfig.AppId);
+            _initializing = false;
+            if (status != null && status.IsSuccess() && Core.IsInitialized())
+            {
+                Debug.Log("[Meta] Core.Initialize succeeded. CoreInit=" + Core.IsInitialized());
+                OnInitializedSuccess();
+            }
+            else
+            {
+                Failed = true;
+                string err = status != null
+                    ? ("code=" + status.Code() + " ctx=" + status.GetContext())
+                    : "null status";
+                Debug.LogError("[Meta] Core.Initialize failed: " + err + " CoreInit=" + Core.IsInitialized());
+                DrainPending(false, "Meta sign-in failed: " + err);
+            }
         }
         catch (Exception e)
         {
             _initializing = false;
-            Debug.LogError("[Meta] Platform init failed: " + e.Message);
+            string detail = e.Message;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            string diag = DiagnoseAndroidInit(MetaQuestConfig.AppId);
+            if (!string.IsNullOrEmpty(diag))
+                detail = diag;
+#endif
+            Debug.LogError("[Meta] Platform init threw: " + detail + " | outer=" + e);
             if (!Application.isEditor) Failed = true;
-            DrainPending(false, "Meta sign-in unavailable: " + e.Message);
+            DrainPending(false, "Meta sign-in failed: " + detail);
         }
     }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    static string DiagnoseAndroidInit(string appId)
+    {
+        string step = "unityPlayer";
+        try
+        {
+            using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            {
+                step = "currentActivity";
+                using (var currentActivity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+                {
+                    if (currentActivity == null)
+                        return "step=currentActivity is null";
+
+                    step = "HorizonPlatformCore";
+                    using (var bridge = new AndroidJavaObject("horizonos.supplement.hzplatformclientcore.HorizonPlatformCore"))
+                    {
+                        step = "AndroidHorizonPlatformConfig";
+                        using (var config = new AndroidJavaObject(
+                            "horizonos.supplement.hzplatformclientcore.AndroidHorizonPlatformConfig",
+                            currentActivity,
+                            appId))
+                        {
+                            step = "setup";
+                            bridge.Call("setup", config);
+
+                            step = "getGlobalSessionId";
+                            long sid = bridge.Call<long>("getGlobalSessionId");
+                            return "step=diag_ok sid=" + sid;
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            return "step=" + step + " " + ex.GetType().Name + ": " + ex.Message;
+        }
+    }
+#endif
 
     static void DrainPending(bool ok, string msg)
     {
@@ -125,18 +215,29 @@ public static class MetaPlatformDriver
 
     public static void SignInOrFetchUser(Action<bool, string> onDone)
     {
-        Debug.Log("[Meta] SignInOrFetchUser called: Init=" + Initialized + " CoreInit=" + Core.IsInitialized() + " Initializing=" + _initializing + " Failed=" + Failed);
+        Debug.Log("[Meta] SignInOrFetchUser called: Init=" + Initialized + " CoreInit=" + Core.IsInitialized() + " Initializing=" + _initializing + " Failed=" + Failed + " Entitled=" + Entitled);
         if (_account == null)
         {
             onDone?.Invoke(false, "Meta account service is not ready yet.");
             return;
         }
+        if (Initialized && !Core.IsInitialized())
+            Initialized = false;
         if (Initialized && Core.IsInitialized())
         {
-            FetchLoggedInUser(onDone);
+            if (onDone != null)
+            {
+                _pendingStartedAt = Time.realtimeSinceStartup;
+                _pendingSignIns.Add(onDone);
+            }
+            FetchLoggedInUser((ok, info) => DrainPending(ok, info));
             return;
         }
-        if (onDone != null) _pendingSignIns.Add(onDone);
+        if (onDone != null)
+        {
+            _pendingStartedAt = Time.realtimeSinceStartup;
+            _pendingSignIns.Add(onDone);
+        }
         if (!_initializing) StartInitialize();
     }
 
@@ -152,30 +253,31 @@ public static class MetaPlatformDriver
         }
         Initialized = true;
         Entitled = true;
-        _account?.SetSignedIn(true);
         Debug.Log("[Meta] Editor Standalone Platform ready.");
         MetaAnalyticsService.OnPlatformReady();
         _iap?.RefreshOwnership();
-        FetchLoggedInUser((ok, info) => DrainPending(ok, info));
+        if (MetaAccountService.ShouldAutoSignIn || _pendingSignIns.Count > 0)
+            FetchLoggedInUser((ok, info) => DrainPending(ok, info));
+        else
+            Debug.Log("[Meta] Editor init complete. Waiting for player to sign in.");
     }
 
-    static void OnInitialized(Message<PlatformInitialize> msg)
+    static void OnInitializedSuccess()
     {
-        _initializing = false;
-        if (msg == null || msg.IsError)
-        {
-            Failed = true;
-            string err = ErrorText(msg);
-            Debug.LogError("[Meta] AsyncInitialize failed: " + err);
-            DrainPending(false, "Meta sign-in failed: " + err);
-            return;
-        }
         Initialized = true;
         Debug.Log("[Meta] Platform SDK ready. Checking Horizon entitlement.");
         MetaAnalyticsService.OnPlatformReady();
-        var entReq = Entitlements.IsUserEntitledToApplication();
-        if (entReq != null) entReq.OnComplete(OnEntitlement);
-        else DrainPending(false, "Meta entitlement check unavailable.");
+        try
+        {
+            var entReq = Entitlements.IsUserEntitledToApplication();
+            if (entReq != null) entReq.OnComplete(OnEntitlement);
+            else DrainPending(false, "Meta entitlement check unavailable.");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[Meta] Entitlement request threw: " + e.Message);
+            DrainPending(false, "Meta entitlement error: " + e.Message);
+        }
     }
 
     static void OnEntitlement(Message msg)
@@ -192,10 +294,21 @@ public static class MetaPlatformDriver
             return;
         }
         Entitled = true;
-        _account?.SetSignedIn(true);
         Debug.Log("[Meta] Entitlement check passed.");
         _iap?.RefreshOwnership();
-        FetchLoggedInUser((ok, info) => DrainPending(ok, info));
+        if (MetaAccountService.ShouldAutoSignIn || _pendingSignIns.Count > 0)
+        {
+            FetchLoggedInUser((ok, info) =>
+            {
+                if (ok && MetaAccountService.ShouldAutoSignIn && _account != null && _pendingSignIns.Count == 0)
+                    _account.SyncFromCloud(null);
+                DrainPending(ok, info);
+            });
+        }
+        else
+        {
+            Debug.Log("[Meta] Entitlement passed. Waiting for player to opt in to sign in.");
+        }
     }
 
     public static void FetchLoggedInUser(Action<bool, string> onDone = null)
@@ -219,12 +332,13 @@ public static class MetaPlatformDriver
                 {
                     var u = userMsg.Data;
                     string name = !string.IsNullOrEmpty(u.DisplayName) ? u.DisplayName : (!string.IsNullOrEmpty(u.OculusID) ? u.OculusID : "Player");
+                    string avatar = !string.IsNullOrEmpty(u.ImageURL) ? u.ImageURL : u.SmallImageUrl;
                     if (_account != null)
                     {
                         _account.SetSignedIn(true);
-                        _account.SetUser(u.ID, name, u.ImageURL);
+                        _account.SetUser(u.ID, name, avatar);
                     }
-                    Debug.Log("[Meta] Logged-in user: " + name + " avatar=" + (string.IsNullOrEmpty(u.ImageURL) ? "none" : "ok"));
+                    Debug.Log("[Meta] Logged-in user: " + name + " avatar=" + (string.IsNullOrEmpty(avatar) ? "none" : "ok"));
                     onDone?.Invoke(true, name);
                 }
                 else
@@ -480,21 +594,29 @@ public sealed class MetaAdsService : IStoreAdsService
     public MetaAdsService()
     {
         MetaAudienceInterstitial.Ensure().Boot();
+        MetaAudienceRewarded.Ensure().Boot();
+        MetaAudienceBanner.Ensure().Boot();
     }
 
     public bool SupportsAds { get { return true; } }
     public bool TestMode { get { return MetaQuestConfig.InterstitialPlacementId == "YOUR_PLACEMENT_ID"; } }
-    public bool IsRewardedReady() { return true; }
+    public bool IsRewardedReady() { return MetaAudienceRewarded.IsReady; }
     public bool ShowRewarded(Action onReward)
     {
-        return MetaAudienceInterstitial.Ensure().ShowForReward(onReward);
+        return MetaAudienceRewarded.Ensure().Show(onReward);
     }
     public void ShowInterstitial()
     {
         MetaAudienceInterstitial.Ensure().Show(null);
     }
-    public void ShowBanner() { }
-    public void HideBanner() { }
+    public void ShowBanner()
+    {
+        MetaAudienceBanner.Ensure().Show();
+    }
+    public void HideBanner()
+    {
+        MetaAudienceBanner.Ensure().Hide();
+    }
 }
 
 public sealed class MetaAnalyticsService : IStoreAnalyticsService
@@ -686,11 +808,20 @@ public sealed class MetaAnalyticsService : IStoreAnalyticsService
 
 public sealed class MetaAccountService : IStorePlatformService
 {
+    public const string OptInKey = "tc_meta_optin";
+    public const string OptOutKey = "tc_meta_optout";
+
+    public static bool ShouldAutoSignIn
+    {
+        get { return PlayerPrefs.GetInt(OptInKey, 0) == 1 && PlayerPrefs.GetInt(OptOutKey, 0) == 0; }
+    }
+
     public bool SupportsAccountSignIn { get { return true; } }
     public bool IsSignedIn { get; private set; }
-    public bool StartupSignInInProgress { get { return !Application.isEditor && !MetaPlatformDriver.Entitled && !MetaPlatformDriver.Failed; } }
-    public bool CloudSaveBusy { get { return false; } }
+    public bool StartupSignInInProgress { get { return ShouldAutoSignIn && !Application.isEditor && !MetaPlatformDriver.Entitled && !MetaPlatformDriver.Failed; } }
+    public bool CloudSaveBusy { get { return MetaCloudBackup.IsRemoteBusy; } }
     public ulong UserId { get; private set; }
+    public string DisplayName { get { return _name; } }
     public string AvatarUrl { get { return _avatarUrl; } }
     public string SignInButtonLabel { get { return "SIGN IN WITH META"; } }
     public string SignedInButtonLabel { get { return "META HORIZON"; } }
@@ -707,9 +838,16 @@ public sealed class MetaAccountService : IStorePlatformService
 
     public MetaAccountService()
     {
-        MetaCloudBackup.RestoreIfNewer();
+        if (ShouldAutoSignIn)
+            MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: false);
         TCSave.Changed += SaveCloudNow;
         LeaderboardProfile.Changed += SaveCloudNow;
+    }
+
+    public void NotifyCloudSync(bool ok, string msg)
+    {
+        var syncHandler = CloudSyncCompleted;
+        if (syncHandler != null) syncHandler(ok, msg);
     }
 
     public void SetSignedIn(bool value)
@@ -738,45 +876,136 @@ public sealed class MetaAccountService : IStorePlatformService
 
     public void SignInInteractive(Action<bool, string> onDone)
     {
+        PlayerPrefs.SetInt(OptInKey, 1);
+        PlayerPrefs.SetInt(OptOutKey, 0);
+        PlayerPrefs.Save();
+
         MetaPlatformDriver.SignInOrFetchUser((ok, msg) =>
         {
             if (ok)
             {
-                MetaCloudBackup.RestoreIfNewer();
-                SaveCloudNow();
-                var syncHandler = CloudSyncCompleted;
-                if (syncHandler != null) syncHandler(true, "Cloud backup synced");
+                SyncFromCloud((syncOk, syncMsg) =>
+                {
+                    if (onDone != null) onDone(true, _name);
+                });
+                return;
             }
-            if (onDone != null) onDone(ok, ok ? _name : (string.IsNullOrEmpty(msg) ? "Meta Horizon signs you in automatically" : msg));
+            if (onDone != null) onDone(false, string.IsNullOrEmpty(msg) ? "Could not sign in with Meta Horizon." : msg);
+        });
+    }
+
+    public void SyncFromCloud(Action<bool, string> onDone)
+    {
+        MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: true);
+        if (UserId == 0)
+        {
+            NotifyCloudSync(true, "Local backup checked");
+            onDone?.Invoke(true, "Local backup checked");
+            return;
+        }
+
+        MetaCloudBackup.DownloadAndMerge(UserId.ToString(), (ok, found, remoteSavedAt, err) =>
+        {
+            if (!ok)
+            {
+                Debug.LogWarning("[MetaCloud] Remote download failed: " + err);
+                NotifyCloudSync(false, err);
+                onDone?.Invoke(false, err);
+                return;
+            }
+
+            if (found)
+            {
+                // Also push back if local had higher monotonic stats than remote
+                MetaCloudBackup.SaveSnapshot();
+                if (MetaCloudBackup.LastSavedAtMs > remoteSavedAt)
+                    MetaCloudBackup.UploadNow(UserId.ToString(), null);
+                NotifyCloudSync(true, "Cloud save loaded from Meta account");
+                onDone?.Invoke(true, "Cloud save loaded");
+            }
+            else
+            {
+                // First time this Meta account has signed in: seed cloud with current save
+                string json = MetaCloudBackup.SaveSnapshot();
+                if (!string.IsNullOrEmpty(json))
+                    MetaCloudBackup.UploadNow(UserId.ToString(), (upOk, upErr) =>
+                    {
+                        NotifyCloudSync(upOk, upOk ? "Saved to Meta cloud" : upErr);
+                        onDone?.Invoke(upOk, upOk ? "Saved to Meta cloud" : upErr);
+                    });
+                else
+                {
+                    NotifyCloudSync(true, "Meta cloud ready");
+                    onDone?.Invoke(true, "Meta cloud ready");
+                }
+            }
         });
     }
 
     public void SignOut()
     {
-        Debug.Log("[Meta] Horizon entitlement stays with the Quest account. Sign-out is not used.");
+        PlayerPrefs.SetInt(OptOutKey, 1);
+        PlayerPrefs.SetInt(OptInKey, 0);
+        PlayerPrefs.Save();
+
+        MetaCloudBackup.CancelPendingUpload();
+        UserId = 0;
+        _name = "Player";
+        _avatarUrl = null;
+        SetSignedIn(false);
+        Debug.Log("[Meta] Signed out (opt-out saved).");
     }
 
     public void SaveCloudNow()
     {
+        if (!IsSignedIn && !ShouldAutoSignIn) return;
         MetaCloudBackup.SaveSnapshot();
+        if (IsSignedIn && UserId != 0)
+            MetaCloudBackup.ScheduleUpload(UserId.ToString());
     }
 
     public void ForceOverwriteCloud(Action<bool, string> onComplete = null)
     {
         MetaCloudBackup.SaveSnapshot();
-        if (onComplete != null) onComplete(true, "Cloud backup overwritten");
+        if (IsSignedIn && UserId != 0)
+        {
+            MetaCloudBackup.UploadNow(UserId.ToString(), (ok, err) =>
+            {
+                NotifyCloudSync(ok, ok ? "Cloud save overwritten" : err);
+                onComplete?.Invoke(ok, ok ? "Cloud save overwritten" : err);
+            });
+            return;
+        }
+        onComplete?.Invoke(true, "Local backup overwritten");
     }
 }
 
 /// <summary>
-/// Saves and restores player progress as JSON inside Application.persistentDataPath,
-/// which Meta Horizon OS Cloud Backup automatically syncs to Meta servers when enabled
-/// in the Meta Horizon Developer Dashboard (CloudStorage2 was removed in Platform SDK 210).
+/// Persists player progress per Meta Horizon User ID using Supabase RPCs (meta_save_get / meta_save_put)
+/// plus a local cache file in Application.persistentDataPath (Meta Platform SDK v210 removed CloudStorage2).
+/// Apply docs/supabase_meta_cloud_saves.sql in Supabase SQL Editor once to enable remote sync.
 /// </summary>
 static class MetaCloudBackup
 {
     static readonly string BackupPath = System.IO.Path.Combine(Application.persistentDataPath, "tc_meta_cloud_save.json");
+    const string LastSyncedTsKey = "tc_meta_cloud_synced_ts";
     static bool _restoring;
+    static SyncRunner _runner;
+    static Coroutine _debounceCo;
+    static int _busyCount;
+
+    public static bool IsRemoteBusy => _busyCount > 0;
+    public static long LastSavedAtMs { get; private set; }
+
+    sealed class SyncRunner : MonoBehaviour { }
+    static SyncRunner EnsureRunner()
+    {
+        if (_runner != null) return _runner;
+        var go = new GameObject("MetaCloudSyncRunner");
+        UnityEngine.Object.DontDestroyOnLoad(go);
+        _runner = go.AddComponent<SyncRunner>();
+        return _runner;
+    }
 
     [Serializable] class IntKV { public string k; public int v; }
     [Serializable] class FloatKV { public string k; public float v; }
@@ -791,6 +1020,14 @@ static class MetaCloudBackup
         public List<FloatKV> floats = new List<FloatKV>();
         public List<StrKV> strings = new List<StrKV>();
         public string lbProfile = "";
+    }
+
+    [Serializable]
+    class RemoteGetResp
+    {
+        public bool found;
+        public string payload_json;
+        public long saved_at_ms;
     }
 
     static readonly string[] MaxIntKeys =
@@ -808,12 +1045,13 @@ static class MetaCloudBackup
     static readonly string[] StringKeys = { "tc_daily_last", "charm_eq_0", "charm_eq_1", "charm_eq_2", "charm_eq_3", "charm_eq_4", "charm_eq_5", "charm_eq_6" };
     static readonly string[] MaxIntPrefixes = { "upg_", "skin_own_", "skin_ads_", "charm_own_" };
 
-    public static void SaveSnapshot()
+    public static string SaveSnapshot()
     {
-        if (_restoring) return;
+        if (_restoring) return null;
         try
         {
-            var snap = new Snapshot { savedAtUtcMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var snap = new Snapshot { savedAtUtcMs = now };
             for (int i = 0; i < MaxIntKeys.Length; i++) AddInt(snap, MaxIntKeys[i]);
             for (int i = 0; i < PrimaryIntKeys.Length; i++) AddInt(snap, PrimaryIntKeys[i]);
             for (int p = 0; p < MaxIntPrefixes.Length; p++)
@@ -838,26 +1076,48 @@ static class MetaCloudBackup
                     snap.strings.Add(new StrKV { k = StringKeys[i], v = PlayerPrefs.GetString(StringKeys[i]) });
             try { snap.lbProfile = LeaderboardProfile.ExportJson(); } catch { }
 
-            System.IO.File.WriteAllText(BackupPath, JsonUtility.ToJson(snap));
+            string json = JsonUtility.ToJson(snap);
+            LastSavedAtMs = now;
+            System.IO.File.WriteAllText(BackupPath, json);
             PlayerPrefs.Save();
+            return json;
         }
         catch (Exception e)
         {
             Debug.LogWarning("[MetaCloudBackup] Save failed: " + e.Message);
+            return null;
         }
     }
 
-    public static void RestoreIfNewer()
+    public static void RestoreIfNewer(bool allowOverwritePrimary = false)
     {
         try
         {
             if (!System.IO.File.Exists(BackupPath)) return;
             string json = System.IO.File.ReadAllText(BackupPath);
-            var snap = JsonUtility.FromJson<Snapshot>(json);
-            if (snap == null) return;
+            MergeJson(json, allowOverwritePrimary, "local");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[MetaCloudBackup] Restore failed: " + e.Message);
+        }
+    }
 
-            _restoring = true;
-            // Only merge monotonic progress so spending or newer local data is never undone.
+    static bool MergeJson(string json, bool allowOverwritePrimary, string source)
+    {
+        if (string.IsNullOrEmpty(json)) return false;
+        var snap = JsonUtility.FromJson<Snapshot>(json);
+        if (snap == null) return false;
+
+        long lastSynced = 0;
+        long.TryParse(PlayerPrefs.GetString(LastSyncedTsKey, "0"), out lastSynced);
+        bool backupIsNewer = snap.savedAtUtcMs > lastSynced;
+        bool localEmpty = PlayerPrefs.GetInt("tc_best", 0) == 0 && PlayerPrefs.GetInt("tc_coins", 0) == 0;
+        bool overwritePrimary = allowOverwritePrimary && (backupIsNewer || localEmpty || source == "remote");
+
+        _restoring = true;
+        try
+        {
             for (int i = 0; i < snap.ints.Count; i++)
             {
                 var kv = snap.ints[i];
@@ -866,7 +1126,7 @@ static class MetaCloudBackup
                     int cur = PlayerPrefs.GetInt(kv.k, 0);
                     if (kv.v > cur) PlayerPrefs.SetInt(kv.k, kv.v);
                 }
-                else if (!PlayerPrefs.HasKey(kv.k))
+                else if (overwritePrimary || !PlayerPrefs.HasKey(kv.k))
                 {
                     PlayerPrefs.SetInt(kv.k, kv.v);
                 }
@@ -874,27 +1134,155 @@ static class MetaCloudBackup
             for (int i = 0; i < snap.floats.Count; i++)
             {
                 var kv = snap.floats[i];
-                if (!PlayerPrefs.HasKey(kv.k)) PlayerPrefs.SetFloat(kv.k, kv.v);
+                if (overwritePrimary || !PlayerPrefs.HasKey(kv.k)) PlayerPrefs.SetFloat(kv.k, kv.v);
             }
             for (int i = 0; i < snap.strings.Count; i++)
             {
                 var kv = snap.strings[i];
-                if (!PlayerPrefs.HasKey(kv.k)) PlayerPrefs.SetString(kv.k, kv.v);
+                if (overwritePrimary || !PlayerPrefs.HasKey(kv.k)) PlayerPrefs.SetString(kv.k, kv.v);
             }
             if (!string.IsNullOrEmpty(snap.lbProfile))
                 try { LeaderboardProfile.ImportJson(snap.lbProfile); } catch { }
 
+            if (snap.savedAtUtcMs > lastSynced)
+                PlayerPrefs.SetString(LastSyncedTsKey, snap.savedAtUtcMs.ToString());
+
             PlayerPrefs.Save();
-            Debug.Log("[MetaCloudBackup] Merged cloud backup from " + BackupPath);
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[MetaCloudBackup] Restore failed: " + e.Message);
+            if (source == "remote")
+                try { System.IO.File.WriteAllText(BackupPath, json); } catch { }
+            Debug.Log("[MetaCloudBackup] Merged " + source + " save (ts=" + snap.savedAtUtcMs + " overwritePrimary=" + overwritePrimary + ")");
+            return true;
         }
         finally
         {
             _restoring = false;
         }
+    }
+
+    public static void CancelPendingUpload()
+    {
+        if (_debounceCo != null && _runner != null)
+        {
+            _runner.StopCoroutine(_debounceCo);
+            _debounceCo = null;
+        }
+    }
+
+    public static void ScheduleUpload(string metaUserId)
+    {
+        if (_restoring || string.IsNullOrEmpty(metaUserId)) return;
+        var r = EnsureRunner();
+        if (_debounceCo != null) r.StopCoroutine(_debounceCo);
+        _debounceCo = r.StartCoroutine(DebouncedUploadCo(metaUserId));
+    }
+
+    static IEnumerator DebouncedUploadCo(string metaUserId)
+    {
+        yield return new WaitForSecondsRealtime(2.0f);
+        _debounceCo = null;
+        UploadNow(metaUserId, null);
+    }
+
+    public static void UploadNow(string metaUserId, Action<bool, string> onDone)
+    {
+        if (string.IsNullOrEmpty(metaUserId)) { onDone?.Invoke(false, "Missing Meta user id"); return; }
+        string json = SaveSnapshot();
+        if (string.IsNullOrEmpty(json)) { onDone?.Invoke(false, "Could not build save snapshot"); return; }
+        CancelPendingUpload();
+        string body = "{\"p_game\":" + Quote(SupabaseLeaderboard.GameId)
+            + ",\"p_meta_user_id\":" + Quote(metaUserId)
+            + ",\"p_payload_json\":" + Quote(json)
+            + ",\"p_saved_at_ms\":" + LastSavedAtMs + "}";
+        EnsureRunner().StartCoroutine(PostRpc("meta_save_put", body, (ok, resp) =>
+        {
+            if (ok)
+            {
+                PlayerPrefs.SetString(LastSyncedTsKey, LastSavedAtMs.ToString());
+                PlayerPrefs.Save();
+                Debug.Log("[MetaCloudBackup] Uploaded save to Supabase for Meta user " + metaUserId + " (ts=" + LastSavedAtMs + ")");
+            }
+            onDone?.Invoke(ok, ok ? "Uploaded" : resp);
+        }));
+    }
+
+    public static void DownloadAndMerge(string metaUserId, Action<bool, bool, long, string> onDone)
+    {
+        if (string.IsNullOrEmpty(metaUserId)) { onDone?.Invoke(false, false, 0, "Missing Meta user id"); return; }
+        string body = "{\"p_game\":" + Quote(SupabaseLeaderboard.GameId)
+            + ",\"p_meta_user_id\":" + Quote(metaUserId) + "}";
+        EnsureRunner().StartCoroutine(PostRpc("meta_save_get", body, (ok, resp) =>
+        {
+            if (!ok) { onDone?.Invoke(false, false, 0, resp); return; }
+            try
+            {
+                var parsed = JsonUtility.FromJson<RemoteGetResp>(resp);
+                if (parsed == null || !parsed.found || string.IsNullOrEmpty(parsed.payload_json))
+                {
+                    Debug.Log("[MetaCloudBackup] No remote save found yet for Meta user " + metaUserId);
+                    onDone?.Invoke(true, false, 0, "");
+                    return;
+                }
+                bool merged = MergeJson(parsed.payload_json, allowOverwritePrimary: true, source: "remote");
+                onDone?.Invoke(merged, true, parsed.saved_at_ms, merged ? "" : "Could not parse remote save");
+            }
+            catch (Exception e)
+            {
+                onDone?.Invoke(false, false, 0, "Remote save parse error: " + e.Message);
+            }
+        }));
+    }
+
+    static IEnumerator PostRpc(string rpc, string jsonBody, Action<bool, string> onDone)
+    {
+        _busyCount++;
+        try
+        {
+            string url = SupabaseLeaderboard.ProjectUrl + "/rest/v1/rpc/" + rpc;
+            using (var req = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPOST))
+            {
+                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(jsonBody));
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("Content-Type", "application/json");
+                req.SetRequestHeader("Accept", "application/json");
+                req.SetRequestHeader("apikey", SupabaseLeaderboard.PublishableKey);
+                req.timeout = 12;
+                yield return req.SendWebRequest();
+                string text = req.downloadHandler != null ? req.downloadHandler.text : "";
+                bool ok = req.result == UnityWebRequest.Result.Success && req.responseCode >= 200 && req.responseCode < 300;
+                if (!ok)
+                    Debug.LogWarning("[MetaCloudBackup] " + rpc + " failed (" + req.responseCode + " " + req.error + "): " + text);
+                onDone?.Invoke(ok, ok ? text : (string.IsNullOrEmpty(text) ? req.error : text));
+            }
+        }
+        finally
+        {
+            _busyCount = Mathf.Max(0, _busyCount - 1);
+        }
+    }
+
+    static string Quote(string s)
+    {
+        if (s == null) return "null";
+        var sb = new StringBuilder(s.Length + 8);
+        sb.Append('"');
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            switch (c)
+            {
+                case '\\': sb.Append("\\\\"); break;
+                case '"':  sb.Append("\\\""); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4"));
+                    else sb.Append(c);
+                    break;
+            }
+        }
+        sb.Append('"');
+        return sb.ToString();
     }
 
     static bool IsMaxKey(string key)

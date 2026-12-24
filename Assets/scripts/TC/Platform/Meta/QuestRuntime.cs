@@ -7,6 +7,11 @@ public static class QuestRuntime
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot()
     {
+#if UNITY_EDITOR
+        // In Unity Editor Play Mode, keep traditional camera and ScreenSpace canvases
+        // so all scenes stay directly playable with mouse/keyboard.
+        return;
+#else
         QuestControlSettings.Register();
         var go = new GameObject("QuestRuntime");
         Object.DontDestroyOnLoad(go);
@@ -18,6 +23,7 @@ public static class QuestRuntime
         go.AddComponent<QuestSteerInput>();
         go.AddComponent<QuestUiPointer>();
         go.AddComponent<QuestHaptics>();
+#endif
     }
 }
 #endif

@@ -218,15 +218,22 @@ public partial class TCMenuUI
         profileHint = TCUI.Label("Hint", card, "", 28, TCUI.Accent);
         TCUI.Place(profileHint.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -615), new Vector2(800, 70));
 
-#if UNITY_ANDROID
+#if UNITY_ANDROID || TALLCRAWL_META
         string profileSignInLabel = PlatformServices.Account != null ? PlatformServices.Account.SignInButtonLabel : "SIGN IN WITH GOOGLE PLAY";
         profileGpgsBtn = TCUI.Btn("GooglePlayProfile", card, profileSignInLabel, TCUI.Mint, () =>
         {
             SignInWithGooglePlay(() =>
             {
                 RefreshProfileGpgsButton();
-                if (profileNameInput && string.IsNullOrWhiteSpace(profileNameInput.text) && LeaderboardProfile.HasName)
-                    profileNameInput.text = LeaderboardProfile.DisplayName;
+                if (profileNameInput && string.IsNullOrWhiteSpace(profileNameInput.text))
+                {
+                    if (LeaderboardProfile.HasName)
+                        profileNameInput.text = LeaderboardProfile.DisplayName;
+#if TALLCRAWL_META
+                    else if (PlatformServices.Account is MetaAccountService metaAcc && !string.IsNullOrEmpty(metaAcc.DisplayName) && metaAcc.DisplayName != "Player")
+                        profileNameInput.text = LeaderboardProfile.Sanitize(metaAcc.DisplayName);
+#endif
+                }
                 if (string.IsNullOrEmpty(profileCountryDraft) && !string.IsNullOrEmpty(LeaderboardProfile.CountryCode))
                 {
                     profileCountryDraft = LeaderboardProfile.CountryCode;
@@ -254,7 +261,7 @@ public partial class TCMenuUI
     void RefreshProfileGpgsButton()
     {
         if (!profileGpgsBtn) return;
-#if UNITY_ANDROID
+#if UNITY_ANDROID || TALLCRAWL_META
         var account = PlatformServices.Account;
         bool supports = account == null || account.SupportsAccountSignIn;
         bool signedIn = account != null && account.IsSignedIn;

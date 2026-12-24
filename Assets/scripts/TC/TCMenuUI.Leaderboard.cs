@@ -204,8 +204,12 @@ public partial class TCMenuUI
         }
         if (signedIn)
         {
-            // Never show the Play Games account name: the player's own name lives in PROFILE.
+            // On Meta Quest, show the fetched Meta username if the player hasn't set a custom leaderboard name yet.
             string dn = LeaderboardProfile.HasName ? LeaderboardProfile.DisplayName : "Player";
+#if TALLCRAWL_META
+            if (!LeaderboardProfile.HasName && account is MetaAccountService metaAcc && !string.IsNullOrEmpty(metaAcc.DisplayName))
+                dn = metaAcc.DisplayName;
+#endif
             if (gpgsProfileName) { gpgsProfileName.richText = false; gpgsProfileName.text = dn; }
             if (gpgsAvatarLetter) gpgsAvatarLetter.text = string.IsNullOrEmpty(dn) ? "?" : dn.Substring(0, 1).ToUpperInvariant();
             string url = account != null ? account.AvatarUrl : null;

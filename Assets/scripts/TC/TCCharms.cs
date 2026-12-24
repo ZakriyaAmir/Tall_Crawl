@@ -77,8 +77,9 @@ public static class TCCharms
         new CharmDef("head_flag",      "Country Flag",  CharmCategory.Head,  CharmCurrency.Coins,  750, "#E3F2FD", "#1565C0"),
 
         // --- EYES ---
-        new CharmDef("eyes_goggles",   "Goggles",       CharmCategory.Eyes,  CharmCurrency.Coins, 1200, "#E0F7FA", "#00ACC1"),
-        new CharmDef("eyes_shades",    "Cool Shades",   CharmCategory.Eyes,  CharmCurrency.Coins, 1600, "#ECEFF1", "#263238"),
+        new CharmDef("eyes_goggles",   "Goggles",       CharmCategory.Eyes,  CharmCurrency.Coins,  1200, "#E0F7FA", "#00ACC1"),
+        new CharmDef("eyes_shades",    "Cool Shades",   CharmCategory.Eyes,  CharmCurrency.Coins,  1600, "#ECEFF1", "#263238"),
+        new CharmDef("eyes_vr_headset","VR Headset",    CharmCategory.Eyes,  CharmCurrency.Coins, 99000, "#ECEFF1", "#455A64"),
 
         // --- MOUTH ---
         new CharmDef("mouth_whistle",  "Party Whistle", CharmCategory.Mouth, CharmCurrency.Coins, 1000, "#F3E5F5", "#D81B60"),
@@ -200,6 +201,16 @@ public static class TCCharms
     {
         if (string.IsNullOrEmpty(id)) return null;
         if (iconCache.TryGetValue(id, out var cached) && cached != null) return cached;
+
+        var resSp = Resources.Load<Sprite>("Charms/" + id);
+        if (resSp != null) { iconCache[id] = resSp; return resSp; }
+        var resTex = Resources.Load<Texture2D>("Charms/" + id);
+        if (resTex != null)
+        {
+            var texSp = Sprite.Create(resTex, new Rect(0, 0, resTex.width, resTex.height), Vector2.one * 0.5f);
+            iconCache[id] = texSp;
+            return texSp;
+        }
 
         const int N = 192;
         var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

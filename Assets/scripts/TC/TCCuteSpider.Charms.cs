@@ -191,8 +191,9 @@ public partial class TCCuteSpider
             case "head_flag":      if (charmHeadMount) BuildCountryFlag(charmHeadMount); break;
 
             // Eyes
-            case "eyes_goggles":   if (charmHeadMount) BuildGoggles(charmHeadMount); break;
-            case "eyes_shades":    if (charmHeadMount) BuildCoolShades(charmHeadMount); break;
+            case "eyes_goggles":    if (charmHeadMount) BuildGoggles(charmHeadMount); break;
+            case "eyes_shades":     if (charmHeadMount) BuildCoolShades(charmHeadMount); break;
+            case "eyes_vr_headset": if (charmHeadMount) BuildVRHeadset(charmHeadMount); break;
 
             // Mouth
             case "mouth_whistle":  if (charmHeadMount) BuildPartyWhistle(charmHeadMount); break;
@@ -585,6 +586,426 @@ public partial class TCCuteSpider
             Part(PrimitiveType.Cube, sRoot, new Vector3(0.41f * e, 0.03f, -0.24f), new Vector3(0.04f, 0.045f, 0.52f), frame, Quaternion.Euler(0f, -6f * e, 0f));
         }
         Part(PrimitiveType.Cube, sRoot, new Vector3(0f, 0.04f, 0.05f), new Vector3(0.70f, 0.05f, 0.05f), frame);
+    }
+
+    static Mesh _vrShellMesh, _vrFoamMesh, _vrRimMesh, _vrVisorMesh, _vrVisorRingMesh, _vrSheenWideMesh, _vrSheenThinMesh, _vrStrapMesh, _vrArmMesh;
+
+    static Vector2 VRGoggleContour(float t, float rx, float ry, float noseDepth, float cheekDrop)
+    {
+        float ct = Mathf.Cos(t);
+        float st = Mathf.Sin(t);
+        float p = 0.68f;
+        float x = Mathf.Sign(ct) * Mathf.Pow(Mathf.Abs(ct), p) * rx;
+        float y = Mathf.Sign(st) * Mathf.Pow(Mathf.Abs(st), p) * ry;
+        if (st < 0f)
+        {
+            float nx = x / Mathf.Max(0.01f, rx);
+            float nose = Mathf.Exp(-(nx * nx) / 0.11f);
+            y += nose * noseDepth * (-st);
+            float lobe = Mathf.Exp(-((Mathf.Abs(nx) - 0.54f) * (Mathf.Abs(nx) - 0.54f)) / 0.095f);
+            y -= lobe * cheekDrop * (-st);
+        }
+        else
+        {
+            float nx = x / Mathf.Max(0.01f, rx);
+            y += (1f - nx * nx) * ry * 0.08f * st;
+        }
+        return new Vector2(x, y);
+    }
+
+    static float VRShellDome(float x, float y, float shellRx, float shellRy, float domeAmp)
+    {
+        float r2 = (x * x) / (shellRx * shellRx * 1.15f) + (y * y) / (shellRy * shellRy * 1.25f);
+        return domeAmp * Mathf.Clamp01(1f - r2);
+    }
+
+    static Vector3 VRBend(Vector3 p, float bendR, float frontDome = 0f)
+    {
+        float a = p.x / bendR;
+        float r = bendR + p.z + frontDome;
+        return new Vector3(Mathf.Sin(a) * r, p.y, Mathf.Cos(a) * r - bendR);
+    }
+
+    static Vector3 VRSurfacePoint(float x, float y, float zBase, float zExtra, float bendR, float shellRx, float shellRy, float domeAmp)
+    {
+        float d = VRShellDome(x, y, shellRx, shellRy, domeAmp);
+        return VRBend(new Vector3(x, y, zBase + zExtra), bendR, d);
+    }
+
+    static Mesh BuildVRBodyMesh(float rx, float ry, float noseDepth, float cheekDrop, float zBack, float zFront, float bendR, float domeAmp, bool closeFront, bool closeBack, int segs = 64)
+    {
+        float zMid = (zBack + zFront) * 0.5f;
+        float len = zFront - zBack;
+        var rings = new (float s, float z, float d)[]
+        {
+            (0.86f, zBack, 0f),
+            (0.97f, zBack + len * 0.14f, 0f),
+            (1.00f, zMid, domeAmp * 0.25f),
+            (0.985f, zFront - len * 0.16f, domeAmp * 0.65f),
+            (0.93f, zFront - len * 0.04f, domeAmp * 0.90f),
+            (0.89f, zFront, domeAmp)
+        };
+
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        int ringCount = rings.Length;
+        int stride = segs + 1;
+
+        for (int ri = 0; ri < ringCount; ri++)
+        {
+            float sc = rings[ri].s;
+            float z = rings[ri].z;
+            float dScale = rings[ri].d;
+            for (int si = 0; si <= segs; si++)
+            {
+                float t = (si / (float)segs) * Mathf.PI * 2f;
+                Vector2 c = VRGoggleContour(t, rx * sc, ry * sc, noseDepth * sc, cheekDrop * sc);
+                float d = VRShellDome(c.x, c.y, rx, ry, dScale);
+                verts.Add(VRBend(new Vector3(c.x, c.y, z), bendR, d));
+            }
+        }
+
+        for (int ri = 0; ri < ringCount - 1; ri++)
+        {
+            int rowA = ri * stride;
+            int rowB = (ri + 1) * stride;
+            for (int si = 0; si < segs; si++)
+            {
+                int a = rowA + si, b = rowA + si + 1;
+                int c = rowB + si, d = rowB + si + 1;
+                tris.Add(a); tris.Add(b); tris.Add(c);
+                tris.Add(b); tris.Add(d); tris.Add(c);
+            }
+        }
+
+        if (closeFront)
+        {
+            // Subdivide front face into 3 concentric rings so the curved cylinder + dome stays smooth
+            int innerRings = 3;
+            int prevRow = (ringCount - 1) * stride;
+            for (int ir = 1; ir <= innerRings; ir++)
+            {
+                float frac = 1f - ir / (float)(innerRings + 1);
+                float sc = 0.89f * frac;
+                int curRow = verts.Count;
+                for (int si = 0; si <= segs; si++)
+                {
+                    float t = (si / (float)segs) * Mathf.PI * 2f;
+                    Vector2 c = VRGoggleContour(t, rx * sc, ry * sc, noseDepth * sc, cheekDrop * sc);
+                    float d = VRShellDome(c.x, c.y, rx, ry, domeAmp);
+                    verts.Add(VRBend(new Vector3(c.x, c.y, zFront), bendR, d));
+                }
+                for (int si = 0; si < segs; si++)
+                {
+                    int a = prevRow + si, b = prevRow + si + 1;
+                    int c = curRow + si, d = curRow + si + 1;
+                    tris.Add(a); tris.Add(b); tris.Add(c);
+                    tris.Add(b); tris.Add(d); tris.Add(c);
+                }
+                prevRow = curRow;
+            }
+            int center = verts.Count;
+            verts.Add(VRSurfacePoint(0f, 0.01f, zFront, 0f, bendR, rx, ry, domeAmp));
+            for (int si = 0; si < segs; si++)
+            {
+                tris.Add(center);
+                tris.Add(prevRow + si);
+                tris.Add(prevRow + si + 1);
+            }
+        }
+
+        if (closeBack)
+        {
+            int center = verts.Count;
+            verts.Add(VRBend(new Vector3(0f, 0.01f, zBack), bendR, 0f));
+            for (int si = 0; si < segs; si++)
+            {
+                tris.Add(center);
+                tris.Add(si + 1);
+                tris.Add(si);
+            }
+        }
+
+        var m = new Mesh { name = "VRBodyMesh" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    static Mesh BuildVRContourRingMesh(float rx, float ry, float noseDepth, float cheekDrop, float thickness, float zFront, float zExtra, float bendR, float shellRx, float shellRy, float domeAmp, int segs = 64)
+    {
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        for (int i = 0; i <= segs; i++)
+        {
+            float t = (i / (float)segs) * Mathf.PI * 2f;
+            Vector2 outer = VRGoggleContour(t, rx, ry, noseDepth, cheekDrop);
+            float scaleIn = 1f - thickness;
+            Vector2 inner = VRGoggleContour(t, rx * scaleIn, ry * scaleIn, noseDepth * scaleIn, cheekDrop * scaleIn);
+            verts.Add(VRSurfacePoint(outer.x, outer.y, zFront, zExtra, bendR, shellRx, shellRy, domeAmp));
+            verts.Add(VRSurfacePoint(inner.x, inner.y, zFront, zExtra, bendR, shellRx, shellRy, domeAmp));
+        }
+        for (int i = 0; i < segs; i++)
+        {
+            int a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+            tris.Add(a); tris.Add(c); tris.Add(b);
+            tris.Add(b); tris.Add(c); tris.Add(d);
+        }
+        var m = new Mesh { name = "VRRimMesh" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    // Subdivided rounded-stadium strip that hugs the EXACT curved dome surface (zero poke-through!)
+    static Mesh BuildVRCurvedVisorMesh(float hw, float hh, float yCenter, float zFront, float zExtra, float bendR, float shellRx, float shellRy, float domeAmp, int cols = 28, int rows = 8)
+    {
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        float cornerR = Mathf.Min(hw, hh);
+        float straightX = Mathf.Max(0.001f, hw - cornerR);
+
+        for (int r = 0; r <= rows; r++)
+        {
+            float vr = r / (float)rows; // 0 bottom .. 1 top
+            float ly = Mathf.Lerp(-hh, hh, vr);
+            // Half-width shrinks cleanly along semicircular rounded ends
+            float cap = Mathf.Sqrt(Mathf.Max(0f, 1f - (ly * ly) / Mathf.Max(1e-5f, cornerR * cornerR)));
+            float rowHW = straightX + cornerR * cap;
+
+            for (int c = 0; c <= cols; c++)
+            {
+                float uc = c / (float)cols;
+                float lx = Mathf.Lerp(-rowHW, rowHW, uc);
+                // Very slight upward bow matching the goggles top arch
+                float bow = (1f - (lx / hw) * (lx / hw)) * hh * 0.14f;
+                verts.Add(VRSurfacePoint(lx, yCenter + ly + bow, zFront, zExtra, bendR, shellRx, shellRy, domeAmp));
+            }
+        }
+
+        int stride = cols + 1;
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                int a = r * stride + c;
+                int b = a + 1;
+                int d = (r + 1) * stride + c;
+                int e = d + 1;
+                // Cross(b - a, d - a) = (+X) x (+Y) = +Z (outward front)
+                tris.Add(a); tris.Add(b); tris.Add(d);
+                tris.Add(b); tris.Add(e); tris.Add(d);
+            }
+        }
+
+        var m = new Mesh { name = "VRCurvedVisor" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    // Slanted glossy reflection stripe conforming cleanly onto the curved visor
+    static Mesh BuildVRCurvedSheenMesh(float xCenter, float halfW, float hh, float yCenter, float skew, float zFront, float zExtra, float bendR, float shellRx, float shellRy, float domeAmp, int rows = 8)
+    {
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        for (int r = 0; r <= rows; r++)
+        {
+            float vr = r / (float)rows;
+            float ly = Mathf.Lerp(-hh * 0.90f, hh * 0.90f, vr);
+            float sx = xCenter + ly * skew;
+            float bowL = (1f - ((sx - halfW) / 0.30f) * ((sx - halfW) / 0.30f)) * hh * 0.14f;
+            float bowR = (1f - ((sx + halfW) / 0.30f) * ((sx + halfW) / 0.30f)) * hh * 0.14f;
+            verts.Add(VRSurfacePoint(sx - halfW, yCenter + ly + bowL, zFront, zExtra, bendR, shellRx, shellRy, domeAmp));
+            verts.Add(VRSurfacePoint(sx + halfW, yCenter + ly + bowR, zFront, zExtra, bendR, shellRx, shellRy, domeAmp));
+        }
+        for (int r = 0; r < rows; r++)
+        {
+            int a = r * 2, b = a + 1, c = a + 2, d = a + 3;
+            tris.Add(a); tris.Add(b); tris.Add(c);
+            tris.Add(b); tris.Add(d); tris.Add(c);
+        }
+        var m = new Mesh { name = "VRSheen" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    static Mesh BuildVRHeadStrapMesh(float rx, float rz, float halfH, float thickness, float zCenter, int segs = 40)
+    {
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        float startA = -10f * Mathf.Deg2Rad;
+        float endA = 190f * Mathf.Deg2Rad;
+        for (int i = 0; i <= segs; i++)
+        {
+            float t = i / (float)segs;
+            float ang = Mathf.Lerp(startA, endA, t);
+            float cx = Mathf.Cos(ang);
+            float cz = -Mathf.Sin(ang);
+            float h = halfH * Mathf.Lerp(0.82f, 1.08f, Mathf.Sin(t * Mathf.PI));
+            Vector3 pOut = new Vector3(cx * (rx + thickness), 0f, zCenter + cz * (rz + thickness));
+            Vector3 pIn  = new Vector3(cx * rx, 0f, zCenter + cz * rz);
+            verts.Add(pOut + new Vector3(0f,  h, 0f));
+            verts.Add(pOut + new Vector3(0f, -h, 0f));
+            verts.Add(pIn  + new Vector3(0f,  h, 0f));
+            verts.Add(pIn  + new Vector3(0f, -h, 0f));
+        }
+        for (int i = 0; i < segs; i++)
+        {
+            int a = i * 4, b = (i + 1) * 4;
+            tris.Add(a + 0); tris.Add(a + 1); tris.Add(b + 0);
+            tris.Add(a + 1); tris.Add(b + 1); tris.Add(b + 0);
+            tris.Add(a + 2); tris.Add(b + 2); tris.Add(a + 3);
+            tris.Add(a + 3); tris.Add(b + 2); tris.Add(b + 3);
+            tris.Add(a + 0); tris.Add(b + 0); tris.Add(a + 2);
+            tris.Add(a + 2); tris.Add(b + 0); tris.Add(b + 2);
+            tris.Add(a + 1); tris.Add(a + 3); tris.Add(b + 1);
+            tris.Add(a + 3); tris.Add(b + 3); tris.Add(b + 1);
+        }
+        var m = new Mesh { name = "VRStrapMesh" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    static Mesh BuildVRArmMesh(float len, float halfH, float thickness, int cornerSegs = 8)
+    {
+        var pts = new List<Vector2>();
+        float ix = Mathf.Max(0.01f, len * 0.5f - halfH);
+        Vector2[] centers = { new Vector2(ix, 0f), new Vector2(-ix, 0f) };
+        float[] start = { -90f, 90f };
+        for (int c = 0; c < 2; c++)
+            for (int s = 0; s <= cornerSegs; s++)
+            {
+                float a = (start[c] + 180f * s / cornerSegs) * Mathf.Deg2Rad;
+                pts.Add(new Vector2(centers[c].x + Mathf.Cos(a) * halfH, centers[c].y + Mathf.Sin(a) * halfH));
+            }
+
+        var verts = new List<Vector3>();
+        var tris = new List<int>();
+        int n = pts.Count;
+        verts.Add(new Vector3(thickness * 0.5f, 0f, 0f));
+        verts.Add(new Vector3(-thickness * 0.5f, 0f, 0f));
+        for (int i = 0; i < n; i++)
+        {
+            verts.Add(new Vector3(thickness * 0.5f, pts[i].y, pts[i].x));
+            verts.Add(new Vector3(-thickness * 0.5f, pts[i].y, pts[i].x));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int next = (i + 1) % n;
+            int f0 = 2 + i * 2, b0 = f0 + 1;
+            int f1 = 2 + next * 2, b1 = f1 + 1;
+            tris.Add(0); tris.Add(f1); tris.Add(f0);
+            tris.Add(1); tris.Add(b0); tris.Add(b1);
+            tris.Add(f0); tris.Add(f1); tris.Add(b0);
+            tris.Add(f1); tris.Add(b1); tris.Add(b0);
+        }
+        var m = new Mesh { name = "VRArmMesh" };
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
+    static void BuildVRHeadset(Transform mount)
+    {
+        var vRoot = new GameObject("vr_headset").transform;
+        vRoot.SetParent(mount, false);
+        vRoot.localPosition = new Vector3(0f, 0.06f, 0.44f);
+
+        const float rx = 0.40f, ry = 0.205f, nose = 0.105f, cheek = 0.025f, bendR = 0.62f, dome = 0.048f;
+        const float zBack = -0.055f, zFront = 0.098f;
+        if (!_vrShellMesh)     _vrShellMesh     = BuildVRBodyMesh(rx, ry, nose, cheek, zBack, zFront, bendR, dome, true, true);
+        if (!_vrFoamMesh)      _vrFoamMesh      = BuildVRBodyMesh(rx * 0.945f, ry * 0.94f, nose * 0.95f, cheek * 0.9f, -0.155f, -0.025f, bendR, dome * 0.15f, false, true);
+        if (!_vrRimMesh)       _vrRimMesh       = BuildVRContourRingMesh(rx * 0.90f, ry * 0.90f, nose * 0.92f, cheek * 0.9f, 0.022f, zFront, 0.005f, bendR, rx, ry, dome);
+        // Medium sleek black horizontal visor stripe (~36% of shell height, crisp curved stadium pill)
+        if (!_vrVisorRingMesh) _vrVisorRingMesh = BuildVRCurvedVisorMesh(0.299f, 0.069f, 0.046f, zFront, 0.007f, bendR, rx, ry, dome);
+        if (!_vrVisorMesh)     _vrVisorMesh     = BuildVRCurvedVisorMesh(0.292f, 0.063f, 0.046f, zFront, 0.010f, bendR, rx, ry, dome);
+        if (!_vrSheenWideMesh) _vrSheenWideMesh = BuildVRCurvedSheenMesh(0.118f, 0.024f, 0.061f, 0.046f, -0.42f, zFront, 0.013f, bendR, rx, ry, dome);
+        if (!_vrSheenThinMesh) _vrSheenThinMesh = BuildVRCurvedSheenMesh(0.062f, 0.010f, 0.061f, 0.046f, -0.42f, zFront, 0.0135f, bendR, rx, ry, dome);
+        if (!_vrStrapMesh)     _vrStrapMesh     = BuildVRHeadStrapMesh(0.42f, 0.37f, 0.060f, 0.024f, -0.125f);
+        if (!_vrArmMesh)       _vrArmMesh       = BuildVRArmMesh(0.22f, 0.072f, 0.042f);
+
+        var whiteShell = CharmMat(new Color(0.96f, 0.955f, 0.97f), 0.05f, 0.04f, 0.65f);
+        var whiteBezel = CharmMat(new Color(0.985f, 0.98f, 0.99f), 0.05f, 0.02f, 0.65f, false);
+        var seamDark   = CharmMat(new Color(0.26f, 0.24f, 0.30f), 0f, 0.08f, 0.35f, false);
+        var strapGray  = CharmMat(new Color(0.84f, 0.82f, 0.88f), 0f, 0.04f, 0.48f);
+        var foamDark   = CharmMat(new Color(0.11f, 0.105f, 0.135f), 0f, 0.02f, 0.18f);
+        // Deep sleek glossy black stripe (low metallic so it stays rich black instead of turning silver!)
+        var visorGlass = CharmMat(new Color(0.07f, 0.065f, 0.085f), 0f, 0.14f, 0.78f, false);
+        var visorSheen = CharmMat(new Color(0.30f, 0.25f, 0.29f), 0.04f, 0.10f, 0.85f, false);
+        var lensRing   = CharmMat(new Color(0.18f, 0.18f, 0.22f), 0f, 0.28f, 0.65f, false);
+        var camLens    = CharmMat(new Color(0.04f, 0.05f, 0.09f), 0f, 0.22f, 0.95f, false);
+        var camGlint   = CharmMat(new Color(0.60f, 0.82f, 1.00f), 0.65f, 0.1f, 1.0f, false);
+
+        // Sculpted matte black foam facial interface behind the shell
+        CustomMesh(_vrFoamMesh, vRoot, Vector3.zero, Vector3.one, foamDark, null, "vr_foam");
+
+        // Smooth curved ski-goggle white outer shell
+        CustomMesh(_vrShellMesh, vRoot, Vector3.zero, Vector3.one, whiteShell, null, "vr_shell");
+
+        // Crisp dark front perimeter seam groove
+        CustomMesh(_vrRimMesh, vRoot, Vector3.zero, Vector3.one, seamDark, null, "vr_seam");
+
+        // Medium curved black glossy visor stripe & warm diagonal sheen streaks
+        CustomMesh(_vrVisorRingMesh, vRoot, Vector3.zero, Vector3.one, seamDark, null, "vr_visor_rim");
+        CustomMesh(_vrVisorMesh, vRoot, Vector3.zero, Vector3.one, visorGlass, null, "vr_visor");
+        CustomMesh(_vrSheenWideMesh, vRoot, Vector3.zero, Vector3.one, visorSheen, null, "vr_sheen_wide");
+        CustomMesh(_vrSheenThinMesh, vRoot, Vector3.zero, Vector3.one, visorSheen, null, "vr_sheen_thin");
+
+        // Dual lower front passthrough camera pods with crisp almond bezels
+        for (int e = -1; e <= 1; e += 2)
+        {
+            float cx = 0.155f * e;
+            float cy = -0.070f;
+            Vector3 podPos = VRSurfacePoint(cx, cy, zFront, 0.001f, bendR, rx, ry, dome);
+            float yaw = Mathf.Rad2Deg * (cx / bendR);
+
+            var pod = new GameObject(e < 0 ? "cam_L" : "cam_R").transform;
+            pod.SetParent(vRoot, false);
+            pod.localPosition = podPos;
+            pod.localRotation = Quaternion.Euler(8f, yaw, 0f);
+
+            // Flush almond bezel outline + raised white teardrop pad
+            Part(PrimitiveType.Sphere, pod, new Vector3(0.012f * e, 0f, -0.002f), new Vector3(0.132f, 0.080f, 0.014f), seamDark);
+            Part(PrimitiveType.Sphere, pod, new Vector3(0.012f * e, 0f,  0.001f), new Vector3(0.124f, 0.072f, 0.016f), whiteBezel);
+            // Recessed dark camera ring, deep black lens & crisp blue-white specular glint
+            Part(PrimitiveType.Cylinder, pod, new Vector3(0f, 0f, 0.006f), new Vector3(0.074f, 0.006f, 0.074f), seamDark, Quaternion.Euler(90f, 0f, 0f));
+            Part(PrimitiveType.Cylinder, pod, new Vector3(0f, 0f, 0.009f), new Vector3(0.060f, 0.006f, 0.060f), lensRing, Quaternion.Euler(90f, 0f, 0f));
+            Part(PrimitiveType.Sphere,   pod, new Vector3(0f, 0f, 0.012f), new Vector3(0.048f, 0.048f, 0.014f), camLens);
+            Part(PrimitiveType.Sphere,   pod, new Vector3(0.011f, 0.011f, 0.018f), new Vector3(0.013f, 0.013f, 0.006f), camGlint);
+
+            // Upper corner angled tracking sensor dot
+            float sx = 0.320f * e;
+            float sy = 0.105f;
+            Vector3 sensPos = VRSurfacePoint(sx, sy, zFront, 0.010f, bendR, rx, ry, dome);
+            float sensYaw = Mathf.Rad2Deg * (sx / bendR);
+            Part(PrimitiveType.Sphere, vRoot, sensPos, new Vector3(0.052f, 0.038f, 0.018f), seamDark, Quaternion.Euler(-12f, sensYaw, -18f * e));
+
+            // Thick flat-rounded side hinge arm
+            var arm = CustomMesh(_vrArmMesh, vRoot, new Vector3(0.405f * e, -0.012f, -0.105f), Vector3.one, whiteShell, Quaternion.Euler(4f, 8f * e, 0f), e < 0 ? "arm_L" : "arm_R");
+            Part(PrimitiveType.Sphere, arm.transform, new Vector3(0.006f * e, 0f, 0.045f), new Vector3(0.030f, 0.050f, 0.050f), strapGray);
+        }
+
+        // Subtle side lower micro-sensor recess (left side detail from reference)
+        Vector3 portPos = VRSurfacePoint(-0.355f, -0.052f, zFront, -0.035f, bendR, rx, ry, dome);
+        Part(PrimitiveType.Sphere, vRoot, portPos, new Vector3(0.018f, 0.042f, 0.026f), seamDark, Quaternion.Euler(0f, -40f, 12f));
+
+        // Smooth wide curved rear strap ribbon arching around the spider's head
+        CustomMesh(_vrStrapMesh, vRoot, Vector3.zero, Vector3.one, strapGray, null, "vr_strap");
     }
 
     // ==================== MOUTH (ANIMATED!) ====================

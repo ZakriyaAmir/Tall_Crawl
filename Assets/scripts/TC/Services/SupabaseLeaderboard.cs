@@ -21,8 +21,8 @@ using UnityEngine.Networking;
 public static class SupabaseLeaderboard
 {
     public const string ProjectUrl = "https://xghagpymnkrehqhlggvc.supabase.co";
-    // Publishable client key: public by design (like the Firebase API key). Access is limited to the lb_* RPCs above.
-    const string PublishableKey = "sb_publishable_j0MQzAJF1Jk6vkv859MGdQ_2R9Aijqr";
+    // Publishable client key: public by design (like the Firebase API key). Access is limited to the lb_* / meta_save_* RPCs.
+    public const string PublishableKey = "sb_publishable_j0MQzAJF1Jk6vkv859MGdQ_2R9Aijqr";
     public const string GameId = "tall_crawl";
     public const int TopCount = 20;
 
