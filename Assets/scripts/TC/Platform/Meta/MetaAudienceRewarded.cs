@@ -1,11 +1,11 @@
 #if TALLCRAWL_META
 using System;
-using System.Collections.Generic;
+using AudienceNetwork;
 using UnityEngine;
 
 /// <summary>
-/// Meta Audience Network rewarded video ads for Quest.
-/// Rewards are granted only when onRewardedVideoCompleted fires.
+/// Meta Audience Network rewarded video ads using the official AudienceNetwork Unity SDK.
+/// Rewards are granted only when RewardedVideoAdComplete / RewardedVideoAdDidSucceed fires.
 /// </summary>
 public sealed class MetaAudienceRewarded : MonoBehaviour
 {
@@ -23,20 +23,13 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         }
     }
 
-    readonly Queue<Action> _main = new Queue<Action>();
-    readonly object _gate = new object();
-
     bool _started;
     bool _loading;
     bool _ready;
     bool _showing;
     bool _rewardEarned;
     Action _pendingReward;
-
-#if UNITY_ANDROID && !UNITY_EDITOR
-    AndroidJavaObject _ad;
-    RewardedListener _listener;
-#endif
+    RewardedVideoAd _ad;
 
     public static MetaAudienceRewarded Ensure()
     {
@@ -62,21 +55,6 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         Boot();
     }
 
-    void Update()
-    {
-        while (true)
-        {
-            Action action = null;
-            lock (_gate)
-            {
-                if (_main.Count == 0) break;
-                action = _main.Dequeue();
-            }
-            try { if (action != null) action(); }
-            catch (Exception e) { Debug.LogException(e); }
-        }
-    }
-
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
@@ -88,21 +66,7 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         if (_started) return;
         _started = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
-        try
-        {
-            using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-            using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
-            using (var ads = new AndroidJavaClass("com.facebook.ads.AudienceNetworkAds"))
-            {
-                ads.CallStatic("initialize", activity);
-            }
-            Debug.Log("[Meta Ads] Rewarded Video SDK initialized.");
-            Load();
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[Meta Ads] Rewarded init failed: " + e.Message);
-        }
+        Load();
 #else
         Debug.Log("[Meta Ads] Rewarded Video is device-only (mocked ready in Editor).");
 #endif
@@ -122,16 +86,15 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
             DestroyAd();
             _loading = true;
             _ready = false;
-            using (var unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-            using (var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
-            {
-                _listener = new RewardedListener(this);
-                _ad = new AndroidJavaObject("com.facebook.ads.RewardedVideoAd", activity, MetaQuestConfig.RewardedPlacementId);
-                var builder = _ad.Call<AndroidJavaObject>("buildLoadAdConfig");
-                builder = builder.Call<AndroidJavaObject>("withAdListener", _listener);
-                var config = builder.Call<AndroidJavaObject>("build");
-                _ad.Call("loadAd", config);
-            }
+            _ad = new RewardedVideoAd(MetaQuestConfig.RewardedPlacementId);
+            _ad.Register(gameObject);
+            _ad.RewardedVideoAdDidLoad = HandleLoaded;
+            _ad.RewardedVideoAdDidFailWithError = HandleError;
+            _ad.RewardedVideoAdComplete = HandleCompleted;
+            _ad.RewardedVideoAdDidSucceed = HandleCompleted;
+            _ad.RewardedVideoAdDidClose = HandleClosed;
+            _ad.RewardedVideoAdActivityDestroyed = HandleDestroyed;
+            _ad.LoadAd();
             Debug.Log("[Meta Ads] Loading rewarded video " + MetaQuestConfig.RewardedPlacementId);
         }
         catch (Exception e)
@@ -147,14 +110,8 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         if (_showing || !_ready || _ad == null) return false;
-        try
-        {
-            return _ad.Call<bool>("isAdLoaded") && !_ad.Call<bool>("isAdInvalidated");
-        }
-        catch (Exception)
-        {
-            return false;
-        }
+        try { return _ad.IsValid(); }
+        catch (Exception) { return false; }
 #else
         return true;
 #endif
@@ -175,7 +132,7 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
             _rewardEarned = false;
             _showing = true;
             _ready = false;
-            bool shown = _ad.Call<bool>("show");
+            bool shown = _ad.Show();
             if (!shown)
             {
                 _showing = false;
@@ -209,14 +166,15 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         Debug.Log("[Meta Ads] Rewarded video loaded.");
     }
 
-    void HandleError(string message)
+    void HandleError(string error)
     {
         _loading = false;
         _ready = false;
         _showing = false;
         _rewardEarned = false;
         _pendingReward = null;
-        Debug.LogWarning("[Meta Ads] Rewarded error: " + message);
+        Debug.LogWarning("[Meta Ads] Rewarded error: " + error);
+        DestroyAd();
     }
 
     void HandleCompleted()
@@ -232,6 +190,7 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         _pendingReward = null;
         _rewardEarned = false;
         Debug.Log("[Meta Ads] Rewarded video closed (earned=" + (reward != null) + ").");
+        DestroyAd();
         if (reward != null)
         {
             try { reward(); }
@@ -240,69 +199,19 @@ public sealed class MetaAudienceRewarded : MonoBehaviour
         Load();
     }
 
-    void Enqueue(Action action)
+    void HandleDestroyed()
     {
-        if (action == null) return;
-        lock (_gate) _main.Enqueue(action);
+        if (_showing) HandleClosed();
+        else DestroyAd();
     }
 
     void DestroyAd()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        try
-        {
-            if (_ad != null)
-            {
-                _ad.Call("destroy");
-                _ad.Dispose();
-            }
-        }
+        try { if (_ad != null) _ad.Dispose(); }
         catch (Exception) { }
         _ad = null;
-        _listener = null;
-#endif
         _ready = false;
         _loading = false;
     }
-
-#if UNITY_ANDROID && !UNITY_EDITOR
-    sealed class RewardedListener : AndroidJavaProxy
-    {
-        readonly MetaAudienceRewarded _owner;
-
-        public RewardedListener(MetaAudienceRewarded owner)
-            : base("com.facebook.ads.RewardedVideoAdListener")
-        {
-            _owner = owner;
-        }
-
-        public void onAdLoaded(AndroidJavaObject ad)
-        {
-            _owner.Enqueue(_owner.HandleLoaded);
-        }
-
-        public void onError(AndroidJavaObject ad, AndroidJavaObject error)
-        {
-            string message = "unknown";
-            try { if (error != null) message = error.Call<string>("getErrorMessage"); }
-            catch (Exception) { }
-            _owner.Enqueue(() => _owner.HandleError(message));
-        }
-
-        public void onAdClicked(AndroidJavaObject ad) { }
-
-        public void onLoggingImpression(AndroidJavaObject ad) { }
-
-        public void onRewardedVideoCompleted()
-        {
-            _owner.Enqueue(_owner.HandleCompleted);
-        }
-
-        public void onRewardedVideoClosed()
-        {
-            _owner.Enqueue(_owner.HandleClosed);
-        }
-    }
-#endif
 }
 #endif

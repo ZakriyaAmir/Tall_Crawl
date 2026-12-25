@@ -3,11 +3,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using Facebook.Unity;
 using Oculus.Platform;
 using Oculus.Platform.Models;
 using UnityEngine;
 using UnityEngine.Networking;
 using Application = UnityEngine.Application;
+using Purchase = Oculus.Platform.Models.Purchase;
 
 /// <summary>
 /// Meta Quest store services: Horizon entitlement, add-on IAP, Audience Network interstitials, and Horizon analytics.
@@ -28,9 +30,6 @@ public sealed class MetaPlatformServices : IPlatformServices
         Ads = new MetaAdsService();
         Analytics = new MetaAnalyticsService();
         Platform = account;
-        MetaAudienceInterstitial.Ensure();
-        MetaAudienceRewarded.Ensure();
-        MetaAudienceBanner.Ensure();
         MetaPlatformDriver.Boot(iap, account);
     }
 }
@@ -296,19 +295,7 @@ public static class MetaPlatformDriver
         Entitled = true;
         Debug.Log("[Meta] Entitlement check passed.");
         _iap?.RefreshOwnership();
-        if (MetaAccountService.ShouldAutoSignIn || _pendingSignIns.Count > 0)
-        {
-            FetchLoggedInUser((ok, info) =>
-            {
-                if (ok && MetaAccountService.ShouldAutoSignIn && _account != null && _pendingSignIns.Count == 0)
-                    _account.SyncFromCloud(null);
-                DrainPending(ok, info);
-            });
-        }
-        else
-        {
-            Debug.Log("[Meta] Entitlement passed. Waiting for player to opt in to sign in.");
-        }
+        DrainPending(true, "Meta Horizon ready");
     }
 
     public static void FetchLoggedInUser(Action<bool, string> onDone = null)
@@ -591,32 +578,13 @@ public sealed class MetaIapService : IStoreIAPService
 
 public sealed class MetaAdsService : IStoreAdsService
 {
-    public MetaAdsService()
-    {
-        MetaAudienceInterstitial.Ensure().Boot();
-        MetaAudienceRewarded.Ensure().Boot();
-        MetaAudienceBanner.Ensure().Boot();
-    }
-
-    public bool SupportsAds { get { return true; } }
-    public bool TestMode { get { return MetaQuestConfig.InterstitialPlacementId == "YOUR_PLACEMENT_ID"; } }
-    public bool IsRewardedReady() { return MetaAudienceRewarded.IsReady; }
-    public bool ShowRewarded(Action onReward)
-    {
-        return MetaAudienceRewarded.Ensure().Show(onReward);
-    }
-    public void ShowInterstitial()
-    {
-        MetaAudienceInterstitial.Ensure().Show(null);
-    }
-    public void ShowBanner()
-    {
-        MetaAudienceBanner.Ensure().Show();
-    }
-    public void HideBanner()
-    {
-        MetaAudienceBanner.Ensure().Hide();
-    }
+    public bool SupportsAds { get { return false; } }
+    public bool TestMode { get { return false; } }
+    public bool IsRewardedReady() { return false; }
+    public bool ShowRewarded(Action onReward) { return false; }
+    public void ShowInterstitial() { }
+    public void ShowBanner() { }
+    public void HideBanner() { }
 }
 
 public sealed class MetaAnalyticsService : IStoreAnalyticsService
@@ -818,30 +786,68 @@ public sealed class MetaAccountService : IStorePlatformService
 
     public bool SupportsAccountSignIn { get { return true; } }
     public bool IsSignedIn { get; private set; }
-    public bool StartupSignInInProgress { get { return ShouldAutoSignIn && !Application.isEditor && !MetaPlatformDriver.Entitled && !MetaPlatformDriver.Failed; } }
+    public bool StartupSignInInProgress { get { return ShouldAutoSignIn && !IsSignedIn && !_startupDone; } }
     public bool CloudSaveBusy { get { return MetaCloudBackup.IsRemoteBusy; } }
     public ulong UserId { get; private set; }
+    public string FacebookUserId { get; private set; }
     public string DisplayName { get { return _name; } }
     public string AvatarUrl { get { return _avatarUrl; } }
-    public string SignInButtonLabel { get { return "SIGN IN WITH META"; } }
-    public string SignedInButtonLabel { get { return "META HORIZON"; } }
-    public string SignedInSubtitle { get { return "Signed in with Meta Horizon"; } }
-    public string ToastConnecting { get { return "Connecting to Meta Horizon..."; } }
-    public string ToastSignedIn { get { return "Signed in to Meta Horizon"; } }
+    public string SignInButtonLabel { get { return "SIGN IN WITH FACEBOOK"; } }
+    public string SignedInButtonLabel { get { return "FACEBOOK"; } }
+    public string SignedInSubtitle { get { return "Signed in with Facebook"; } }
+    public string ToastConnecting { get { return "Connecting to Facebook..."; } }
+    public string ToastSignedIn { get { return "Signed in with Facebook"; } }
     public string ToastSignedOut { get { return "Signed out"; } }
-    public string ToastAlreadySignedIn { get { return "Signed in to Meta Horizon"; } }
+    public string ToastAlreadySignedIn { get { return "Signed in with Facebook"; } }
     public event Action Changed;
     public event Action<bool, string> CloudSyncCompleted;
 
     string _name = "Player";
     string _avatarUrl;
+    bool _startupDone;
 
     public MetaAccountService()
     {
-        if (ShouldAutoSignIn)
-            MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: false);
         TCSave.Changed += SaveCloudNow;
         LeaderboardProfile.Changed += SaveCloudNow;
+        if (ShouldAutoSignIn)
+        {
+            MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: false);
+            InitFacebook(() =>
+            {
+                if (FB.IsInitialized && FB.IsLoggedIn)
+                    FetchFacebookProfileAndSync((ok, msg) => { _startupDone = true; });
+                else
+                    _startupDone = true;
+            });
+        }
+        else
+        {
+            _startupDone = true;
+        }
+    }
+
+    static void InitFacebook(Action onReady)
+    {
+        try
+        {
+            if (FB.IsInitialized)
+            {
+                FB.ActivateApp();
+                onReady?.Invoke();
+                return;
+            }
+            FB.Init(() =>
+            {
+                if (FB.IsInitialized) FB.ActivateApp();
+                onReady?.Invoke();
+            });
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[Facebook] FB.Init failed: " + e.Message);
+            onReady?.Invoke();
+        }
     }
 
     public void NotifyCloudSync(bool ok, string msg)
@@ -880,31 +886,99 @@ public sealed class MetaAccountService : IStorePlatformService
         PlayerPrefs.SetInt(OptOutKey, 0);
         PlayerPrefs.Save();
 
-        MetaPlatformDriver.SignInOrFetchUser((ok, msg) =>
+        InitFacebook(() =>
         {
-            if (ok)
+            if (!FB.IsInitialized)
             {
-                SyncFromCloud((syncOk, syncMsg) =>
-                {
-                    if (onDone != null) onDone(true, _name);
-                });
+                onDone?.Invoke(false, "Facebook SDK failed to initialize.");
                 return;
             }
-            if (onDone != null) onDone(false, string.IsNullOrEmpty(msg) ? "Could not sign in with Meta Horizon." : msg);
+            if (FB.IsLoggedIn)
+            {
+                FetchFacebookProfileAndSync(onDone);
+                return;
+            }
+            FB.LogInWithReadPermissions(new[] { "public_profile" }, result =>
+            {
+                if (result == null || result.Cancelled)
+                {
+                    onDone?.Invoke(false, "Facebook sign-in cancelled.");
+                    return;
+                }
+                if (!string.IsNullOrEmpty(result.Error))
+                {
+                    onDone?.Invoke(false, "Facebook sign-in failed: " + result.Error);
+                    return;
+                }
+                if (FB.IsLoggedIn)
+                {
+                    FetchFacebookProfileAndSync(onDone);
+                }
+                else
+                {
+                    onDone?.Invoke(false, "Facebook sign-in did not complete.");
+                }
+            });
         });
     }
+
+    void FetchFacebookProfileAndSync(Action<bool, string> onDone)
+    {
+        FB.API("me?fields=id,name,picture.type(large)", HttpMethod.GET, res =>
+        {
+            string fbId = AccessToken.CurrentAccessToken != null ? AccessToken.CurrentAccessToken.UserId : null;
+            string fbName = null;
+            string fbAvatar = null;
+
+            if (res != null && string.IsNullOrEmpty(res.Error) && res.ResultDictionary != null)
+            {
+                var dict = res.ResultDictionary;
+                if (dict.TryGetValue("id", out var idObj) && idObj != null)
+                    fbId = idObj.ToString();
+                if (dict.TryGetValue("name", out var nameObj) && nameObj != null)
+                    fbName = nameObj.ToString();
+                if (dict.TryGetValue("picture", out var picObj) && picObj is Dictionary<string, object> picDict
+                    && picDict.TryGetValue("data", out var dataObj) && dataObj is Dictionary<string, object> dataDict
+                    && dataDict.TryGetValue("url", out var urlObj) && urlObj != null)
+                {
+                    fbAvatar = urlObj.ToString();
+                }
+            }
+            else if (res != null && !string.IsNullOrEmpty(res.Error))
+            {
+                Debug.LogWarning("[Facebook] Graph API /me error: " + res.Error);
+            }
+
+            FacebookUserId = fbId;
+            if (ulong.TryParse(fbId, out ulong parsedId)) UserId = parsedId;
+            if (!string.IsNullOrEmpty(fbName)) _name = fbName;
+            _avatarUrl = string.IsNullOrEmpty(fbAvatar) ? null : fbAvatar;
+
+            Debug.Log("[Facebook] Signed in: id=" + fbId + " name=" + _name + " avatar=" + (string.IsNullOrEmpty(_avatarUrl) ? "none" : "ok"));
+            SetSignedIn(true);
+            try { LeaderboardProfile.RefreshAvatar(); } catch { }
+
+            SyncFromCloud((syncOk, syncMsg) =>
+            {
+                onDone?.Invoke(true, _name);
+            });
+        });
+    }
+
+    string CloudAccountKey => !string.IsNullOrEmpty(FacebookUserId) ? FacebookUserId : (UserId != 0 ? UserId.ToString() : null);
 
     public void SyncFromCloud(Action<bool, string> onDone)
     {
         MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: true);
-        if (UserId == 0)
+        string key = CloudAccountKey;
+        if (string.IsNullOrEmpty(key))
         {
             NotifyCloudSync(true, "Local backup checked");
             onDone?.Invoke(true, "Local backup checked");
             return;
         }
 
-        MetaCloudBackup.DownloadAndMerge(UserId.ToString(), (ok, found, remoteSavedAt, err) =>
+        MetaCloudBackup.DownloadAndMerge(key, (ok, found, remoteSavedAt, err) =>
         {
             if (!ok)
             {
@@ -916,27 +990,25 @@ public sealed class MetaAccountService : IStorePlatformService
 
             if (found)
             {
-                // Also push back if local had higher monotonic stats than remote
                 MetaCloudBackup.SaveSnapshot();
                 if (MetaCloudBackup.LastSavedAtMs > remoteSavedAt)
-                    MetaCloudBackup.UploadNow(UserId.ToString(), null);
-                NotifyCloudSync(true, "Cloud save loaded from Meta account");
+                    MetaCloudBackup.UploadNow(key, null);
+                NotifyCloudSync(true, "Cloud save loaded from Facebook account");
                 onDone?.Invoke(true, "Cloud save loaded");
             }
             else
             {
-                // First time this Meta account has signed in: seed cloud with current save
                 string json = MetaCloudBackup.SaveSnapshot();
                 if (!string.IsNullOrEmpty(json))
-                    MetaCloudBackup.UploadNow(UserId.ToString(), (upOk, upErr) =>
+                    MetaCloudBackup.UploadNow(key, (upOk, upErr) =>
                     {
-                        NotifyCloudSync(upOk, upOk ? "Saved to Meta cloud" : upErr);
-                        onDone?.Invoke(upOk, upOk ? "Saved to Meta cloud" : upErr);
+                        NotifyCloudSync(upOk, upOk ? "Saved to cloud" : upErr);
+                        onDone?.Invoke(upOk, upOk ? "Saved to cloud" : upErr);
                     });
                 else
                 {
-                    NotifyCloudSync(true, "Meta cloud ready");
-                    onDone?.Invoke(true, "Meta cloud ready");
+                    NotifyCloudSync(true, "Cloud ready");
+                    onDone?.Invoke(true, "Cloud ready");
                 }
             }
         });
@@ -949,27 +1021,31 @@ public sealed class MetaAccountService : IStorePlatformService
         PlayerPrefs.Save();
 
         MetaCloudBackup.CancelPendingUpload();
+        try { if (FB.IsInitialized && FB.IsLoggedIn) FB.LogOut(); } catch { }
+        FacebookUserId = null;
         UserId = 0;
         _name = "Player";
         _avatarUrl = null;
         SetSignedIn(false);
-        Debug.Log("[Meta] Signed out (opt-out saved).");
+        Debug.Log("[Facebook] Signed out.");
     }
 
     public void SaveCloudNow()
     {
         if (!IsSignedIn && !ShouldAutoSignIn) return;
         MetaCloudBackup.SaveSnapshot();
-        if (IsSignedIn && UserId != 0)
-            MetaCloudBackup.ScheduleUpload(UserId.ToString());
+        string key = CloudAccountKey;
+        if (IsSignedIn && !string.IsNullOrEmpty(key))
+            MetaCloudBackup.ScheduleUpload(key);
     }
 
     public void ForceOverwriteCloud(Action<bool, string> onComplete = null)
     {
         MetaCloudBackup.SaveSnapshot();
-        if (IsSignedIn && UserId != 0)
+        string key = CloudAccountKey;
+        if (IsSignedIn && !string.IsNullOrEmpty(key))
         {
-            MetaCloudBackup.UploadNow(UserId.ToString(), (ok, err) =>
+            MetaCloudBackup.UploadNow(key, (ok, err) =>
             {
                 NotifyCloudSync(ok, ok ? "Cloud save overwritten" : err);
                 onComplete?.Invoke(ok, ok ? "Cloud save overwritten" : err);

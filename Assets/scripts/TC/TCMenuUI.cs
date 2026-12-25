@@ -1463,8 +1463,9 @@ public partial class TCMenuUI : MonoBehaviour
             var crt = (RectTransform)claimBtn.transform;
             if (avail)
             {
-                dblBtn.gameObject.SetActive(true);
-                dblBtn.interactable = true;
+                bool supportsAds = PlatformServices.Ads == null || PlatformServices.Ads.SupportsAds;
+                dblBtn.gameObject.SetActive(supportsAds);
+                dblBtn.interactable = supportsAds;
                 crt.anchoredPosition = new Vector2(-160, 260);
                 claimBtn.interactable = true;
                 if (claimBtnText) claimBtnText.text = "CLAIM";
