@@ -90,7 +90,8 @@ public partial class TCMenuUI : MonoBehaviour
         }
         if (previewImg) previewImg.gameObject.SetActive(true);
         ApplyMenuMusic();
-        TCServices.Banner(true);
+        if (PlayerPrefs.GetInt("consent", 0) == 1)
+            TCServices.Banner(true);
 
         // Run spider entrance animation
         yield return Entrance();
@@ -255,6 +256,7 @@ public partial class TCMenuUI : MonoBehaviour
             previewCam.clearFlags = CameraClearFlags.SolidColor;
             previewCam.backgroundColor = new Color(0, 0, 0, 0);
             previewCam.targetTexture = rt;
+            previewCam.ResetAspect();
             stageParent = previewCam.transform.parent;
         }
 
@@ -282,12 +284,22 @@ public partial class TCMenuUI : MonoBehaviour
             previewSpider = Instantiate(a.spiderModel, root.transform);
             previewSpider.transform.localPosition = Vector3.zero;
             previewSpider.transform.localRotation = Quaternion.identity;
+            previewSpider.transform.localScale = Vector3.one;
             var anim = previewSpider.GetComponentInChildren<Animator>(); if (!anim) anim = previewSpider.AddComponent<Animator>();
+            anim.applyRootMotion = false;
             if (a.spiderAnimator) { anim.runtimeAnimatorController = a.spiderAnimator; anim.SetBool("started", false); }
+            // Sample idle rest pose once, then disable Animator so spiderIdleStill.anim's root
+            // m_LocalPosition curve (0, -0.915, 0.485) never fights DropPivot or teleports on intro end.
+            anim.Rebind();
+            anim.Play("spiderIdle", 0, 0f);
+            anim.Update(0f);
+            anim.enabled = false;
+            previewSpider.transform.localPosition = Vector3.zero;
+            previewSpider.transform.localRotation = Quaternion.identity;
+            previewSpider.transform.localScale = Vector3.one;
             var smr = previewSpider.GetComponentInChildren<SkinnedMeshRenderer>();
             var b = smr ? smr.bounds : new Bounds(previewSpider.transform.position, Vector3.one);
-            float size = b.size.magnitude;
-            previewSize = size;
+            previewSize = b.size.magnitude;
         }
         ApplyPreview(TCSave.SelectedSkin);
         StripPreviewTrails();
@@ -323,9 +335,23 @@ public partial class TCMenuUI : MonoBehaviour
         if (splashFinished && previewSpider && !entering)
         {
             swayBlend = Mathf.MoveTowards(swayBlend, 1f, Time.unscaledDeltaTime * 1.25f);
+            float h = previewSize * 0.22f;
+            var pivot = previewSpider.transform.parent;
+            if (pivot && pivot.name == "DropPivot")
+            {
+                pivot.localPosition = new Vector3(0f, h, 0f);
+                pivot.localRotation = Quaternion.identity;
+                pivot.localScale = Vector3.one;
+                previewSpider.transform.localPosition = new Vector3(0f, -h, 0f);
+            }
+            else
+            {
+                previewSpider.transform.localPosition = Vector3.zero;
+            }
+            previewSpider.transform.localScale = Vector3.one;
             previewSpider.transform.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.unscaledTime * 1.3f) * 28f * swayBlend, 0);
         }
-    } // gentle sway, face stays visible
+    } // gentle sway, face stays visible, distance from PreviewCam locked every frame
 
     // ---------- Main menu entrance: 4 random / rotating animations ----------
     // 1: Drop on a silk thread, somersault, squash landing, dust, wave
@@ -333,11 +359,20 @@ public partial class TCMenuUI : MonoBehaviour
     // 3: Come from far away, bonk / hit face to camera, recover, wave at camera with sounds & voice
     // 4: Fall from top, bounce/land dizzy, shake head / regain consciousness, squint eyes, happy smile with sounds & voice
     bool entering; LineRenderer silk; float previewSize = 1;
+    static float IntroDt => Mathf.Min(Time.unscaledDeltaTime, 0.05f);
 
     IEnumerator Entrance()
     {
         if (!previewSpider) yield break;
         previewSpider.SetActive(true);
+        // Keep Animator disabled in MainMenu preview so its root m_LocalPosition curve never fights
+        // the 4 intro animations or teleports the spider when Entrance() completes.
+        var previewAnim = previewSpider.GetComponentInChildren<Animator>();
+        if (previewAnim)
+        {
+            previewAnim.applyRootMotion = false;
+            previewAnim.enabled = false;
+        }
         if (previewImg) previewImg.gameObject.SetActive(true);
         entering = true;
         swayBlend = 0f;
@@ -350,12 +385,19 @@ public partial class TCMenuUI : MonoBehaviour
             pGo.SetParent(previewSpider.transform.parent, false);
             pGo.localPosition = new Vector3(0, h, 0);
             pGo.localRotation = Quaternion.identity;
-            previewSpider.transform.localRotation = Quaternion.identity;
-            previewSpider.transform.SetParent(pGo, true);
+            pGo.localScale = Vector3.one;
+            previewSpider.transform.SetParent(pGo, false);
             pivot = pGo;
         }
+        // Always enforce exact rest transform so size and position never drift across openings/animations.
+        previewSpider.transform.localPosition = new Vector3(0, -h, 0);
+        previewSpider.transform.localRotation = Quaternion.identity;
+        previewSpider.transform.localScale = Vector3.one;
         var st = pivot;
         Vector3 rest = new Vector3(0, h, 0);
+        st.localPosition = rest;
+        st.localRotation = Quaternion.identity;
+        st.localScale = Vector3.one;
         var cs = previewSpider.GetComponent<TCCuteSpider>();
 
         // Pick next entrance style (0..3) sequentially so all 4 are seen cleanly in order
@@ -385,11 +427,14 @@ public partial class TCMenuUI : MonoBehaviour
             cs.headExtraRot = Quaternion.identity;
             cs.headExtraPos = Vector3.zero;
             cs.ClearEyeOverride();
+            cs.SnapBoneRest();
         }
         st.localPosition = rest;
         st.localRotation = Quaternion.identity;
         st.localScale = Vector3.one;
+        previewSpider.transform.localPosition = new Vector3(0f, -h, 0f);
         previewSpider.transform.localRotation = Quaternion.identity;
+        previewSpider.transform.localScale = Vector3.one;
 
         entering = false;
     }
@@ -416,7 +461,7 @@ public partial class TCMenuUI : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.25f);
         TCSfx.Play("menu_drop", 0.6f);
         bool flipSfx = false;
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.95f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.95f)
         {
             float e = 1 - Mathf.Pow(1 - x, 3);
             st.localPosition = Vector3.Lerp(top, rest, e);
@@ -433,7 +478,7 @@ public partial class TCMenuUI : MonoBehaviour
         TCSfx.Play("land", 0.7f);
         Dust(st.parent, S);
 
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.45f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.45f)
         {
             float k = Mathf.Sin(x * Mathf.PI * 3) * (1 - x) * 0.3f;
             st.localScale = new Vector3(1 + k, 1 - k, 1 + k);
@@ -445,7 +490,7 @@ public partial class TCMenuUI : MonoBehaviour
         if (silk) Destroy(silk.gameObject);
 
         TCSfx.PlayAction("chime", 0.7f, 1.05f);
-        for (float x = 0; x < 1.4f; x += Time.unscaledDeltaTime)
+        for (float x = 0; x < 1.4f; x += IntroDt)
         {
             if (cs) cs.wave = Mathf.Clamp01(Mathf.Min(x * 5, (1.4f - x) * 5));
             yield return null;
@@ -466,7 +511,7 @@ public partial class TCMenuUI : MonoBehaviour
 
         // Step 1: Fast high-speed zoom from offscreen left across to offscreen right
         TCSfx.PlayAction("whoosh", 0.85f, 1.25f);
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.48f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.48f)
         {
             float e = Mathf.SmoothStep(0, 1, x);
             st.localPosition = Vector3.Lerp(offLeft, offRight, e);
@@ -479,7 +524,7 @@ public partial class TCMenuUI : MonoBehaviour
 
         // Step 2: Swoop gracefully back from right into dead center
         TCSfx.Play("thrust", 0.7f, 1.15f);
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.58f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.58f)
         {
             float e = 1 - Mathf.Pow(1 - x, 3);
             st.localPosition = Vector3.Lerp(offRight, rest, e);
@@ -497,7 +542,7 @@ public partial class TCMenuUI : MonoBehaviour
         TCSfx.Play("land", 0.65f);
         Dust(st.parent, S * 0.8f);
 
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.35f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.35f)
         {
             float k = Mathf.Sin(x * Mathf.PI * 3f) * (1 - x) * 0.22f;
             st.localScale = new Vector3(1 + k, 1 - k, 1 + k);
@@ -510,7 +555,7 @@ public partial class TCMenuUI : MonoBehaviour
         // Step 3: Friendly wave + happy perky breath (no wink)
         TCSfx.PlayAction("chime", 0.75f, 1.15f);
         st.localRotation = Quaternion.identity;
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.85f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.85f)
         {
             if (cs) cs.wave = Mathf.Clamp01(Mathf.Min(x * 5f, (1f - x) * 5f));
             float happyPulse = Mathf.Sin(x * Mathf.PI) * 0.05f;
@@ -519,6 +564,7 @@ public partial class TCMenuUI : MonoBehaviour
             yield return null;
         }
         if (cs) { cs.wave = 0; cs.ClearEyeOverride(); }
+        st.localPosition = rest;
         st.localScale = Vector3.one;
         st.localRotation = Quaternion.identity;
 
@@ -528,14 +574,17 @@ public partial class TCMenuUI : MonoBehaviour
     // --- Style 3: Come from far away, bonk / hit camera, bounce back & wave ---
     IEnumerator EntranceHitCameraWave(Transform st, Vector3 rest, float S, TCCuteSpider cs)
     {
-        // Compute bonk position directly in front of PreviewCam's lens (centered on the spider's face/eyes)
+        // Compute bonk position strictly in front of PreviewCam's lens (closer than rest, never behind it).
         Vector3 farPos = rest + new Vector3(0, 0.4f * S, 7.5f * S);
-        Vector3 camBonkPos = rest + new Vector3(0, 0.05f * S, -2.55f * S);
+        Vector3 camBonkPos = rest + new Vector3(0, 0.05f * S, -2.0f);
         if (previewCam && st.parent)
         {
+            Vector3 worldRest = st.parent.TransformPoint(rest);
+            float restDist = Vector3.Distance(previewCam.transform.position, worldRest);
+            float bonkDist = Mathf.Clamp(restDist * 0.48f, 1.6f, 2.4f);
             Vector3 lensWorld = previewCam.transform.position
-                + previewCam.transform.forward * Mathf.Max(1.05f, 1.35f * S)
-                - previewCam.transform.up * (0.28f * S);
+                + previewCam.transform.forward * bonkDist
+                - previewCam.transform.up * 0.22f;
             camBonkPos = st.parent.InverseTransformPoint(lensWorld);
         }
         st.localPosition = farPos;
@@ -546,11 +595,11 @@ public partial class TCMenuUI : MonoBehaviour
 
         // Rush from far distance towards camera
         TCSfx.PlayAction("whoosh", 0.8f, 1.1f);
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.65f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.65f)
         {
             float e = x * x; // accelerate towards screen
             st.localPosition = Vector3.Lerp(farPos, camBonkPos, e);
-            st.localScale = Vector3.Lerp(Vector3.one * 0.25f, Vector3.one * 1.55f, e);
+            st.localScale = Vector3.Lerp(Vector3.one * 0.25f, Vector3.one * 1.25f, e);
             st.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(x * 12f) * 6f * (1 - x));
             yield return null;
         }
@@ -561,20 +610,21 @@ public partial class TCMenuUI : MonoBehaviour
         if (cs) cs.SetEyeOverride(0.2f); // eyes squished wide on impact
 
         // Squash flat against screen
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.18f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.18f)
         {
             float k = Mathf.Sin(x * Mathf.PI);
-            st.localScale = new Vector3(1.8f + k * 0.4f, 1.8f + k * 0.4f, 0.35f);
+            st.localScale = new Vector3(1.40f + k * 0.25f, 1.40f + k * 0.25f, 0.45f);
             yield return null;
         }
 
-        // Bounce back from camera to rest position
+        // Bounce back cleanly from camera to exact rest position and uniform 1.0 scale
         TCSfx.Play("boop", 0.75f, 1.15f);
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.6f)
+        Vector3 bounceStartScale = new Vector3(1.35f, 1.35f, 0.55f);
+        for (float x = 0; x < 1f; x += IntroDt / 0.6f)
         {
             float e = 1 - Mathf.Pow(1 - x, 3);
             st.localPosition = Vector3.Lerp(camBonkPos, rest, e);
-            st.localScale = Vector3.Lerp(new Vector3(1.6f, 1.6f, 0.5f), Vector3.one, e);
+            st.localScale = Vector3.Lerp(bounceStartScale, Vector3.one, e);
             st.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(x * Mathf.PI * 4f) * 14f * (1 - x));
             yield return null;
         }
@@ -585,16 +635,16 @@ public partial class TCMenuUI : MonoBehaviour
         if (cs) cs.ClearEyeOverride();
 
         // Shake head only to recover balance (keep body planted)
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.45f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.45f)
         {
             if (cs) cs.headExtraRot = Quaternion.Euler(0, Mathf.Sin(x * Mathf.PI * 8f) * 28f * (1 - x), Mathf.Sin(x * Mathf.PI * 6f) * 14f * (1 - x));
             yield return null;
         }
-        if (cs) cs.headExtraRot = Quaternion.identity;
+        if (cs) { cs.headExtraRot = Quaternion.identity; cs.headExtraPos = Vector3.zero; }
 
         // Friendly wave at camera with happy chatter voice
         TCSfx.PlayAction("chime", 0.75f, 1.05f);
-        for (float x = 0; x < 1.4f; x += Time.unscaledDeltaTime)
+        for (float x = 0; x < 1.4f; x += IntroDt)
         {
             if (cs) cs.wave = Mathf.Clamp01(Mathf.Min(x * 5, (1.4f - x) * 5));
             yield return null;
@@ -614,7 +664,7 @@ public partial class TCMenuUI : MonoBehaviour
 
         // Fall fast without silk
         TCSfx.Play("menu_drop", 0.75f, 1.15f);
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.55f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.55f)
         {
             float e = x * x; // accelerating gravity drop
             st.localPosition = Vector3.Lerp(highTop, rest, e);
@@ -631,7 +681,7 @@ public partial class TCMenuUI : MonoBehaviour
         Dust(st.parent, S * 1.2f);
 
         // Big squash & wobble
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / 0.45f)
+        for (float x = 0; x < 1f; x += IntroDt / 0.45f)
         {
             float k = Mathf.Sin(x * Mathf.PI * 3f) * (1 - x) * 0.45f;
             st.localScale = new Vector3(1 + k * 1.2f, Mathf.Max(0.4f, 1 - k * 1.4f), 1 + k * 1.2f);
@@ -644,7 +694,7 @@ public partial class TCMenuUI : MonoBehaviour
         st.localRotation = Quaternion.identity;
         var dizzyVfx = CreateDizzySpiralVFX(st, S, cs);
         const float shakeDur = 1.55f;
-        for (float x = 0; x < 1f; x += Time.unscaledDeltaTime / shakeDur)
+        for (float x = 0; x < 1f; x += IntroDt / shakeDur)
         {
             float endFade = Mathf.Clamp01((1f - x) / 0.16f);
             float damp = (1f - x * 0.40f) * endFade;
@@ -853,8 +903,8 @@ public partial class TCMenuUI : MonoBehaviour
         { var glow = TCUI.Img("Glow", safe, new Color(TCUI.CreamLight.r, TCUI.CreamLight.g, TCUI.CreamLight.b, 0.55f), TCUI.Circle); glow.raycastTarget = false;
           TCUI.Place(glow.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 310), new Vector2(820, 290)); if (TCUI.Fresh(glow)) glow.transform.SetSiblingIndex(play.transform.GetSiblingIndex() - 1); }
 
-        SmallBtn("Skins", "SKINS", TCUI.Tan, "shirt", new Vector2(-330, 110), () => { SetSkinsTab(false); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
-        SmallBtn("Shop", "SHOP", TCUI.Tan, "bag", new Vector2(0, 110), () => { RefreshShopPrices(); TCUI.Show(this, shopPanel, pop: true, animateContents: false); });
+        SmallBtn("Skins", "SKINS", TCUI.Tan, "shirt", new Vector2(-330, 110), () => { TCServices.PreloadRewarded(); SetSkinsTab(false); TCUI.Show(this, skinsPanel, pop: true, animateContents: false); });
+        SmallBtn("Shop", "SHOP", TCUI.Tan, "bag", new Vector2(0, 110), () => { TCServices.PreloadRewarded(); RefreshShopPrices(); TCUI.Show(this, shopPanel, pop: true, animateContents: false); });
         var daily = SmallBtn("Daily", "DAILY", TCUI.Sky, "gift", new Vector2(330, 110), OpenDaily);
         dailyBadge = TCUI.Img("Badge", daily.transform, TCUI.Amber, TCUI.Circle); TCUI.Place(dailyBadge.rectTransform, new Vector2(1, 1), new Vector2(-10, -10), new Vector2(46, 46));
     }
@@ -1421,7 +1471,7 @@ public partial class TCMenuUI : MonoBehaviour
             }
         });
     }
-    void OpenDaily() { Refresh(); TCUI.Show(this, dailyPanel); }
+    void OpenDaily() { TCServices.PreloadRewarded(); Refresh(); TCUI.Show(this, dailyPanel); }
     void ClaimDaily(bool doubled)
     {
         if (!TCSave.DailyAvailable(out int day)) return;

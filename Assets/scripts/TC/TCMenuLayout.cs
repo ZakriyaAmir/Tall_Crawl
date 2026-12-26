@@ -41,10 +41,7 @@ public class TCMenuLayout : MonoBehaviour
             // Keep the game logo's authored RectTransform untouched at runtime.
             cy -= logoH * s + extra;
         }
-        if (preview)
-        {
-            preview.anchorMin = preview.anchorMax = new Vector2(0.5f, 0); preview.pivot = new Vector2(0.5f, 0.5f);
-            preview.localScale = new Vector3(s, s, 1); preview.anchoredPosition = new Vector2(0, cy - prevEff * s * 0.5f);
-        }
+        // Keep the main menu spider Preview's authored RectTransform (scale & position) untouched
+        // so banner load/fail timing or LeaderboardBtn visibility never changes its size or position.
     }
 }

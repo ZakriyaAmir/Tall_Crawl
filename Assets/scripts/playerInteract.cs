@@ -74,6 +74,16 @@ public class playerInteract : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    public bool IsAirborne
+    {
+        get
+        {
+            if (jumpTimer > 0f) return true;
+            if (cachedCuteSpider == null) cachedCuteSpider = GetComponentInChildren<TCCuteSpider>();
+            return cachedCuteSpider != null && cachedCuteSpider.CurrentAirHeight > 0.03f;
+        }
+    }
+
     public bool IsAirborneClear
     {
         get

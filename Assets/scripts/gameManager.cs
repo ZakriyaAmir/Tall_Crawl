@@ -816,14 +816,29 @@ public class gameManager : MonoBehaviour
     public int DistanceBonus => (int)p.currentScore / 100 * BonusPerHundred;
     public int Metres => p ? (int)p.currentScore : 0;
 
-    // Every restart shows a (test) interstitial unless NoAds is owned; the next one is preloaded on close.
-    public void Restart() { TCServices.Interstitial(); Time.timeScale = 1; SceneManager.LoadScene("gameplay"); }
-    public void Home() { MaybeInterstitial(); Time.timeScale = 1; TCPlayTransition.ReturnToMenu(); }
-    void MaybeInterstitial()
+    // Wait for interstitial to close before changing scenes so Android AdActivity is never torn down mid-show.
+    public bool ShouldShowInterstitialNext()
+    {
+        if (TCSave.NoAds) return false;
+        bool isTest = (AdsManager.Instance != null && AdsManager.Instance.testMode);
+        int n = Mathf.Max(1, TCConfig.I != null ? TCConfig.I.interstitialEveryNRuns : 3);
+        return isTest || ((TCSave.Runs + 1) % n == 0);
+    }
+
+    public void Restart()
+    {
+        MaybeInterstitial(() => { Time.timeScale = 1; SceneManager.LoadScene("gameplay"); });
+    }
+    public void Home()
+    {
+        MaybeInterstitial(() => { Time.timeScale = 1; TCPlayTransition.ReturnToMenu(); });
+    }
+    void MaybeInterstitial(System.Action onDone)
     {
         bool isTest = (AdsManager.Instance != null && AdsManager.Instance.testMode);
         int n = Mathf.Max(1, TCConfig.I != null ? TCConfig.I.interstitialEveryNRuns : 3);
         bool shouldShow = isTest || (TCSave.Runs > 0 && TCSave.Runs % n == 0);
-        if (shouldShow) TCServices.Interstitial();
+        if (shouldShow) TCServices.Interstitial(onDone);
+        else onDone?.Invoke();
     }
 }

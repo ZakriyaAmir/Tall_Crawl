@@ -923,7 +923,9 @@ public partial class TCCuteSpider : MonoBehaviour
             if (!isJumping && currentAirHeight < 0.01f) currentAirHeight = 0f;
         }
 
-        Vector3 off = new Vector3(rigOff.x, currentAirHeight, rigOff.z);
+        // Follow the rig's root motion (jump hop etc.) only during gameplay;
+        // in the MainMenu preview keep __cute locked at restRoot so camera distance never drifts.
+        Vector3 off = (playerComp == null) ? Vector3.zero : new Vector3(rigOff.x, currentAirHeight, rigOff.z);
         root.localPosition = restRoot + off;
 
         // Keep player colliders (hit box and points/pickup collector) synchronized with cute spider jumping altitude

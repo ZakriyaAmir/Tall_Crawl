@@ -130,23 +130,38 @@ public class AdsManager : MonoBehaviour
         }
     }
 
-    public void RunInterstitialAd()
+    public void PreloadInterstitial()
     {
-        if (PlayerPrefs.GetInt("noAds", 0) == 1 || TCSave.NoAds) 
+        if (PlayerPrefs.GetInt("noAds", 0) == 1 || TCSave.NoAds) return;
+        if (admobInterstitial && AdmobManager.Instance != null)
+            AdmobManager.Instance.PreloadInterstitial();
+    }
+
+    public void PreloadRewarded()
+    {
+        if (admobRewarded && AdmobManager.Instance != null)
+            AdmobManager.Instance.PreloadRewarded();
+    }
+
+    public bool RunInterstitialAd(Action onClosed = null)
+    {
+        if (PlayerPrefs.GetInt("noAds", 0) == 1 || TCSave.NoAds)
         {
             Debug.Log("[AdsManager] No ads active — skipping interstitial");
-            return;
+            return false;
         }
 
         if (admobInterstitial && AdmobManager.Instance != null)
         {
-            if (AdmobManager.Instance.ShowInterstitialAd())
+            if (AdmobManager.Instance.ShowInterstitialAd(onClosed))
             {
                 Debug.Log("[AdsManager] Admob Interstitial Ran");
+                return true;
             }
             else
             {
-                Debug.LogWarning("[AdsManager] Admob Interstitial was not ready yet — preloading");
+                Debug.LogWarning("[AdsManager] Admob Interstitial was not ready / on cooldown");
+                return false;
             }
         }
         else if (maxInterstitial)
@@ -154,6 +169,7 @@ public class AdsManager : MonoBehaviour
             Debug.Log("[AdsManager] Max Interstitial Ran");
             //MediationManager.instance.ShowInterstitialMax();
         }
+        return false;
     }
 
     public void RunAdmobOpenAd()

@@ -39,13 +39,25 @@ public class AdmobManager : MonoBehaviour
     string _adBannerUnitId, _adInterstitialUnitId, _adRewardedUnitId, _adRewardedInterstitialUnitId, _adAppOpenAdUnitId;
     AdsManager _AdsManager;
 
+    const float AdExpirySeconds = 3000f; // 50 minutes (AdMob cache expires ~60m)
+    const float InterstitialCooldownSeconds = 60f;
+    const int MaxRetries = 3;
+
     bool _initStarted;
     bool _bannerRequestedVisible, _isBannerLoading, _isBannerLoaded;
     bool _isInterstitialLoading, _isRewardedLoading;
     int _bannerFails, _interstitialFails, _rewardedFails;
+    float _interstitialLoadedAt = -1f, _rewardedLoadedAt = -1f;
+    float _interstitialLoadStart = -1f, _rewardedLoadStart = -1f, _bannerLoadStart = -1f;
+    float _lastInterstitialShownAt = -999f;
+    Action _pendingInterstitialClosed;
+    bool _interstitialWantPreload, _rewardedWantPreload;
 
     Action _pendingRewardedCallback;
     bool _rewardEarned;
+
+    static bool IsNoAdsActive => PlayerPrefs.GetInt("noAds", 0) == 1 || TCSave.NoAds;
+    bool IsTestMode => _AdsManager != null && _AdsManager.testMode;
 
     /// Tracks how many full-screen ads (interstitial/rewarded) are currently active.
     static int _activeFullScreenAds = 0;
@@ -176,15 +188,21 @@ public class AdmobManager : MonoBehaviour
             TestDeviceIds = new List<string> { AdRequest.TestDeviceSimulator, "AAF6E9CA381F9FB97840D63DB7169163" }
         });
 
+        if (Debug.isDebugBuild && !IsTestMode)
+        {
+            Debug.LogWarning("[AdmobManager] Debug build running with LIVE AdMob IDs! Verify your device ID is registered in TestDeviceIds or enable testMode.");
+        }
+
         Debug.Log("[AdmobManager] Initializing Google Mobile Ads SDK...");
         MobileAds.Initialize(status => OnMain(() =>
         {
             isInitialized = true;
             Debug.Log("[AdmobManager] Google Mobile Ads initialized.");
             RefreshUnitIds(false);
-            LoadInterstitialAd();
-            LoadRewardedAd();
-            if (_bannerRequestedVisible) showBannerAd();
+            // Intent-based preloading only: do not blindly fetch interstitial/rewarded on boot.
+            if (_interstitialWantPreload && !IsNoAdsActive) LoadInterstitialAd();
+            if (_rewardedWantPreload) LoadRewardedAd();
+            if (_bannerRequestedVisible && !IsNoAdsActive) showBannerAd();
         }));
     }
 
@@ -198,14 +216,79 @@ public class AdmobManager : MonoBehaviour
 
     static float Backoff(int fails) { return Mathf.Min(60f, 4f * Mathf.Pow(2f, Mathf.Max(0, fails - 1))); }
 
+    static void ReportAdLoaded(string type, float loadStart)
+    {
+        if (loadStart < 0f) return;
+        long ms = (long)Mathf.Max(0f, (Time.realtimeSinceStartup - loadStart) * 1000f);
+        TCServices.Log("ad_loaded", ("type", type), ("latency_ms", ms));
+    }
+
+    static void ReportAdPaid(string type, AdValue val)
+    {
+        if (val == null) return;
+        TCServices.Log("ad_paid",
+            ("type", type),
+            ("value_micros", val.Value),
+            ("currency", val.CurrencyCode ?? ""),
+            ("precision", (int)val.Precision));
+    }
+
+    void DiscardExpiredInterstitial()
+    {
+        if (_interstitialAd != null && _interstitialLoadedAt >= 0f
+            && (Time.realtimeSinceStartup - _interstitialLoadedAt) > AdExpirySeconds)
+        {
+            Debug.Log("[AdmobManager] Discarding expired interstitial cache.");
+            _interstitialAd.Destroy();
+            _interstitialAd = null;
+            _interstitialLoadedAt = -1f;
+        }
+    }
+
+    void DiscardExpiredRewarded()
+    {
+        if (_rewardedAd != null && _rewardedLoadedAt >= 0f
+            && (Time.realtimeSinceStartup - _rewardedLoadedAt) > AdExpirySeconds)
+        {
+            Debug.Log("[AdmobManager] Discarding expired rewarded cache.");
+            _rewardedAd.Destroy();
+            _rewardedAd = null;
+            _rewardedLoadedAt = -1f;
+            isRewardedAdReady = false;
+        }
+    }
+
+    /// Call only when the player enters gameplay (intent to show after run).
+    public void PreloadInterstitial()
+    {
+        if (IsNoAdsActive) return;
+        _interstitialWantPreload = true;
+        _interstitialFails = 0;
+        DiscardExpiredInterstitial();
+        if (isInitialized) LoadInterstitialAd();
+    }
+
+    /// Call only when the player enters a screen with a rewarded ad button or starts a run.
+    public void PreloadRewarded()
+    {
+        _rewardedWantPreload = true;
+        _rewardedFails = 0;
+        DiscardExpiredRewarded();
+        if (isInitialized) LoadRewardedAd();
+    }
+
     // ---------------------------------------------------------------- interstitial
     public void LoadInterstitialAd()
     {
+        if (IsNoAdsActive) return;
         if (!isInitialized || _isInterstitialLoading) return;
+        DiscardExpiredInterstitial();
         if (_interstitialAd != null && _interstitialAd.CanShowAd()) return;
-        if (_interstitialAd != null) { _interstitialAd.Destroy(); _interstitialAd = null; }
+        if (_interstitialAd != null) { _interstitialAd.Destroy(); _interstitialAd = null; _interstitialLoadedAt = -1f; }
+        if (_interstitialFails >= MaxRetries) return;
 
         _isInterstitialLoading = true;
+        _interstitialLoadStart = Time.realtimeSinceStartup;
         Debug.Log("[AdmobManager] Loading interstitial: " + _adInterstitialUnitId);
         InterstitialAd.Load(_adInterstitialUnitId, NewRequest(), (ad, error) => OnMain(() =>
         {
@@ -213,66 +296,105 @@ public class AdmobManager : MonoBehaviour
             if (error != null || ad == null)
             {
                 _interstitialFails++;
-                Debug.LogWarning("[AdmobManager] Interstitial failed to load: " + error);
+                Debug.LogWarning("[AdmobManager] Interstitial failed to load (" + _interstitialFails + "/" + MaxRetries + "): " + error);
                 ReportLoadFail("interstitial", error);
-                StartCoroutine(After(Backoff(_interstitialFails), LoadInterstitialAd));
+                if (_interstitialFails < MaxRetries && !IsNoAdsActive)
+                    StartCoroutine(After(Backoff(_interstitialFails), LoadInterstitialAd));
                 return;
             }
             _interstitialFails = 0;
+            _interstitialLoadedAt = Time.realtimeSinceStartup;
+            ReportAdLoaded("interstitial", _interstitialLoadStart);
             Debug.Log("[AdmobManager] Interstitial loaded.");
             _interstitialAd = ad;
+            ad.OnAdImpressionRecorded += () => OnMain(() => TCServices.Log("ad_impression", "type", "interstitial"));
+            ad.OnAdClicked += () => OnMain(() => TCServices.Log("ad_click", "type", "interstitial"));
+            ad.OnAdPaid += val => OnMain(() => ReportAdPaid("interstitial", val));
             ad.OnAdFullScreenContentOpened += () => OnMain(() =>
             {
                 Debug.Log("[AdmobManager] Interstitial opened.");
+                _lastInterstitialShownAt = Time.realtimeSinceStartup;
+                LogFirebaseEvent("Admob_Interstitial_success");
                 HandleAdOpened();
             });
             ad.OnAdFullScreenContentClosed += () => OnMain(() =>
             {
-                Debug.Log("[AdmobManager] Interstitial closed — preloading next.");
-                if (_interstitialAd == ad) _interstitialAd = null;
+                Debug.Log("[AdmobManager] Interstitial closed.");
+                if (_interstitialAd == ad) { _interstitialAd = null; _interstitialLoadedAt = -1f; }
+                _interstitialWantPreload = false; // Wait for next explicit intent instead of wasting a request
                 ad.Destroy();
-                LoadInterstitialAd();
+                var cb = _pendingInterstitialClosed;
+                _pendingInterstitialClosed = null;
                 HandleAdClosed();
+                cb?.Invoke();
             });
             ad.OnAdFullScreenContentFailed += err => OnMain(() =>
             {
                 Debug.LogWarning("[AdmobManager] Interstitial failed to show: " + err);
-                if (_interstitialAd == ad) _interstitialAd = null;
+                TCServices.Log("ad_show_failed", ("type", "interstitial"), ("code", err != null ? err.GetCode() : -1));
+                if (_interstitialAd == ad) { _interstitialAd = null; _interstitialLoadedAt = -1f; }
+                _interstitialWantPreload = false;
                 ad.Destroy();
-                LoadInterstitialAd();
+                var cb = _pendingInterstitialClosed;
+                _pendingInterstitialClosed = null;
                 HandleAdClosed();
+                cb?.Invoke();
             });
         }));
     }
 
-    public bool IsInterstitialReady => _interstitialAd != null && _interstitialAd.CanShowAd();
-
-    public bool ShowInterstitialAd()
+    public bool IsInterstitialReady
     {
+        get
+        {
+            DiscardExpiredInterstitial();
+            return _interstitialAd != null && _interstitialAd.CanShowAd();
+        }
+    }
+
+    public bool ShowInterstitialAd(Action onClosed = null)
+    {
+        if (IsNoAdsActive) return false;
+
+        if (!IsTestMode && (Time.realtimeSinceStartup - _lastInterstitialShownAt) < InterstitialCooldownSeconds)
+        {
+            Debug.Log("[AdmobManager] Interstitial skipped (cooldown active).");
+            return false;
+        }
+
         if (IsInterstitialReady)
         {
             Debug.Log("[AdmobManager] Showing interstitial.");
+            _pendingInterstitialClosed = onClosed;
             _interstitialAd.Show();
-            LogFirebaseEvent("Admob_Interstitial_success");
             return true;
         }
-        Debug.LogWarning("[AdmobManager] Interstitial not ready — loading.");
-        LoadInterstitialAd();
+        Debug.LogWarning("[AdmobManager] Interstitial not ready — skipped (no blocking wait).");
         LogFirebaseEvent("Admob_Interstitial_failed");
         return false;
     }
 
-    public bool IsRewardedReady => _rewardedAd != null && _rewardedAd.CanShowAd();
+    public bool IsRewardedReady
+    {
+        get
+        {
+            DiscardExpiredRewarded();
+            return _rewardedAd != null && _rewardedAd.CanShowAd();
+        }
+    }
 
     // ---------------------------------------------------------------- rewarded
     public void LoadRewardedAd()
     {
         if (!isInitialized || _isRewardedLoading) return;
+        DiscardExpiredRewarded();
         if (_rewardedAd != null && _rewardedAd.CanShowAd()) { isRewardedAdReady = true; return; }
-        if (_rewardedAd != null) { _rewardedAd.Destroy(); _rewardedAd = null; }
+        if (_rewardedAd != null) { _rewardedAd.Destroy(); _rewardedAd = null; _rewardedLoadedAt = -1f; }
+        if (_rewardedFails >= MaxRetries) return;
 
         isRewardedAdReady = false;
         _isRewardedLoading = true;
+        _rewardedLoadStart = Time.realtimeSinceStartup;
         Debug.Log("[AdmobManager] Loading rewarded: " + _adRewardedUnitId);
         RewardedAd.Load(_adRewardedUnitId, NewRequest(), (ad, error) => OnMain(() =>
         {
@@ -280,15 +402,21 @@ public class AdmobManager : MonoBehaviour
             if (error != null || ad == null)
             {
                 _rewardedFails++;
-                Debug.LogWarning("[AdmobManager] Rewarded failed to load: " + error);
+                Debug.LogWarning("[AdmobManager] Rewarded failed to load (" + _rewardedFails + "/" + MaxRetries + "): " + error);
                 ReportLoadFail("rewarded", error);
-                StartCoroutine(After(Backoff(_rewardedFails), LoadRewardedAd));
+                if (_rewardedFails < MaxRetries)
+                    StartCoroutine(After(Backoff(_rewardedFails), LoadRewardedAd));
                 return;
             }
             _rewardedFails = 0;
+            _rewardedLoadedAt = Time.realtimeSinceStartup;
+            ReportAdLoaded("rewarded", _rewardedLoadStart);
             Debug.Log("[AdmobManager] Rewarded loaded.");
             _rewardedAd = ad;
             isRewardedAdReady = true;
+            ad.OnAdImpressionRecorded += () => OnMain(() => TCServices.Log("ad_impression", "type", "rewarded"));
+            ad.OnAdClicked += () => OnMain(() => TCServices.Log("ad_click", "type", "rewarded"));
+            ad.OnAdPaid += val => OnMain(() => ReportAdPaid("rewarded", val));
             ad.OnAdFullScreenContentOpened += () => OnMain(() =>
             {
                 Debug.Log("[AdmobManager] Rewarded opened.");
@@ -296,10 +424,10 @@ public class AdmobManager : MonoBehaviour
             });
             ad.OnAdFullScreenContentClosed += () => OnMain(() =>
             {
-                Debug.Log("[AdmobManager] Rewarded closed — preloading next.");
-                if (_rewardedAd == ad) { _rewardedAd = null; isRewardedAdReady = false; }
+                Debug.Log("[AdmobManager] Rewarded closed.");
+                if (_rewardedAd == ad) { _rewardedAd = null; _rewardedLoadedAt = -1f; isRewardedAdReady = false; }
+                _rewardedWantPreload = false; // Next preload happens on intent (reward screen or run start)
                 ad.Destroy();
-                LoadRewardedAd();
 
                 if (_rewardEarned)
                 {
@@ -318,11 +446,12 @@ public class AdmobManager : MonoBehaviour
             ad.OnAdFullScreenContentFailed += err => OnMain(() =>
             {
                 Debug.LogWarning("[AdmobManager] Rewarded failed to show: " + err);
-                if (_rewardedAd == ad) { _rewardedAd = null; isRewardedAdReady = false; }
+                TCServices.Log("ad_show_failed", ("type", "rewarded"), ("code", err != null ? err.GetCode() : -1));
+                if (_rewardedAd == ad) { _rewardedAd = null; _rewardedLoadedAt = -1f; isRewardedAdReady = false; }
+                _rewardedWantPreload = false;
                 _pendingRewardedCallback = null;
                 _rewardEarned = false;
                 ad.Destroy();
-                LoadRewardedAd();
                 HandleAdClosed();
             });
         }));
@@ -331,11 +460,12 @@ public class AdmobManager : MonoBehaviour
     /// Rewarded ads always play (NoAds does not block them). The reward callback runs on the main thread after ad dismiss.
     public bool ShowRewardedAd(Action rewardCallback)
     {
+        DiscardExpiredRewarded();
         if (_rewardedAd == null || !_rewardedAd.CanShowAd())
         {
             isRewardedAdReady = false;
-            Debug.LogWarning("[AdmobManager] Rewarded not ready — loading.");
-            LoadRewardedAd();
+            Debug.LogWarning("[AdmobManager] Rewarded not ready — loading on user tap.");
+            PreloadRewarded();
             LogFirebaseEvent("Admob_Rewarded_failed");
             return false;
         }
@@ -419,46 +549,65 @@ public class AdmobManager : MonoBehaviour
             _isBannerLoading = false;
             _isBannerLoaded = true;
             _bannerFails = 0;
+            ReportAdLoaded("banner", _bannerLoadStart);
             float h = 0;
             try { h = view.GetHeightInPixels(); } catch (Exception) { }
             TCSafeArea.BannerHeightPx = h;
             TCSafeArea.BannerFailed = false;
             Debug.Log("[AdmobManager] Banner loaded (" + h + " px).");
-            if (_bannerRequestedVisible) view.Show(); else view.Hide();
+            if (_bannerRequestedVisible && !IsNoAdsActive) view.Show(); else view.Hide();
         });
+        view.OnAdImpressionRecorded += () => OnMain(() =>
+        {
+            LogFirebaseEvent("Admob_Banner_success");
+            TCServices.Log("ad_impression", "type", "banner");
+        });
+        view.OnAdClicked += () => OnMain(() => TCServices.Log("ad_click", "type", "banner"));
+        view.OnAdPaid += val => OnMain(() => ReportAdPaid("banner", val));
         view.OnBannerAdLoadFailed += error => OnMain(() =>
         {
             if (_bannerView != view) return;
             _isBannerLoading = false;
             _isBannerLoaded = false;
             _bannerFails++;
-            Debug.LogWarning("[AdmobManager] Banner failed to load: " + error);
+            Debug.LogWarning("[AdmobManager] Banner failed to load (" + _bannerFails + "/" + MaxRetries + "): " + error);
             ReportLoadFail("banner", error);
             TCSafeArea.BannerFailed = true; TCSafeArea.BannerHeightPx = 0;
-            StartCoroutine(After(Backoff(_bannerFails), () =>
+            if (_bannerFails < MaxRetries)
             {
-                if (_bannerRequestedVisible && !_isBannerLoaded && !_isBannerLoading) LoadBannerAd();
-            }));
+                StartCoroutine(After(Backoff(_bannerFails), () =>
+                {
+                    if (_bannerRequestedVisible && !IsNoAdsActive && !_isBannerLoaded && !_isBannerLoading) LoadBannerAd();
+                }));
+            }
         });
     }
 
     public void LoadBannerAd()
     {
-        if (!isInitialized) return;
+        if (!isInitialized || IsNoAdsActive) return;
         if (_bannerView == null) CreateBannerView();
-        if (_isBannerLoading) return;
+        if (_isBannerLoading || _bannerFails >= MaxRetries) return;
         _isBannerLoading = true;
+        _bannerLoadStart = Time.realtimeSinceStartup;
         Debug.Log("[AdmobManager] Loading banner.");
         _bannerView.LoadAd(NewRequest());
     }
 
     public bool showBannerAd()
     {
+        if (IsNoAdsActive) { HideBannerAd(); return false; }
         _bannerRequestedVisible = true;
         if (!isInitialized) { Debug.Log("[AdmobManager] Banner queued until SDK init."); return true; }
-        if (_bannerView == null || (!_isBannerLoaded && !_isBannerLoading)) LoadBannerAd();
-        else if (_isBannerLoaded) _bannerView.Show();
-        LogFirebaseEvent("Admob_Banner_success");
+        if (_bannerView == null || (!_isBannerLoaded && !_isBannerLoading))
+        {
+            _bannerFails = 0;
+            LoadBannerAd();
+        }
+        else if (_isBannerLoaded)
+        {
+            _bannerView.Show();
+        }
         return true;
     }
 

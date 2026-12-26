@@ -20,7 +20,7 @@ public class TCSafeArea : MonoBehaviour
         float scale = canvas ? canvas.scaleFactor : 1;
         // Reserve at least the design value, or the real adaptive banner height (+ small gap) if taller,
         // so bottom UI never sits under the banner on any screen size.
-        float reserve = BannerVisible && !BannerFailed && !TCSave.NoAds ? Mathf.Max(bottomReserve, BannerHeightPx / Mathf.Max(0.01f, scale) + 12f) : 0;
+        float reserve = BannerVisible && !BannerFailed && !TCSave.NoAds ? Mathf.Max(bottomReserve, BannerHeightPx / Mathf.Max(0.01f, scale) + 28f) : 0;
         if (sa == last && reserve == lastReserve) return; last = sa; lastReserve = reserve;
         Vector2 min = sa.position, max = sa.position + sa.size;
         min.x /= Screen.width; max.x /= Screen.width; min.y /= Screen.height; max.y /= Screen.height;

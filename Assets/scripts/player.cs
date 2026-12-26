@@ -85,7 +85,6 @@ public class player : MonoBehaviour
     Animator camAnim;
     bool camBoost; [HideInInspector] public float camHoldUntil;
     float targetYaw, yaw, startY, jumpCooldown;
-    bool canDoubleJump;
     Vector2 touchStart, lastPos, lastTapPos, rawTouchDownPos; float touchStartTime, rawTouchDownTime, lastTapTime = -1f; bool dragging, swipeUpConsumed, swipeDownConsumed;
     enum GestureAxis { None, Horizontal, Vertical }
     GestureAxis axisLock;
@@ -208,7 +207,6 @@ public class player : MonoBehaviour
         }
 
         if (jumpCooldown > 0) jumpCooldown -= effectiveDt;
-        if (spider && !spider.IsJumping) canDoubleJump = false;
 
         // Speed up spider animation speed with climbing speed (keeps run and jump animations snappy as difficulty rises)
         if (anim && !GameOver && !paused)
@@ -413,29 +411,24 @@ public class player : MonoBehaviour
     void TriggerJump(bool somersault)
     {
         if (IsInputBlocked) return;
+        // Strictly grounded only: never allow another jump until the spider has landed on the surface.
+        if (jumpCooldown > 0 || (spider && spider.IsAirborne)) return;
 
         // Calculate jump durations: nice, sustained hangtime for visibility, with gentle speed scaling at high climb speeds
         float speedRatio = Mathf.Clamp(calcSpeed / Mathf.Max(0.1f, C.startSpeed), 1f, 1.4f);
         float jumpDur = 0.95f / speedRatio;
         float dblJumpDur = 1.35f / speedRatio;
 
-        // Execute somersault (backflip + higher arc) on swipe-up or when double-jumping in air
-        if (somersault || (spider && spider.IsJumping && canDoubleJump))
-        {
-            if (somersault && jumpCooldown > 0) return;
-            canDoubleJump = false;
-            jumpCooldown = 0.5f / speedRatio;
-            if (anim) anim.SetTrigger("jump");
-            if (spider) spider.doubleJump(dblJumpDur);
-            OnJumped?.Invoke();
-            return;
-        }
-
-        if (jumpCooldown > 0) return;
-        jumpCooldown = 0.35f / speedRatio; // cooldown window allowing double-jump trigger while in air
-        canDoubleJump = true;
+        jumpCooldown = 0.08f; // short input debounce; spider.IsAirborne enforces landing before next jump
         if (anim) anim.SetTrigger("jump");
-        if (spider) spider.jump(jumpDur);
+        if (somersault)
+        {
+            if (spider) spider.doubleJump(dblJumpDur);
+        }
+        else
+        {
+            if (spider) spider.jump(jumpDur);
+        }
         OnJumped?.Invoke();
     }
 

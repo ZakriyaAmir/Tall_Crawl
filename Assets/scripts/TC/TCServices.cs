@@ -209,23 +209,40 @@ public static class TCServices
         }
     }
 
-    public static void Interstitial()
+    public static void PreloadInterstitial()
     {
-        if (TCSave.NoAds) return;
-        if (Application.isEditor)
+        if (TCSave.NoAds || !HasInternet() || Application.isEditor) return;
+        try { if (AdsManager.Instance != null) AdsManager.Instance.PreloadInterstitial(); }
+        catch (Exception e) { Debug.LogWarning("[TCServices] PreloadInterstitial failed: " + e.Message); }
+    }
+
+    public static void PreloadRewarded()
+    {
+        if (!HasInternet() || Application.isEditor) return;
+        try { if (AdsManager.Instance != null) AdsManager.Instance.PreloadRewarded(); }
+        catch (Exception e) { Debug.LogWarning("[TCServices] PreloadRewarded failed: " + e.Message); }
+    }
+
+    /// Shows an interstitial if ready & off cooldown. When an ad actually opens, onDone runs after
+    /// the ad closes (preventing scene teardown from racing the AdActivity); otherwise onDone runs immediately.
+    public static void Interstitial(Action onDone = null)
+    {
+        if (TCSave.NoAds || Application.isEditor)
         {
-            Debug.Log("[TCServices] Interstitial — editor: skip (no ad panel)");
+            if (Application.isEditor) Debug.Log("[TCServices] Interstitial — editor: skip (no ad panel)");
+            onDone?.Invoke();
             return;
         }
         try
         {
-            if (AdsManager.Instance != null)
+            if (AdsManager.Instance != null && AdsManager.Instance.RunInterstitialAd(onDone))
             {
-                AdsManager.Instance.RunInterstitialAd();
                 Log("interstitial_shown");
+                return;
             }
         }
         catch (Exception e) { Debug.LogWarning("[TCServices] Interstitial failed: " + e.Message); }
+        onDone?.Invoke();
     }
 
     public static void Banner(bool show)

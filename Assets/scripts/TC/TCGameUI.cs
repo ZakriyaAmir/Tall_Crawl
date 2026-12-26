@@ -1144,6 +1144,9 @@ public class TCGameUI : MonoBehaviour
             hand.gameObject.SetActive(false);
         }
         gm.BeginRun();
+        // Preload on intent (player actually started a run): warm rewarded for revive/x2 and interstitial only if eligible.
+        TCServices.PreloadRewarded();
+        if (gm != null && gm.ShouldShowInterstitialNext()) TCServices.PreloadInterstitial();
         if (isTutorialRun) tutorialCo = StartCoroutine(Tutorial());
         else
         {
