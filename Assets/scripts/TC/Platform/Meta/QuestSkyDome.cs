@@ -16,11 +16,17 @@ public sealed class QuestSkyDome : MonoBehaviour
         if (_failed) return;
         var cam = Camera.main;
         if (cam == null) return;
+        if (QuestPassthrough.Enabled)
+        {
+            if (_dome != null && _dome.gameObject.activeSelf) _dome.gameObject.SetActive(false);
+            return;
+        }
         if (_dome == null)
         {
             _dome = Build();
             if (_dome == null) { _failed = true; return; }
         }
+        if (!_dome.gameObject.activeSelf) _dome.gameObject.SetActive(true);
         _dome.position = cam.transform.position;
         _dome.rotation = Quaternion.identity;
     }

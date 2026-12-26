@@ -213,10 +213,18 @@ public partial class TCMenuUI
             if (gpgsProfileName) { gpgsProfileName.richText = false; gpgsProfileName.text = dn; }
             if (gpgsAvatarLetter) gpgsAvatarLetter.text = string.IsNullOrEmpty(dn) ? "?" : dn.Substring(0, 1).ToUpperInvariant();
             string url = account != null ? account.AvatarUrl : null;
-            if (!string.IsNullOrEmpty(url) && url != loadedAvatarUrl && gameObject.activeInHierarchy)
+            if (!string.IsNullOrEmpty(url))
             {
-                loadedAvatarUrl = url;
-                StartCoroutine(LoadGpgsAvatar(url));
+                if (avatarCache.TryGetValue(url, out var cachedTex) && cachedTex != null)
+                {
+                    if (gpgsAvatarImg) { gpgsAvatarImg.texture = cachedTex; gpgsAvatarImg.enabled = true; }
+                    if (lbMyAvatarImg) { lbMyAvatarImg.texture = cachedTex; lbMyAvatarImg.enabled = true; }
+                }
+                else if (url != loadedAvatarUrl && gameObject.activeInHierarchy)
+                {
+                    loadedAvatarUrl = url;
+                    StartCoroutine(LoadGpgsAvatar(url));
+                }
             }
         }
         if (!signedIn)
@@ -269,6 +277,7 @@ public partial class TCMenuUI
             if (req.result == UnityWebRequest.Result.Success)
             {
                 var tex = DownloadHandlerTexture.GetContent(req);
+                if (tex != null) avatarCache[url] = tex;
                 if (gpgsAvatarImg) { gpgsAvatarImg.texture = tex; gpgsAvatarImg.enabled = true; }
                 if (lbMyAvatarImg) { lbMyAvatarImg.texture = tex; lbMyAvatarImg.enabled = true; }
             }

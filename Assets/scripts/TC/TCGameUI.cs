@@ -87,6 +87,7 @@ public class TCGameUI : MonoBehaviour
             wb.AddComponent<TCWebBonus>();
         }
         BuildUI();
+        TCUI.AttachClickSounds(transform);
         if (isTutorialRun && gm != null)
         {
             gm.SetTutorialMidday();
@@ -535,6 +536,8 @@ public class TCGameUI : MonoBehaviour
         }
     }
     public bool IsTutorialFrozen { get; private set; }
+    bool _pauseDimmedForGrab;
+    TextMeshProUGUI startGrabHint;
     bool IsPausedOrDead => IsPauseOpen || (gm != null && (gm.IsPaused || gm.runEnded)) || (pl != null && pl.GameOver);
     float SpiderY => (spider != null) ? spider.transform.position.y : (pl != null ? pl.p1.position.y : 0f);
 
@@ -572,6 +575,27 @@ public class TCGameUI : MonoBehaviour
             questHudGroup.alpha = hideHud ? 0f : 1f;
             questHudGroup.interactable = !hideHud;
             questHudGroup.blocksRaycasts = !hideHud;
+        }
+        if (pausePanel != null && pausePanel.gameObject.activeSelf && !resuming)
+        {
+            if (QuestViewRig.IsGrabbingGameplay)
+            {
+                _pauseDimmedForGrab = true;
+                pausePanel.alpha = Mathf.MoveTowards(pausePanel.alpha, 0.2f, Time.unscaledDeltaTime * 10f);
+            }
+            else if (_pauseDimmedForGrab)
+            {
+                pausePanel.alpha = Mathf.MoveTowards(pausePanel.alpha, 1f, Time.unscaledDeltaTime * 10f);
+                if (pausePanel.alpha >= 0.999f)
+                {
+                    pausePanel.alpha = 1f;
+                    _pauseDimmedForGrab = false;
+                }
+            }
+        }
+        else
+        {
+            _pauseDimmedForGrab = false;
         }
 #endif
         RefreshWebHud();
@@ -1077,6 +1101,10 @@ public class TCGameUI : MonoBehaviour
         if (!cam || !safe) return;
         EnsureFxCanvas();
 
+        var rootCanvas = safe.GetComponentInParent<Canvas>();
+        bool worldCanvas = rootCanvas != null && rootCanvas.renderMode == RenderMode.WorldSpace;
+        Transform letterParent = worldCanvas ? safe.parent : fxRoot;
+
         RectTransform root = flyingLetterPool.Count > 0 ? flyingLetterPool.Dequeue() : null;
         Image bg = null;
         TextMeshProUGUI label = null;
@@ -1084,7 +1112,7 @@ public class TCGameUI : MonoBehaviour
         {
             var go = new GameObject("FlyLetterRoot");
             root = go.AddComponent<RectTransform>();
-            root.SetParent(fxRoot, false);
+            root.SetParent(letterParent, false);
             bg = TCUI.Img("Bg", root, TCUI.Crimson);
             TCUI.Stretch(bg.rectTransform);
             bg.raycastTarget = false;
@@ -1095,6 +1123,7 @@ public class TCGameUI : MonoBehaviour
         }
         else
         {
+            if (letterParent != null && root.parent != letterParent) root.SetParent(letterParent, false);
             bg = root.GetComponentInChildren<Image>(true);
             label = root.GetComponentInChildren<TextMeshProUGUI>(true);
         }
@@ -1103,9 +1132,67 @@ public class TCGameUI : MonoBehaviour
         if (label) label.text = c.ToString();
         if (bg) bg.color = TCUI.Mint;
         root.gameObject.SetActive(true);
+        root.SetAsLastSibling();
 
-        Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
-        StartCoroutine(FlyWebLetterRoutine(root, idx, screenPos));
+        if (worldCanvas)
+        {
+            StartCoroutine(FlyWebLetterWorldRoutine(root, idx, worldPos));
+        }
+        else
+        {
+            Vector3 screenPos = cam.WorldToScreenPoint(worldPos);
+            StartCoroutine(FlyWebLetterRoutine(root, idx, screenPos));
+        }
+    }
+
+    IEnumerator FlyWebLetterWorldRoutine(RectTransform letterRt, int slotIdx, Vector3 worldStart)
+    {
+        letterRt.anchorMin = letterRt.anchorMax = new Vector2(0.5f, 0.5f);
+        letterRt.pivot = new Vector2(0.5f, 0.5f);
+
+        Vector3 toCam = cam ? (cam.transform.position - worldStart).normalized : -Vector3.forward;
+        Vector3 start = worldStart + toCam * 0.35f;
+        Vector3 sideOffset = cam ? (cam.transform.right * Random.Range(-0.18f, 0.18f)) : Vector3.zero;
+        Vector3 midOffset = Vector3.up * Random.Range(0.28f, 0.52f) + sideOffset;
+
+        float duration = 0.55f;
+        for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            if (!cam) cam = Camera.main;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float ease = t * t * (3f - 2f * t);
+
+            RectTransform targetRt = (webLetterBg != null && slotIdx < webLetterBg.Length && webLetterBg[slotIdx])
+                ? webLetterBg[slotIdx].rectTransform
+                : null;
+            Vector3 target = targetRt ? targetRt.position : (start + Vector3.up * 1.0f);
+
+            // Smooth 3D quadratic Bezier curve from collected pickup position to the Boost HUD slot
+            Vector3 control = (start + target) * 0.5f + midOffset;
+            float u = 1f - ease;
+            letterRt.position = u * u * start + 2f * u * ease * control + ease * ease * target;
+
+            Quaternion baseRot = cam ? cam.transform.rotation : Quaternion.identity;
+            if (targetRt) baseRot = Quaternion.Slerp(baseRot, targetRt.rotation, ease);
+            float wobble = Mathf.Sin(t * Mathf.PI * 3f) * 14f * (1f - t);
+            letterRt.rotation = baseRot * Quaternion.Euler(0f, 0f, wobble);
+
+            float scale = t < 0.25f ? Mathf.Lerp(0.65f, 1.45f, t / 0.25f) : Mathf.Lerp(1.45f, 1.0f, (t - 0.25f) / 0.75f);
+            letterRt.localScale = Vector3.one * scale;
+
+            yield return null;
+        }
+
+        // Arrival punch on the target slot
+        if (webLetterBg != null && slotIdx < webLetterBg.Length && webLetterBg[slotIdx])
+        {
+            StartCoroutine(TCUI.Punch(webLetterBg[slotIdx].transform, 0.32f, 0.28f));
+        }
+
+        letterRt.localRotation = Quaternion.identity;
+        letterRt.localScale = Vector3.one;
+        letterRt.gameObject.SetActive(false);
+        flyingLetterPool.Enqueue(letterRt);
     }
 
     IEnumerator FlyWebLetterRoutine(RectTransform letterRt, int slotIdx, Vector3 screenStart)
@@ -1162,10 +1249,42 @@ public class TCGameUI : MonoBehaviour
     {
         if (!cam) cam = Camera.main; if (!cam) return;
         EnsureFxCanvas();
+        var rootCanvas = safe ? safe.GetComponentInParent<Canvas>() : null;
+        bool worldCanvas = rootCanvas != null && rootCanvas.renderMode == RenderMode.WorldSpace;
+        Transform popParent = worldCanvas && safe != null ? safe.parent : fxRoot;
+
         var t = popPool.Count > 0 ? popPool.Dequeue() : null;
-        if (!t) { t = TCUI.Label("Pop", fxRoot, "", 64, c); t.rectTransform.sizeDelta = new Vector2(400, 100); TCUI.Outline(t, 0.22f); t.raycastTarget = false; }
+        if (!t) { t = TCUI.Label("Pop", popParent, "", 64, c); t.rectTransform.sizeDelta = new Vector2(520, 140); TCUI.Outline(t, 0.22f); t.raycastTarget = false; }
+        else if (popParent != null && t.transform.parent != popParent) t.transform.SetParent(popParent, false);
+
         t.text = text; t.color = c; t.gameObject.SetActive(true);
-        StartCoroutine(PopRoutine(t, cam.WorldToScreenPoint(world)));
+        t.transform.SetAsLastSibling();
+        if (worldCanvas)
+            StartCoroutine(PopWorldRoutine(t, world));
+        else
+            StartCoroutine(PopRoutine(t, cam.WorldToScreenPoint(world)));
+    }
+    IEnumerator PopWorldRoutine(TextMeshProUGUI t, Vector3 world)
+    {
+        var rt = t.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        Vector3 toCam = cam ? (cam.transform.position - world).normalized : -Vector3.forward;
+        Vector3 start = world + toCam * 0.45f;
+        for (float x = 0; x < 0.75f; x += Time.deltaTime)
+        {
+            if (!cam) cam = Camera.main;
+            float k = x / 0.75f;
+            rt.position = start + Vector3.up * (0.65f * TCUI.EaseOut(k));
+            if (cam) rt.rotation = cam.transform.rotation;
+            float sc = k < 0.18f ? Mathf.Lerp(0.5f, 1.35f, k / 0.18f) : Mathf.Lerp(1.35f, 1.0f, (k - 0.18f) / 0.82f);
+            rt.localScale = Vector3.one * sc;
+            var c = t.color; c.a = 1 - k * k; t.color = c;
+            yield return null;
+        }
+        rt.localRotation = Quaternion.identity;
+        rt.localScale = Vector3.one;
+        t.gameObject.SetActive(false); popPool.Enqueue(t);
     }
     IEnumerator PopRoutine(TextMeshProUGUI t, Vector3 screen)
     {
@@ -1184,6 +1303,15 @@ public class TCGameUI : MonoBehaviour
     }
 
     // ---------------- Start / Tutorial ----------------
+    static void ForcePlace(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        if (!rt) return;
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+    }
+
     void BuildStart()
     {
         var root = TCUI.Rect("Start", safe); bool fresh = TCUI.Fresh(root); TCUI.Stretch(root);
@@ -1198,7 +1326,15 @@ public class TCGameUI : MonoBehaviour
         hintText.fontSizeMax = 48f;
         TCUI.Outline(hintText, 0.25f);
         hintText.raycastTarget = false;
-        TCUI.Place(hintText.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(860, 140));
+        startGrabHint = TCUI.Label("GrabHint", root, "Hold Grip: Up/Down & Near/Far  •  Stick Up/Down: Near/Far", 28, TCUI.Cream);
+        startGrabHint.enableAutoSizing = true;
+        startGrabHint.fontSizeMin = 18f;
+        startGrabHint.fontSizeMax = 30f;
+        TCUI.Outline(startGrabHint, 0.2f);
+        startGrabHint.raycastTarget = false;
+        // Override baked scene RectTransforms directly (TCUI.Place skips non-Fresh baked objects).
+        ForcePlace(startGrabHint.rectTransform, new Vector2(0.5f, 0.44f), Vector2.zero, new Vector2(900, 56));
+        ForcePlace(hintText.rectTransform, new Vector2(0.5f, 0.39f), Vector2.zero, new Vector2(860, 90));
 #else
         hintText = TCUI.Label("Hint", root, "TOUCH TO CLIMB", 72, TCUI.Cream);
         TCUI.Outline(hintText, 0.25f);
@@ -1207,7 +1343,11 @@ public class TCGameUI : MonoBehaviour
 #endif
         hand = TCUI.Img("Hand", root, Color.white, TCUI.Icon("hand")).rectTransform;
         hand.GetComponent<Image>().raycastTarget = false;
+#if TALLCRAWL_META
+        ForcePlace(hand, new Vector2(0.5f, 0.32f), Vector2.zero, new Vector2(120, 120));
+#else
         TCUI.Place(hand, new Vector2(0.5f, 0.2f), Vector2.zero, new Vector2(150, 150));
+#endif
 #if TALLCRAWL_META
         // On Meta Quest, replace the mobile touch hand icon with a crisp VR controller button/stick badge.
         var handImg = hand.GetComponent<Image>();
@@ -1393,6 +1533,7 @@ public class TCGameUI : MonoBehaviour
             hintText.raycastTarget = false;
             hintText.text = "";
         }
+        if (startGrabHint) startGrabHint.gameObject.SetActive(false);
         handMode = HandAnimMode.Hidden;
         if (hand)
         {
@@ -2319,9 +2460,12 @@ public class TCGameUI : MonoBehaviour
 #endif
     void BuildPause()
     {
-        pausePanel = TCUI.Panel("Pause", safe.parent, out var card, new Vector2(820, 1100), "PAUSED");
 #if TALLCRAWL_META
+        pausePanel = TCUI.Panel("Pause", safe.parent, out var card, new Vector2(820, 1386), "PAUSED");
+        if (card) card.sizeDelta = new Vector2(820, 1386); // Force 10% taller even if baked in scene
         var pDim = pausePanel.transform.Find("Dim"); if (pDim) pDim.gameObject.SetActive(false);
+#else
+        pausePanel = TCUI.Panel("Pause", safe.parent, out var card, new Vector2(820, 1100), "PAUSED");
 #endif
         float y = 326;
         TCUI.Place((RectTransform)TCUI.Btn("Resume", card, "RESUME", TCUI.Mint, HidePause, 60, TCUI.Icon("play")).transform, new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(600, 140));
@@ -2330,6 +2474,14 @@ public class TCGameUI : MonoBehaviour
         Toggle(card, "Sound", -174, () => TCSave.Sound, v => TCSave.Sound = v);
         Toggle(card, "Music", -294, () => TCSave.Music, v => { TCSave.Music = v; gm.SetMusic(v); });
         Toggle(card, "Vibration", -414, () => TCSave.Vibration, v => TCSave.Vibration = v);
+#if TALLCRAWL_META
+        var pauseGrabHint = TCUI.Label("GrabHint", card, "Hold Grip: Up/Down & Near/Far  •  Stick Up/Down: Near/Far", 24, TCUI.Brown);
+        pauseGrabHint.enableAutoSizing = true;
+        pauseGrabHint.fontSizeMin = 18f;
+        pauseGrabHint.fontSizeMax = 26f;
+        // Anchor directly to bottom of card with generous margin below Vibration and above the bottom border.
+        TCUI.Place(pauseGrabHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 82), new Vector2(700, 64));
+#endif
         if (TCSettingsExtras.BuildPause != null) TCSettingsExtras.BuildPause(card);
     }
     public static void Toggle(RectTransform card, string label, float y, System.Func<bool> get, System.Action<bool> set, float width = 600)

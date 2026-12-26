@@ -528,6 +528,7 @@ public static class TCUI
         if (fit && fit.overlayOrder > order) order = fit.overlayOrder;
         else if (existing && existing.overrideSorting && existing.sortingOrder > order) order = existing.sortingOrder;
         LiftOverlay(cg.transform, order);
+        AttachClickSounds(cg.transform);
         cg.gameObject.SetActive(true); cg.transform.SetAsLastSibling();
         LiftOverlay(cg.transform, order); // re-apply after activate: nested WorldSpace canvases can drop sorting
         // Do not animate UI buttons/contents for Shop and Skins panels when opened
@@ -608,5 +609,37 @@ public static class TCUI
     {
         for (float x = 0; x < dur; x += Time.unscaledDeltaTime) { if (!t) yield break; t.localScale = Vector3.one * (1 + amount * Mathf.Sin(x / dur * Mathf.PI)); yield return null; }
         if (t) t.localScale = Vector3.one;
+    }
+
+    /// Ensures every Button under root plays TCAudio.Click() on pointer click or submit,
+    /// even if its onClick listeners were cleared or rebuilt at runtime.
+    public static void AttachClickSounds(Transform root)
+    {
+        if (!root || !Application.isPlaying) return;
+        var buttons = root.GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var b = buttons[i];
+            if (b != null && !b.GetComponent<TCButtonClickSfx>())
+                b.gameObject.AddComponent<TCButtonClickSfx>();
+        }
+    }
+}
+
+public sealed class TCButtonClickSfx : MonoBehaviour, IPointerClickHandler, ISubmitHandler
+{
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+        PlayIfInteractable();
+    }
+
+    public void OnSubmit(BaseEventData eventData) => PlayIfInteractable();
+
+    void PlayIfInteractable()
+    {
+        var sel = GetComponent<Selectable>();
+        if (sel != null && !sel.IsInteractable()) return;
+        TCAudio.Click();
     }
 }

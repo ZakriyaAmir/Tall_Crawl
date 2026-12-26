@@ -3,13 +3,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-using Facebook.Unity;
 using Oculus.Platform;
 using Oculus.Platform.Models;
 using UnityEngine;
 using UnityEngine.Networking;
 using Application = UnityEngine.Application;
-using Purchase = Oculus.Platform.Models.Purchase;
 
 /// <summary>
 /// Meta Quest store services: Horizon entitlement, add-on IAP, Audience Network interstitials, and Horizon analytics.
@@ -295,7 +293,19 @@ public static class MetaPlatformDriver
         Entitled = true;
         Debug.Log("[Meta] Entitlement check passed.");
         _iap?.RefreshOwnership();
-        DrainPending(true, "Meta Horizon ready");
+        if (MetaAccountService.ShouldAutoSignIn || _pendingSignIns.Count > 0)
+        {
+            FetchLoggedInUser((ok, info) =>
+            {
+                if (ok && MetaAccountService.ShouldAutoSignIn && _account != null && _pendingSignIns.Count == 0)
+                    _account.SyncFromCloud(null);
+                DrainPending(ok, info);
+            });
+        }
+        else
+        {
+            Debug.Log("[Meta] Entitlement passed. Waiting for player to opt in to sign in.");
+        }
     }
 
     public static void FetchLoggedInUser(Action<bool, string> onDone = null)
@@ -320,13 +330,44 @@ public static class MetaPlatformDriver
                     var u = userMsg.Data;
                     string name = !string.IsNullOrEmpty(u.DisplayName) ? u.DisplayName : (!string.IsNullOrEmpty(u.OculusID) ? u.OculusID : "Player");
                     string avatar = !string.IsNullOrEmpty(u.ImageURL) ? u.ImageURL : u.SmallImageUrl;
-                    if (_account != null)
+                    Debug.Log("[Meta] GetLoggedInUser: id=" + u.ID + " display=" + u.DisplayName + " oculusId=" + u.OculusID + " img=" + (string.IsNullOrEmpty(u.ImageURL) ? "none" : "ok") + " smallImg=" + (string.IsNullOrEmpty(u.SmallImageUrl) ? "none" : "ok"));
+                    if (u.ID == 0)
+                        Debug.LogWarning("[Meta] GetLoggedInUser returned ID=0. Enable User ID and User Profile in Meta Horizon Developer Dashboard -> Data Use Checkup (DUC).");
+
+                    if (u.ID != 0 && (string.IsNullOrEmpty(u.DisplayName) || string.IsNullOrEmpty(avatar)))
                     {
-                        _account.SetSignedIn(true);
-                        _account.SetUser(u.ID, name, avatar);
+                        try
+                        {
+                            var fullReq = Users.Get(u.ID);
+                            if (fullReq != null)
+                            {
+                                fullReq.OnComplete(fullMsg =>
+                                {
+                                    if (fullMsg != null && !fullMsg.IsError && fullMsg.Data != null)
+                                    {
+                                        var fu = fullMsg.Data;
+                                        Debug.Log("[Meta] Users.Get: id=" + fu.ID + " display=" + fu.DisplayName + " oculusId=" + fu.OculusID + " img=" + (string.IsNullOrEmpty(fu.ImageURL) ? "none" : fu.ImageURL) + " smallImg=" + (string.IsNullOrEmpty(fu.SmallImageUrl) ? "none" : fu.SmallImageUrl));
+                                        if (!string.IsNullOrEmpty(fu.DisplayName)) name = fu.DisplayName;
+                                        else if (!string.IsNullOrEmpty(fu.OculusID) && name == "Player") name = fu.OculusID;
+                                        if (string.IsNullOrEmpty(avatar))
+                                            avatar = !string.IsNullOrEmpty(fu.ImageURL) ? fu.ImageURL : fu.SmallImageUrl;
+                                    }
+                                    else
+                                    {
+                                        Debug.LogWarning("[Meta] Users.Get error: " + ErrorText(fullMsg));
+                                    }
+                                    ApplyFetchedUser(u.ID, name, avatar, onDone);
+                                });
+                                return;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.LogWarning("[Meta] Users.Get fallback failed: " + ex.Message);
+                        }
                     }
-                    Debug.Log("[Meta] Logged-in user: " + name + " avatar=" + (string.IsNullOrEmpty(avatar) ? "none" : "ok"));
-                    onDone?.Invoke(true, name);
+
+                    ApplyFetchedUser(u.ID, name, avatar, onDone);
                 }
                 else
                 {
@@ -341,6 +382,17 @@ public static class MetaPlatformDriver
             Debug.LogWarning("[Meta] Logged-in user lookup failed: " + e.Message);
             onDone?.Invoke(_account != null && _account.IsSignedIn, e.Message);
         }
+    }
+
+    static void ApplyFetchedUser(ulong id, string name, string avatar, Action<bool, string> onDone)
+    {
+        if (_account != null)
+        {
+            _account.SetSignedIn(true);
+            _account.SetUser(id, name, avatar);
+        }
+        Debug.Log("[Meta] Applied user: id=" + id + " name=" + name + " avatar=" + (string.IsNullOrEmpty(avatar) ? "none" : "ok"));
+        onDone?.Invoke(true, name);
     }
 
     public static string ErrorText(Message msg)
@@ -786,68 +838,30 @@ public sealed class MetaAccountService : IStorePlatformService
 
     public bool SupportsAccountSignIn { get { return true; } }
     public bool IsSignedIn { get; private set; }
-    public bool StartupSignInInProgress { get { return ShouldAutoSignIn && !IsSignedIn && !_startupDone; } }
+    public bool StartupSignInInProgress { get { return ShouldAutoSignIn && !Application.isEditor && !MetaPlatformDriver.Entitled && !MetaPlatformDriver.Failed; } }
     public bool CloudSaveBusy { get { return MetaCloudBackup.IsRemoteBusy; } }
     public ulong UserId { get; private set; }
-    public string FacebookUserId { get; private set; }
     public string DisplayName { get { return _name; } }
     public string AvatarUrl { get { return _avatarUrl; } }
-    public string SignInButtonLabel { get { return "SIGN IN WITH FACEBOOK"; } }
-    public string SignedInButtonLabel { get { return "FACEBOOK"; } }
-    public string SignedInSubtitle { get { return "Signed in with Facebook"; } }
-    public string ToastConnecting { get { return "Connecting to Facebook..."; } }
-    public string ToastSignedIn { get { return "Signed in with Facebook"; } }
+    public string SignInButtonLabel { get { return "SIGN IN WITH META"; } }
+    public string SignedInButtonLabel { get { return "META HORIZON"; } }
+    public string SignedInSubtitle { get { return "Signed in with Meta Horizon"; } }
+    public string ToastConnecting { get { return "Connecting to Meta Horizon..."; } }
+    public string ToastSignedIn { get { return "Signed in to Meta Horizon"; } }
     public string ToastSignedOut { get { return "Signed out"; } }
-    public string ToastAlreadySignedIn { get { return "Signed in with Facebook"; } }
+    public string ToastAlreadySignedIn { get { return "Signed in to Meta Horizon"; } }
     public event Action Changed;
     public event Action<bool, string> CloudSyncCompleted;
 
     string _name = "Player";
     string _avatarUrl;
-    bool _startupDone;
 
     public MetaAccountService()
     {
+        if (ShouldAutoSignIn)
+            MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: false);
         TCSave.Changed += SaveCloudNow;
         LeaderboardProfile.Changed += SaveCloudNow;
-        if (ShouldAutoSignIn)
-        {
-            MetaCloudBackup.RestoreIfNewer(allowOverwritePrimary: false);
-            InitFacebook(() =>
-            {
-                if (FB.IsInitialized && FB.IsLoggedIn)
-                    FetchFacebookProfileAndSync((ok, msg) => { _startupDone = true; });
-                else
-                    _startupDone = true;
-            });
-        }
-        else
-        {
-            _startupDone = true;
-        }
-    }
-
-    static void InitFacebook(Action onReady)
-    {
-        try
-        {
-            if (FB.IsInitialized)
-            {
-                FB.ActivateApp();
-                onReady?.Invoke();
-                return;
-            }
-            FB.Init(() =>
-            {
-                if (FB.IsInitialized) FB.ActivateApp();
-                onReady?.Invoke();
-            });
-        }
-        catch (Exception e)
-        {
-            Debug.LogWarning("[Facebook] FB.Init failed: " + e.Message);
-            onReady?.Invoke();
-        }
     }
 
     public void NotifyCloudSync(bool ok, string msg)
@@ -875,9 +889,11 @@ public sealed class MetaAccountService : IStorePlatformService
         UserId = id;
         if (!string.IsNullOrEmpty(name)) _name = name;
         _avatarUrl = string.IsNullOrEmpty(avatarUrl) ? null : avatarUrl;
+        try { LeaderboardProfile.ApplyPlatformNameIfEmpty(_name); } catch { }
         var handler = Changed;
         if (handler != null) handler();
         try { LeaderboardProfile.RefreshAvatar(); } catch { }
+        SaveCloudNow();
     }
 
     public void SignInInteractive(Action<bool, string> onDone)
@@ -886,86 +902,21 @@ public sealed class MetaAccountService : IStorePlatformService
         PlayerPrefs.SetInt(OptOutKey, 0);
         PlayerPrefs.Save();
 
-        InitFacebook(() =>
+        MetaPlatformDriver.SignInOrFetchUser((ok, msg) =>
         {
-            if (!FB.IsInitialized)
+            if (ok)
             {
-                onDone?.Invoke(false, "Facebook SDK failed to initialize.");
+                SyncFromCloud((syncOk, syncMsg) =>
+                {
+                    if (onDone != null) onDone(true, _name);
+                });
                 return;
             }
-            if (FB.IsLoggedIn)
-            {
-                FetchFacebookProfileAndSync(onDone);
-                return;
-            }
-            FB.LogInWithReadPermissions(new[] { "public_profile" }, result =>
-            {
-                if (result == null || result.Cancelled)
-                {
-                    onDone?.Invoke(false, "Facebook sign-in cancelled.");
-                    return;
-                }
-                if (!string.IsNullOrEmpty(result.Error))
-                {
-                    onDone?.Invoke(false, "Facebook sign-in failed: " + result.Error);
-                    return;
-                }
-                if (FB.IsLoggedIn)
-                {
-                    FetchFacebookProfileAndSync(onDone);
-                }
-                else
-                {
-                    onDone?.Invoke(false, "Facebook sign-in did not complete.");
-                }
-            });
+            if (onDone != null) onDone(false, string.IsNullOrEmpty(msg) ? "Could not sign in with Meta Horizon." : msg);
         });
     }
 
-    void FetchFacebookProfileAndSync(Action<bool, string> onDone)
-    {
-        FB.API("me?fields=id,name,picture.type(large)", HttpMethod.GET, res =>
-        {
-            string fbId = AccessToken.CurrentAccessToken != null ? AccessToken.CurrentAccessToken.UserId : null;
-            string fbName = null;
-            string fbAvatar = null;
-
-            if (res != null && string.IsNullOrEmpty(res.Error) && res.ResultDictionary != null)
-            {
-                var dict = res.ResultDictionary;
-                if (dict.TryGetValue("id", out var idObj) && idObj != null)
-                    fbId = idObj.ToString();
-                if (dict.TryGetValue("name", out var nameObj) && nameObj != null)
-                    fbName = nameObj.ToString();
-                if (dict.TryGetValue("picture", out var picObj) && picObj is Dictionary<string, object> picDict
-                    && picDict.TryGetValue("data", out var dataObj) && dataObj is Dictionary<string, object> dataDict
-                    && dataDict.TryGetValue("url", out var urlObj) && urlObj != null)
-                {
-                    fbAvatar = urlObj.ToString();
-                }
-            }
-            else if (res != null && !string.IsNullOrEmpty(res.Error))
-            {
-                Debug.LogWarning("[Facebook] Graph API /me error: " + res.Error);
-            }
-
-            FacebookUserId = fbId;
-            if (ulong.TryParse(fbId, out ulong parsedId)) UserId = parsedId;
-            if (!string.IsNullOrEmpty(fbName)) _name = fbName;
-            _avatarUrl = string.IsNullOrEmpty(fbAvatar) ? null : fbAvatar;
-
-            Debug.Log("[Facebook] Signed in: id=" + fbId + " name=" + _name + " avatar=" + (string.IsNullOrEmpty(_avatarUrl) ? "none" : "ok"));
-            SetSignedIn(true);
-            try { LeaderboardProfile.RefreshAvatar(); } catch { }
-
-            SyncFromCloud((syncOk, syncMsg) =>
-            {
-                onDone?.Invoke(true, _name);
-            });
-        });
-    }
-
-    string CloudAccountKey => !string.IsNullOrEmpty(FacebookUserId) ? FacebookUserId : (UserId != 0 ? UserId.ToString() : null);
+    string CloudAccountKey => UserId != 0 ? UserId.ToString() : null;
 
     public void SyncFromCloud(Action<bool, string> onDone)
     {
@@ -993,7 +944,7 @@ public sealed class MetaAccountService : IStorePlatformService
                 MetaCloudBackup.SaveSnapshot();
                 if (MetaCloudBackup.LastSavedAtMs > remoteSavedAt)
                     MetaCloudBackup.UploadNow(key, null);
-                NotifyCloudSync(true, "Cloud save loaded from Facebook account");
+                NotifyCloudSync(true, "Cloud save loaded from Meta account");
                 onDone?.Invoke(true, "Cloud save loaded");
             }
             else
@@ -1002,13 +953,13 @@ public sealed class MetaAccountService : IStorePlatformService
                 if (!string.IsNullOrEmpty(json))
                     MetaCloudBackup.UploadNow(key, (upOk, upErr) =>
                     {
-                        NotifyCloudSync(upOk, upOk ? "Saved to cloud" : upErr);
-                        onDone?.Invoke(upOk, upOk ? "Saved to cloud" : upErr);
+                        NotifyCloudSync(upOk, upOk ? "Saved to Meta cloud" : upErr);
+                        onDone?.Invoke(upOk, upOk ? "Saved to Meta cloud" : upErr);
                     });
                 else
                 {
-                    NotifyCloudSync(true, "Cloud ready");
-                    onDone?.Invoke(true, "Cloud ready");
+                    NotifyCloudSync(true, "Meta cloud ready");
+                    onDone?.Invoke(true, "Meta cloud ready");
                 }
             }
         });
@@ -1021,13 +972,11 @@ public sealed class MetaAccountService : IStorePlatformService
         PlayerPrefs.Save();
 
         MetaCloudBackup.CancelPendingUpload();
-        try { if (FB.IsInitialized && FB.IsLoggedIn) FB.LogOut(); } catch { }
-        FacebookUserId = null;
         UserId = 0;
         _name = "Player";
         _avatarUrl = null;
         SetSignedIn(false);
-        Debug.Log("[Facebook] Signed out.");
+        Debug.Log("[Meta] Signed out (opt-out saved).");
     }
 
     public void SaveCloudNow()
@@ -1096,6 +1045,8 @@ static class MetaCloudBackup
         public List<FloatKV> floats = new List<FloatKV>();
         public List<StrKV> strings = new List<StrKV>();
         public string lbProfile = "";
+        public string metaName = "";
+        public string metaAvatarUrl = "";
     }
 
     [Serializable]
@@ -1151,6 +1102,13 @@ static class MetaCloudBackup
                 if (PlayerPrefs.HasKey(StringKeys[i]))
                     snap.strings.Add(new StrKV { k = StringKeys[i], v = PlayerPrefs.GetString(StringKeys[i]) });
             try { snap.lbProfile = LeaderboardProfile.ExportJson(); } catch { }
+            if (PlatformServices.Account is MetaAccountService metaAcc)
+            {
+                if (!string.IsNullOrEmpty(metaAcc.DisplayName) && metaAcc.DisplayName != "Player")
+                    snap.metaName = metaAcc.DisplayName;
+                if (!string.IsNullOrEmpty(metaAcc.AvatarUrl))
+                    snap.metaAvatarUrl = metaAcc.AvatarUrl;
+            }
 
             string json = JsonUtility.ToJson(snap);
             LastSavedAtMs = now;
@@ -1219,6 +1177,8 @@ static class MetaCloudBackup
             }
             if (!string.IsNullOrEmpty(snap.lbProfile))
                 try { LeaderboardProfile.ImportJson(snap.lbProfile); } catch { }
+            if (!string.IsNullOrEmpty(snap.metaName))
+                try { LeaderboardProfile.ApplyPlatformNameIfEmpty(snap.metaName); } catch { }
 
             if (snap.savedAtUtcMs > lastSynced)
                 PlayerPrefs.SetString(LastSyncedTsKey, snap.savedAtUtcMs.ToString());

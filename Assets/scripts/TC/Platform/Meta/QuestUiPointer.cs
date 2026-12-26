@@ -685,7 +685,11 @@ public sealed class QuestUiPointer : MonoBehaviour
         if (confirm && _navIndex >= 0 && _navIndex < _nav.Count)
         {
             var b = _nav[_navIndex] as Button;
-            if (b != null && b.IsActive() && b.interactable) b.onClick.Invoke();
+            if (b != null && b.IsActive() && b.interactable)
+            {
+                TCAudio.Click();
+                b.onClick.Invoke();
+            }
         }
     }
 
@@ -695,6 +699,7 @@ public sealed class QuestUiPointer : MonoBehaviour
         var button = hit.GetComponentInParent<Button>();
         if (button != null && button.IsActive() && button.interactable)
         {
+            TCAudio.Click();
             button.onClick.Invoke();
             return;
         }

@@ -41,7 +41,20 @@ public static class TCAudio
         }
         return src;
     } }
-    public static void Click() { if (TCAssets.I.click) Src.PlayOneShot(TCAssets.I.click, 0.8f); }
+    static int _lastClickFrame = -1;
+    static AudioClip _fallbackClick;
+    public static void Click()
+    {
+        if (_lastClickFrame == Time.frameCount) return;
+        _lastClickFrame = Time.frameCount;
+        var clip = TCAssets.I ? TCAssets.I.click : null;
+        if (!clip)
+        {
+            if (!_fallbackClick) _fallbackClick = Resources.Load<AudioClip>("Sfx/boop") ?? Resources.Load<AudioClip>("Sfx/menu_flip");
+            clip = _fallbackClick;
+        }
+        if (clip) Src.PlayOneShot(clip, 0.85f);
+    }
     public static void Play(AudioClip c, float v = 1) { if (c) Src.PlayOneShot(c, v); }
 
     /// Pitched one-shot. Uses a small source pool so overlapping clips can have different pitches

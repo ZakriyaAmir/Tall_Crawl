@@ -157,7 +157,9 @@ public sealed class QuestViewFade : MonoBehaviour
             _hooked = cam;
         }
 
-        float targetDim = (TCGameUI.Instance != null && TCGameUI.Instance.IsModalOverlayOpen) ? 1f : 0f;
+        float targetDim = (TCGameUI.Instance != null && TCGameUI.Instance.IsModalOverlayOpen)
+            ? (QuestViewRig.IsGrabbingGameplay ? 0.2f : 1f)
+            : 0f;
         _dimAmount = Mathf.MoveTowards(_dimAmount, targetDim, Time.unscaledDeltaTime * 6f);
         if (_dimMr != null && _dimMat != null)
         {

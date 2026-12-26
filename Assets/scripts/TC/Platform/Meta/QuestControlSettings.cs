@@ -11,6 +11,21 @@ public static class QuestControlSettings
         TCSettingsExtras.BuildMenu = BuildMenu;
         TCSettingsExtras.BuildPause = null;
         TCSteerInput.ModeChanged += RefreshLabels;
+        QuestPassthrough.Changed += _ => RefreshPassthroughCheckbox();
+    }
+
+    static void RefreshPassthroughCheckbox()
+    {
+        bool on = QuestPassthrough.Enabled;
+        var buttons = Object.FindObjectsOfType<Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] == null || buttons[i].name != "PassthroughToggle") continue;
+            var img = buttons[i].GetComponent<Image>();
+            if (img != null) img.color = on ? TCUI.Mint : TCUI.CreamLight;
+            var mark = buttons[i].transform.Find("Check")?.GetComponent<TextMeshProUGUI>();
+            if (mark != null) mark.text = on ? "✓" : "";
+        }
     }
 
     static void RefreshLabels()
@@ -33,10 +48,12 @@ public static class QuestControlSettings
         if (existing)
         {
             MatchPrivacy(card, existing.GetComponent<Button>());
+            EnsurePassthroughRow(card);
             RefreshLabels();
+            RefreshPassthroughCheckbox();
             return;
         }
-        const float grow = 150f;
+        const float grow = 270f;
         card.sizeDelta += new Vector2(0, grow);
         for (int i = 0; i < card.childCount; i++)
         {
@@ -61,6 +78,40 @@ public static class QuestControlSettings
         TCUI.Place((RectTransform)btn.transform, new Vector2(0.5f, 0.5f), new Vector2(0, lowest - size.y * 0.5f - 18f), size);
         MatchPrivacy(card, btn);
         SetLabel(btn);
+        EnsurePassthroughRow(card);
+        RefreshPassthroughCheckbox();
+    }
+
+    static void EnsurePassthroughRow(RectTransform card)
+    {
+        if (card == null || card.Find("PassthroughRow")) return;
+        var qc = card.Find("QuestControls") as RectTransform;
+        float rowY = qc != null ? (qc.anchoredPosition.y - qc.sizeDelta.y * 0.5f - 68f) : -460f;
+        float rowW = qc != null ? qc.sizeDelta.x : 620f;
+
+        var row = TCUI.Rect("PassthroughRow", card);
+        TCUI.Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, rowY), new Vector2(rowW, 92f));
+
+        var lbl = TCUI.Label("Label", row, "Passthrough", 40, TCUI.Cocoa, TextAlignmentOptions.MidlineLeft);
+        lbl.enableAutoSizing = true;
+        lbl.fontSizeMin = 24f;
+        lbl.fontSizeMax = 40f;
+        TCUI.Place(lbl.rectTransform, new Vector2(0f, 0.5f), new Vector2(rowW * 0.36f, 0f), new Vector2(rowW * 0.72f, 80f));
+
+        var box = TCUI.Btn("PassthroughToggle", row, "", QuestPassthrough.Enabled ? TCUI.Mint : TCUI.CreamLight, () =>
+        {
+            QuestPassthrough.Enabled = !QuestPassthrough.Enabled;
+            RefreshPassthroughCheckbox();
+        }, 42);
+        var boxRt = (RectTransform)box.transform;
+        TCUI.Place(boxRt, new Vector2(1f, 0.5f), new Vector2(-46f, 0f), new Vector2(84f, 84f));
+        var boxOutline = TCUI.Add<Outline>(box.gameObject);
+        boxOutline.effectColor = TCUI.Cocoa;
+        boxOutline.effectDistance = new Vector2(3f, -3f);
+
+        var check = TCUI.Label("Check", box.transform, QuestPassthrough.Enabled ? "✓" : "", 54, TCUI.Cream, TextAlignmentOptions.Center);
+        check.raycastTarget = false;
+        TCUI.Stretch(check.rectTransform, 4, 4, 4, 4);
     }
 
     static Vector2 PrivacySize(RectTransform card)

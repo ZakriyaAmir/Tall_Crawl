@@ -19,6 +19,7 @@ public class TCMenuLayout : MonoBehaviour
 
     void Apply()
     {
+        if (TCPlayTransition.IsActive) return;
         if (!root) { root = (RectTransform)transform; }
         if (!play) { play = Kid(root, "Play"); logo = Kid(root, "Logo"); preview = Kid(root, "Preview"); best = Kid(root, "Best"); lb = Kid(root, "LeaderboardBtn"); }
         if (!play) return;

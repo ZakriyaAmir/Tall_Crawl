@@ -93,6 +93,14 @@ public class TCPlayTransition : MonoBehaviour
                     menuBgmStartVol = menuBgm.volume;
             }
 
+            // Stop menu idle coroutines (Bob/Breathe/Pulse/Glow) and layout so nothing snaps elements back
+            if (menu) menu.StopAllCoroutines();
+            if (menuSafe)
+            {
+                var ml = menuSafe.GetComponent<TCMenuLayout>();
+                if (ml) ml.enabled = false;
+            }
+
             // Disable raycasts on menu canvas so buttons cannot be double-tapped
             CanvasGroup menuRootCg = null;
             if (menuCanvas)
@@ -149,8 +157,14 @@ public class TCPlayTransition : MonoBehaviour
             }
 
             if (menuSafe) menuSafe.gameObject.SetActive(false);
+#if TALLCRAWL_META
+            // Hide the menu canvas completely before scene activation and let 2 clean frames render
+            // so the XR compositor never reprojects a stale MainMenu UI frame during the camera changeover.
+            if (menuRootCg) menuRootCg.alpha = 0f;
+            if (menuCanvas) menuCanvas.enabled = false;
+#endif
 
-            // 2. Wait 0.4s (keeping BG opaque) and finish fading out menu BGM while load completes
+            // 2. Wait 0.4s (keeping BG opaque on mobile) and finish fading out menu BGM while load completes
             float waitElapsed = 0f;
             while (waitElapsed < WaitAfterSlideDuration || loadOp.progress < 0.9f)
             {
@@ -169,7 +183,18 @@ public class TCPlayTransition : MonoBehaviour
             }
 
             Scene menuScene = SceneManager.GetSceneByName(menuSceneName);
-#if !TALLCRAWL_META
+#if TALLCRAWL_META
+            // Flush one clean frame with no menu UI before tearing down the MainMenu camera.
+            yield return null;
+            if (menuScene.IsValid())
+            {
+                foreach (var root in menuScene.GetRootGameObjects())
+                {
+                    foreach (var c in root.GetComponentsInChildren<Canvas>(true))
+                        c.enabled = false;
+                }
+            }
+#else
             // Silence MainMenu cameras, AudioListeners, and Lights before additive activation
             if (menuScene.IsValid())
             {

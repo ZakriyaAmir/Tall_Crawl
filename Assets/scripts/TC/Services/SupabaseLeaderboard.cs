@@ -351,6 +351,21 @@ public static class LeaderboardProfile
 
     public static void SetCountry(string countryCode, Action<bool, string> done = null) => SetProfile(DisplayName, countryCode, done);
 
+    /// Applies the platform account display name (e.g. Meta username) if no custom name is set yet.
+    public static void ApplyPlatformNameIfEmpty(string platformName)
+    {
+        if (HasName) return;
+        string clean = Sanitize(platformName);
+        if (string.IsNullOrEmpty(clean) || IsPlaceholderName(clean)) return;
+        PlayerPrefs.SetString(NameKey, clean);
+        PlayerPrefs.SetString(ProfileTsKey, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString());
+        PlayerPrefs.SetInt(SyncedKey, 0);
+        PlayerPrefs.Save();
+        _revision++;
+        Changed?.Invoke();
+        SupabaseLeaderboard.UpsertProfile();
+    }
+
     internal static void MarkSynced(string sentAvatar) { PlayerPrefs.SetInt(SyncedKey, 1); PlayerPrefs.SetString(SentAvatarKey, sentAvatar ?? ""); PlayerPrefs.Save(); }
     internal static void MarkUnsynced() { PlayerPrefs.SetInt(SyncedKey, 0); PlayerPrefs.Save(); }
 

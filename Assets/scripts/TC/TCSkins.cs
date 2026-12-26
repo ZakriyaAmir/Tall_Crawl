@@ -170,11 +170,32 @@ public static class TCSkins
         }
         else
         {
-            // Trail (colour only in gameplay)
-            var tr = spider.GetComponent<TrailRenderer>();
+            // Trail (colour only in gameplay), anchored under the back of the abdomen
+            // so it looks like it emerges from inside the spider.
+            var legacyTr = spider.GetComponent<TrailRenderer>();
+            if (legacyTr)
+            {
+                legacyTr.enabled = false;
+                legacyTr.Clear();
+                if (Application.isPlaying) Object.Destroy(legacyTr);
+                else Object.DestroyImmediate(legacyTr);
+            }
+
+            var abd = spider.transform.Find("__cute/body/abdomen");
+            var originParent = abd ? abd : spider.transform;
+            var origin = originParent.Find("SkinTrailOrigin");
             if (def.trail.a > 0.01f)
             {
-                if (!tr) tr = spider.AddComponent<TrailRenderer>();
+                if (!origin)
+                {
+                    origin = new GameObject("SkinTrailOrigin").transform;
+                    origin.SetParent(originParent, false);
+                }
+                origin.localPosition = abd ? new Vector3(0f, -0.22f, -0.22f) : Vector3.zero;
+                origin.localRotation = Quaternion.identity;
+
+                var tr = origin.GetComponent<TrailRenderer>();
+                if (!tr) tr = origin.gameObject.AddComponent<TrailRenderer>();
                 tr.sharedMaterial = Resources.Load<Material>("Skins/Trail");
                 tr.time = 0.35f; tr.minVertexDistance = 0.05f;
                 tr.widthCurve = new AnimationCurve(new Keyframe(0, 0.12f), new Keyframe(1, 0));
@@ -184,12 +205,18 @@ public static class TCSkins
                 tr.colorGradient = g; tr.enabled = true;
                 tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            else if (tr)
+            else if (origin)
             {
-                tr.enabled = false;
-                tr.Clear();
-                if (Application.isPlaying) Object.Destroy(tr);
-                else Object.DestroyImmediate(tr);
+                var tr = origin.GetComponent<TrailRenderer>();
+                if (tr)
+                {
+                    tr.enabled = false;
+                    tr.Clear();
+                    if (Application.isPlaying) Object.Destroy(tr);
+                    else Object.DestroyImmediate(tr);
+                }
+                if (Application.isPlaying) Object.Destroy(origin.gameObject);
+                else Object.DestroyImmediate(origin.gameObject);
             }
         }
 

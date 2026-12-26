@@ -41,8 +41,8 @@ MonoBehaviour:
   requiresSystemKeyboard: 1
   experimentalFeaturesEnabled: 0
   useForwardHeadPose: 1
-  insightPassthroughEnabled: 0
-  _insightPassthroughSupport: 0
+  insightPassthroughEnabled: 1
+  _insightPassthroughSupport: 1
   isPassthroughCameraAccessEnabled: 0
   _processorFavor: 0
   systemSplashScreen: {fileID: 0}

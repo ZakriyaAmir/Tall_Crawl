@@ -33,6 +33,7 @@ public partial class TCMenuUI : MonoBehaviour
         TCServices.ApplyMaxDeviceRefreshRate(); Time.timeScale = 1; TCSave.Apply();
         try { BuildPreview(); } catch (System.Exception e) { Debug.LogException(e); }
         try { BuildUI(); } catch (System.Exception e) { Debug.LogException(e); }
+        TCUI.AttachClickSounds(transform);
         var iap = PlatformServices.Iap;
         if (iap != null)
         {
@@ -261,7 +262,7 @@ public partial class TCMenuUI : MonoBehaviour
     void BuildPreview()
     {
         var a = TCAssets.I;
-        rt = new RenderTexture(768, 768, 16, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+        rt = new RenderTexture(768, 768, 16, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
 
         // Use preview camera already present in the scene, or locate by name
         if (!previewCam)
@@ -1248,6 +1249,7 @@ public partial class TCMenuUI : MonoBehaviour
         Pack(card, 2, () => { TCSave.Coins += 5000; TCSave.Gems += 50; });
 
         var free = card.Find("FreeCoins")?.GetComponent<Button>();
+        bool showAds = TCServices.AdsSupported;
         if (free)
         {
             free.onClick.RemoveAllListeners();
@@ -1257,8 +1259,25 @@ public partial class TCMenuUI : MonoBehaviour
                 int adCoins = TCConfig.I.adCoinReward;
                 TCServices.Rewarded(() => { TCSave.Coins += adCoins; Toast("+" + adCoins + " coins"); TCServices.Log("free_coins_claimed", "coins", adCoins); }, "shop_coins");
             });
-            if (!TCServices.AdsSupported) free.gameObject.SetActive(false);
-            else free.gameObject.SetActive(true);
+            free.gameObject.SetActive(showAds);
+        }
+
+        // On ad-free platforms (Meta Quest), hide Remove Ads (Pack1) & FreeCoins,
+        // move Pack2 beside Pack0 in a single balanced row, and shrink the Shop card to fit.
+        if (!showAds)
+        {
+            var p0 = card.Find("Pack0") as RectTransform;
+            var p1 = card.Find("Pack1");
+            var p2 = card.Find("Pack2") as RectTransform;
+            if (p1) p1.gameObject.SetActive(false);
+
+            float rowY = p0 ? p0.anchoredPosition.y : -1185f;
+            float rowGap = (p0 && p2) ? Mathf.Abs(p0.anchoredPosition.y - p2.anchoredPosition.y) : 150f;
+            if (p0) p0.anchoredPosition = new Vector2(-228f, rowY);
+            if (p2) p2.anchoredPosition = new Vector2(228f, rowY);
+
+            if (rowGap > 30f && card.sizeDelta.y > 1600f)
+                card.sizeDelta = new Vector2(card.sizeDelta.x, card.sizeDelta.y - rowGap);
         }
 
         // Bottom Actions (Restore & Close)
@@ -1463,10 +1482,10 @@ public partial class TCMenuUI : MonoBehaviour
             var crt = (RectTransform)claimBtn.transform;
             if (avail)
             {
-                bool supportsAds = PlatformServices.Ads == null || PlatformServices.Ads.SupportsAds;
+                bool supportsAds = TCServices.AdsSupported;
                 dblBtn.gameObject.SetActive(supportsAds);
                 dblBtn.interactable = supportsAds;
-                crt.anchoredPosition = new Vector2(-160, 260);
+                crt.anchoredPosition = new Vector2(supportsAds ? -160 : 0, 260);
                 claimBtn.interactable = true;
                 if (claimBtnText) claimBtnText.text = "CLAIM";
                 if (dblBtnText) dblBtnText.text = "x2 (AD)";

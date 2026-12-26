@@ -45,7 +45,6 @@ public sealed class QuestSteerInput : MonoBehaviour
         _anyBtnAction.AddBinding("<XRController>/primaryButton");
         _anyBtnAction.AddBinding("<XRController>/secondaryButton");
         _anyBtnAction.AddBinding("<XRController>/triggerPressed");
-        _anyBtnAction.AddBinding("<XRController>/gripPressed");
         _anyBtnAction.AddBinding("<XRController>/thumbstickClicked");
         _anyBtnAction.Enable();
 
@@ -64,8 +63,18 @@ public sealed class QuestSteerInput : MonoBehaviour
     public static bool AnyButtonDownThisFrame()
     {
         EnsureActions();
+        // Never treat grip triggers (used to grab/move the tree) as a "start game" press.
+        if (GripHeld()) return false;
         if (_anyBtnAction != null && _anyBtnAction.WasPressedThisFrame()) return true;
-        if (OVRInput.GetDown(OVRInput.Button.Any)) return true;
+        if (OVRInput.GetDown(OVRInput.Button.One)
+            || OVRInput.GetDown(OVRInput.Button.Two)
+            || OVRInput.GetDown(OVRInput.Button.Three)
+            || OVRInput.GetDown(OVRInput.Button.Four)
+            || OVRInput.GetDown(OVRInput.Button.PrimaryIndexTrigger)
+            || OVRInput.GetDown(OVRInput.Button.SecondaryIndexTrigger)
+            || OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick)
+            || OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
+            return true;
         return false;
     }
 
@@ -98,7 +107,8 @@ public sealed class QuestSteerInput : MonoBehaviour
         if (!b) b = OVRInput.Get(OVRInput.Button.Two);
         bool trigger = TriggerHeld();
         bool grip = GripHeld();
-        if (player.Instance != null && player.Instance.IsInputBlocked)
+        bool notStarted = TCGameUI.Instance != null && !TCGameUI.Instance.Started;
+        if (notStarted || (player.Instance != null && player.Instance.IsInputBlocked))
         {
             _prevA = a;
             _prevB = b;
