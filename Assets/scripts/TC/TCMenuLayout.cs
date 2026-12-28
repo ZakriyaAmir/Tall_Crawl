@@ -9,7 +9,11 @@ public class TCMenuLayout : MonoBehaviour
 {
     const float GapPlayBest = 36f, GapBestLb = 34f, StackMargin = 28f, TopBar = 235f, PreviewVisible = 0.58f, MinScale = 0.55f;
     RectTransform root, logo, preview, best, lb, play;
+    Vector3 logoBaseScale = Vector3.one;
+    Vector2 logoBasePos;
+    bool logoCaptured;
     float lastH = -1;
+    bool lastBannerActive;
 
     void OnEnable() { lastH = -1; Apply(); }
     void LateUpdate() => Apply();
@@ -22,7 +26,18 @@ public class TCMenuLayout : MonoBehaviour
         if (!root) { root = (RectTransform)transform; }
         if (!play) { play = Kid(root, "Play"); logo = Kid(root, "Logo"); preview = Kid(root, "Preview"); best = Kid(root, "Best"); lb = Kid(root, "LeaderboardBtn"); }
         if (!play) return;
-        float H = root.rect.height; if (H < 100 || Mathf.Approximately(H, lastH)) return; lastH = H;
+        if (logo && !logoCaptured)
+        {
+            logoBaseScale = logo.localScale;
+            logoBasePos = logo.anchoredPosition;
+            logoCaptured = true;
+        }
+
+        bool bannerActive = TCSafeArea.IsBannerActive;
+        float H = root.rect.height;
+        if (H < 100 || (Mathf.Approximately(H, lastH) && bannerActive == lastBannerActive)) return;
+        lastH = H;
+        lastBannerActive = bannerActive;
 
         float y = play.anchoredPosition.y + play.sizeDelta.y * 0.5f; // top edge of PLAY
         if (best) { y += GapPlayBest + best.sizeDelta.y * 0.5f; BottomAnchor(best, y); y += best.sizeDelta.y * 0.5f; }
@@ -30,16 +45,26 @@ public class TCMenuLayout : MonoBehaviour
         float freeBottom = y + StackMargin, freeTop = H - TopBar;
         float free = Mathf.Max(0, freeTop - freeBottom);
 
-        float logoH = logo ? logo.sizeDelta.y * logo.localScale.y : 0;
+        float logoH = logo ? logo.sizeDelta.y * logoBaseScale.y : 0;
         float prevSide = preview ? preview.sizeDelta.y : 0, prevEff = prevSide * PreviewVisible;
         float total = logoH + prevEff;
         float s = total > 0 ? Mathf.Clamp(free / total, MinScale, 1f) : 1f;
-        float extra = Mathf.Max(0, free - total * s) / 3f; // spare room: equal gaps above, between and below
-        float cy = freeTop - extra;
-        if (logo)
+
+        if (logo && logoCaptured)
         {
-            // Keep the game logo's authored RectTransform untouched at runtime.
-            cy -= logoH * s + extra;
+            if (bannerActive)
+            {
+                // Make the shrunken banner-mode logo 1.4x bigger and lift it upward away from the preview spider.
+                float targetScale = Mathf.Clamp(s, 0.62f, 0.86f) * 1.4f;
+                logo.localScale = logoBaseScale * targetScale;
+                float lift = Mathf.Max(48f, logo.sizeDelta.y * logoBaseScale.y * 0.18f);
+                logo.anchoredPosition = logoBasePos + new Vector2(0f, lift);
+            }
+            else
+            {
+                logo.localScale = logoBaseScale;
+                logo.anchoredPosition = logoBasePos;
+            }
         }
         // Keep the main menu spider Preview's authored RectTransform (scale & position) untouched
         // so banner load/fail timing or LeaderboardBtn visibility never changes its size or position.

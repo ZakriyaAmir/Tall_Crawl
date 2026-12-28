@@ -41,6 +41,7 @@ public class AdmobManager : MonoBehaviour
 
     const float AdExpirySeconds = 3000f; // 50 minutes (AdMob cache expires ~60m)
     const float InterstitialCooldownSeconds = 60f;
+    const float BannerRetryCooldownSeconds = 15f;
     const int MaxRetries = 3;
 
     bool _initStarted;
@@ -49,7 +50,8 @@ public class AdmobManager : MonoBehaviour
     int _bannerFails, _interstitialFails, _rewardedFails;
     float _interstitialLoadedAt = -1f, _rewardedLoadedAt = -1f;
     float _interstitialLoadStart = -1f, _rewardedLoadStart = -1f, _bannerLoadStart = -1f;
-    float _lastInterstitialShownAt = -999f;
+    float _lastInterstitialShownAt = -999f, _lastBannerFailAt = -999f;
+    Coroutine _bannerRetryCo;
     Action _pendingInterstitialClosed;
     bool _interstitialWantPreload, _rewardedWantPreload;
 
@@ -553,6 +555,7 @@ public class AdmobManager : MonoBehaviour
             float h = 0;
             try { h = view.GetHeightInPixels(); } catch (Exception) { }
             TCSafeArea.BannerHeightPx = h;
+            TCSafeArea.BannerLoaded = true;
             TCSafeArea.BannerFailed = false;
             Debug.Log("[AdmobManager] Banner loaded (" + h + " px).");
             if (_bannerRequestedVisible && !IsNoAdsActive) view.Show(); else view.Hide();
@@ -570,13 +573,18 @@ public class AdmobManager : MonoBehaviour
             _isBannerLoading = false;
             _isBannerLoaded = false;
             _bannerFails++;
-            Debug.LogWarning("[AdmobManager] Banner failed to load (" + _bannerFails + "/" + MaxRetries + "): " + error);
+            _lastBannerFailAt = Time.realtimeSinceStartup;
+            int code = error != null ? error.GetCode() : -1;
+            string msg = error != null ? error.GetMessage() : "null";
+            Debug.LogWarning("[AdmobManager] Banner failed (" + _bannerFails + "/" + MaxRetries + ") code=" + code + " msg=" + msg);
             ReportLoadFail("banner", error);
-            TCSafeArea.BannerFailed = true; TCSafeArea.BannerHeightPx = 0;
-            if (_bannerFails < MaxRetries)
+            TCSafeArea.BannerLoaded = false; TCSafeArea.BannerFailed = true; TCSafeArea.BannerHeightPx = 0;
+            if (_bannerRetryCo != null) { StopCoroutine(_bannerRetryCo); _bannerRetryCo = null; }
+            if (_bannerFails < MaxRetries && _bannerRequestedVisible && !IsNoAdsActive)
             {
-                StartCoroutine(After(Backoff(_bannerFails), () =>
+                _bannerRetryCo = StartCoroutine(After(Backoff(_bannerFails), () =>
                 {
+                    _bannerRetryCo = null;
                     if (_bannerRequestedVisible && !IsNoAdsActive && !_isBannerLoaded && !_isBannerLoading) LoadBannerAd();
                 }));
             }
@@ -586,6 +594,8 @@ public class AdmobManager : MonoBehaviour
     public void LoadBannerAd()
     {
         if (!isInitialized || IsNoAdsActive) return;
+        // Retain the single loaded banner instance across scenes instead of reloading.
+        if (_bannerView != null && _isBannerLoaded) return;
         if (_bannerView == null) CreateBannerView();
         if (_isBannerLoading || _bannerFails >= MaxRetries) return;
         _isBannerLoading = true;
@@ -599,14 +609,25 @@ public class AdmobManager : MonoBehaviour
         if (IsNoAdsActive) { HideBannerAd(); return false; }
         _bannerRequestedVisible = true;
         if (!isInitialized) { Debug.Log("[AdmobManager] Banner queued until SDK init."); return true; }
-        if (_bannerView == null || (!_isBannerLoaded && !_isBannerLoading))
-        {
-            _bannerFails = 0;
-            LoadBannerAd();
-        }
-        else if (_isBannerLoaded)
+        if (_bannerView != null && _isBannerLoaded)
         {
             _bannerView.Show();
+            float h = TCSafeArea.BannerHeightPx;
+            if (h <= 0f) { try { h = _bannerView.GetHeightInPixels(); } catch (Exception) { } }
+            TCSafeArea.BannerHeightPx = h;
+            TCSafeArea.BannerLoaded = true;
+            TCSafeArea.BannerFailed = false;
+            Debug.Log("[AdmobManager] Showing retained banner (" + h + " px).");
+            return true;
+        }
+        if (_bannerView == null || (!_isBannerLoaded && !_isBannerLoading))
+        {
+            // Avoid hammering AdMob with stacked retries when switching scenes/menus quickly.
+            if (_bannerFails >= MaxRetries && (Time.realtimeSinceStartup - _lastBannerFailAt) < BannerRetryCooldownSeconds)
+                return true;
+            if (_bannerRetryCo != null) { StopCoroutine(_bannerRetryCo); _bannerRetryCo = null; }
+            if (_bannerFails >= MaxRetries) _bannerFails = 0;
+            LoadBannerAd();
         }
         return true;
     }
@@ -623,6 +644,7 @@ public class AdmobManager : MonoBehaviour
         _bannerView.Destroy();
         _bannerView = null;
         _isBannerLoaded = false;
+        TCSafeArea.BannerLoaded = false;
         _isBannerLoading = false;
     }
 }

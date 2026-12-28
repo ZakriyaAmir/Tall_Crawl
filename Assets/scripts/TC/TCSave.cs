@@ -161,4 +161,11 @@ public static class TCSave
         Fire();
         TCDailyNotifications.RescheduleNow("daily_claimed"); // drop today's 12:00 "reward ready" notification
     }
+
+    // Rate Us prompt state:
+    // Shows on every 3rd Main Menu load (3, 6, 9, ...) until player rates.
+    public static bool HasRatedApp { get => PlayerPrefs.GetInt("tc_rated_app", 0) == 1; set { PlayerPrefs.SetInt("tc_rated_app", value ? 1 : 0); PlayerPrefs.Save(); } }
+    public static int AppRating { get => PlayerPrefs.GetInt("tc_app_rating", 0); set { PlayerPrefs.SetInt("tc_app_rating", Mathf.Clamp(value, 0, 5)); PlayerPrefs.Save(); } }
+    public static int RateMenuLoadCount { get => PlayerPrefs.GetInt("tc_rate_menu_count", 0); set { PlayerPrefs.SetInt("tc_rate_menu_count", Mathf.Max(0, value)); PlayerPrefs.Save(); } }
+    public static int RateNextPromptAt { get => PlayerPrefs.GetInt("tc_rate_next_menu_at", 3); set { PlayerPrefs.SetInt("tc_rate_next_menu_at", Mathf.Max(1, value)); PlayerPrefs.Save(); } }
 }

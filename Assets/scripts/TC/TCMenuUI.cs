@@ -92,6 +92,8 @@ public partial class TCMenuUI : MonoBehaviour
         ApplyMenuMusic();
         if (PlayerPrefs.GetInt("consent", 0) == 1)
             TCServices.Banner(true);
+        TCVersionCheckPanel.CheckOnLaunch(this, safe);
+        TCRateUsPanel.OnMenuLoaded(this, safe.parent);
 
         // Run spider entrance animation
         yield return Entrance();
@@ -421,6 +423,13 @@ public partial class TCMenuUI : MonoBehaviour
                 break;
         }
 
+        st.localPosition = rest;
+        st.localRotation = Quaternion.identity;
+        st.localScale = Vector3.one;
+        previewSpider.transform.localPosition = new Vector3(0f, -h, 0f);
+        previewSpider.transform.localRotation = Quaternion.identity;
+        previewSpider.transform.localScale = Vector3.one;
+
         if (cs)
         {
             cs.wave = 0;
@@ -429,12 +438,6 @@ public partial class TCMenuUI : MonoBehaviour
             cs.ClearEyeOverride();
             cs.SnapBoneRest();
         }
-        st.localPosition = rest;
-        st.localRotation = Quaternion.identity;
-        st.localScale = Vector3.one;
-        previewSpider.transform.localPosition = new Vector3(0f, -h, 0f);
-        previewSpider.transform.localRotation = Quaternion.identity;
-        previewSpider.transform.localScale = Vector3.one;
 
         entering = false;
     }
@@ -721,6 +724,7 @@ public partial class TCMenuUI : MonoBehaviour
             cs.headExtraPos = Vector3.zero;
             cs.ClearEyeOverride();
         }
+        st.localPosition = rest;
         st.localRotation = Quaternion.identity;
         st.localScale = Vector3.one;
 
