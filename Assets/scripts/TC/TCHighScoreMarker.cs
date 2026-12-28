@@ -220,8 +220,11 @@ public class TCHighScoreMarker : MonoBehaviour
         rt.sizeDelta = new Vector2(360f, 150f);
         rt.localScale = Vector3.one * 0.00165f; // scale canvas to match ~0.58m plate
 
-        // Header: "★ HIGH SCORE ★"
-        var hdr = TCUI.Label("Header", canvasGo.transform, "★ HIGH SCORE ★", 28, new Color(1.0f, 0.84f, 0.25f, 1f));
+        // Header: "★ PERSONAL BEST ★"
+        var hdr = TCUI.Label("Header", canvasGo.transform, "★ PERSONAL BEST ★", 26, new Color(1.0f, 0.84f, 0.25f, 1f));
+        hdr.enableAutoSizing = true;
+        hdr.fontSizeMin = 18f;
+        hdr.fontSizeMax = 28f;
         TCUI.Place(hdr.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 36), new Vector2(340, 40));
         hdr.fontStyle = FontStyles.Bold;
         hdr.raycastTarget = false;
@@ -289,8 +292,14 @@ public class TCHighScoreMarker : MonoBehaviour
 
     /// <summary>
     /// Spawns ~60 colorful 3D fluttering confetti quads bursting outward around the spider and trunk.
+    /// Reusable by leaderboard milestone rings.
     /// </summary>
     IEnumerator Spawn3DConfetti(Vector3 origin)
+    {
+        yield return Spawn3DConfettiRoutine(origin, targetHeight, 60);
+    }
+
+    public static IEnumerator Spawn3DConfettiRoutine(Vector3 origin, float ringY, int count = 60)
     {
         var container = new GameObject("3D_Confetti_Container");
         container.transform.position = origin;
@@ -319,7 +328,6 @@ public class TCHighScoreMarker : MonoBehaviour
             if (mats[c].HasProperty("_BaseColor")) mats[c].SetColor("_BaseColor", confettiPalette[c]);
         }
 
-        int count = 60;
         var pieces = new Transform[count];
         var velocities = new Vector3[count];
         var rotSpeeds = new Vector3[count];
@@ -336,7 +344,7 @@ public class TCHighScoreMarker : MonoBehaviour
 
             float rAngle = Random.Range(0f, Mathf.PI * 2f);
             float rDist = Random.Range(0.60f, 0.85f);
-            quad.transform.position = new Vector3(Mathf.Sin(rAngle) * rDist, targetHeight + Random.Range(-0.1f, 0.25f), Mathf.Cos(rAngle) * rDist);
+            quad.transform.position = new Vector3(Mathf.Sin(rAngle) * rDist, ringY + Random.Range(-0.1f, 0.25f), Mathf.Cos(rAngle) * rDist);
 
             float w = Random.Range(0.065f, 0.11f);
             float h = Random.Range(0.035f, 0.065f);
@@ -398,7 +406,7 @@ public class TCHighScoreMarker : MonoBehaviour
     /// <summary>
     /// Generates an open cylinder (tube) mesh around the tree trunk for the milestone ribbon.
     /// </summary>
-    static Mesh CreateRibbonCylinderMesh(float radius, float height, int segments)
+    public static Mesh CreateRibbonCylinderMesh(float radius, float height, int segments)
     {
         var mesh = new Mesh { name = "Ribbon_Tube_Mesh" };
 

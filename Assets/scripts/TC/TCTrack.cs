@@ -205,6 +205,12 @@ public class TCTrack : MonoBehaviour
             TCHighScoreMarker.Spawn(stemParent, player, TCSave.Best, C.metresPerUnit);
         }
 
+        // Spawn Top 20 leaderboard rival rings above the player's personal best
+        if (player != null)
+        {
+            TCLeaderboardRingMarkers.Spawn(stemParent, player, TCSave.Best, C.metresPerUnit);
+        }
+
         Tick();
     }
 
